@@ -928,6 +928,41 @@ func TestHealthPayloadIsBoundedAndMethodGated(t *testing.T) {
 	}
 }
 
+func TestEmbeddedUIServedOnControlPlaneListener(t *testing.T) {
+	dockerBin := writeDockerMock(t)
+	handler, _ := newTestServer(t, dockerBin)
+
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET / expected 200, got %d", rec.Code)
+	}
+	if !strings.Contains(rec.Body.String(), "MoonWitness PaaS Console") {
+		t.Fatal("GET / did not serve the embedded console")
+	}
+	if ctype := rec.Header().Get("Content-Type"); !strings.HasPrefix(ctype, "text/html") {
+		t.Fatalf("GET / content type = %q, want text/html", ctype)
+	}
+
+	statusReq := httptest.NewRequest(http.MethodGet, "/api/auth/status", nil)
+	statusRec := httptest.NewRecorder()
+	handler.ServeHTTP(statusRec, statusReq)
+	if statusRec.Code != http.StatusOK {
+		t.Fatalf("GET /api/auth/status expected 200, got %d: %s", statusRec.Code, statusRec.Body.String())
+	}
+
+	healthReq := httptest.NewRequest(http.MethodGet, "/health", nil)
+	healthRec := httptest.NewRecorder()
+	handler.ServeHTTP(healthRec, healthReq)
+	if healthRec.Code != http.StatusOK {
+		t.Fatalf("GET /health expected 200 after UI mount, got %d", healthRec.Code)
+	}
+	if strings.Contains(healthRec.Body.String(), "setupRequired") {
+		t.Fatal("GET /health was captured by the UI mux")
+	}
+}
+
 func TestPrivilegedPaasRoutesRejectRawInternalSecret(t *testing.T) {
 	dockerBin := writeDockerMock(t)
 	t.Setenv("MW_INTERNAL_SECRET", "super-internal-secret-value")

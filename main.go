@@ -442,6 +442,12 @@ func buildMux(db *sql.DB, dockerBin, adminToken string) http.Handler {
 		}
 		mux.HandleFunc(route.pattern, handler)
 	}
+
+	// Bundle the embedded PaaS console on the same listener as the API.
+	// Matrix routes above are more specific and take precedence; the UI mux
+	// owns /, /healthz, /api/auth/* and /api/paas/* and returns a bounded
+	// JSON 404 for anything else.
+	mux.Handle("/", NewPaasUIHandler(paasMgr, adminToken))
 	return mux
 }
 
