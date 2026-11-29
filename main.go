@@ -418,7 +418,7 @@ func buildMux(db *sql.DB, dockerBin, adminToken string) http.Handler {
 		"/isp/readiness":            ispHandler.HandleReadiness,
 		"/isp/operations/inspect":   ispHandler.HandleOperation,
 		"/isp/operations/plan":      ispHandler.HandleOperation,
-		"/isp/admin/reload":         ispHandler.HandleOperation,
+		"/isp/admin/reload":         ispHandler.HandleReload,
 		"/a2a/delegate":             a2aMgr.HandleDelegate(),
 	}
 

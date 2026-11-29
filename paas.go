@@ -44,7 +44,7 @@ type CommandRunner func(ctx context.Context, name string, args ...string) (strin
 
 const paasSchemaDDL = `
 CREATE TABLE IF NOT EXISTS paas_apps (
-    slug TEXT PRIMARY KEY,
+    slug TEXT NOT NULL,
     tenant_id TEXT NOT NULL,
     image TEXT NOT NULL,
     port INTEGER NOT NULL,
@@ -56,7 +56,8 @@ CREATE TABLE IF NOT EXISTS paas_apps (
     container_id TEXT NOT NULL DEFAULT '',
     status TEXT NOT NULL DEFAULT 'deploying',
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
-    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (tenant_id, slug)
 );
 `
 
@@ -90,6 +91,63 @@ func initPaasSchema(db *sql.DB) error {
 	if _, err := db.Exec(paasSchemaDDL); err != nil {
 		return err
 	}
+	var primaryKeyCols int
+	rows, err := db.Query(`PRAGMA table_info(paas_apps)`)
+	if err != nil {
+		return err
+	}
+	for rows.Next() {
+		var cid, notnull, pk int
+		var name, ctype string
+		var dflt sql.NullString
+		if err := rows.Scan(&cid, &name, &ctype, &notnull, &dflt, &pk); err != nil {
+			rows.Close()
+			return err
+		}
+		if pk > 0 {
+			primaryKeyCols++
+		}
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return err
+	}
+	if err := rows.Close(); err != nil {
+		return err
+	}
+	if primaryKeyCols == 1 {
+		if _, err := db.Exec(`
+			BEGIN;
+			ALTER TABLE paas_apps RENAME TO paas_apps_legacy;
+			CREATE TABLE paas_apps (
+				slug TEXT NOT NULL,
+				tenant_id TEXT NOT NULL,
+				image TEXT NOT NULL,
+				port INTEGER NOT NULL,
+				domain TEXT NOT NULL DEFAULT '',
+				env_json TEXT NOT NULL DEFAULT '{}',
+				compose_spec TEXT NOT NULL DEFAULT '',
+				git_repo TEXT NOT NULL DEFAULT '',
+				container_name TEXT NOT NULL,
+				container_id TEXT NOT NULL DEFAULT '',
+				status TEXT NOT NULL DEFAULT 'deploying',
+				created_at TEXT NOT NULL DEFAULT (datetime('now')),
+				updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+				volumes_json TEXT NOT NULL DEFAULT '[]',
+				memory_limit TEXT NOT NULL DEFAULT '',
+				cpu_limit TEXT NOT NULL DEFAULT '',
+				PRIMARY KEY (tenant_id, slug)
+			);
+			INSERT INTO paas_apps SELECT slug, tenant_id, image, port, domain, env_json, compose_spec, git_repo,
+				container_name, container_id, status, created_at, updated_at,
+				COALESCE(volumes_json, '[]'), COALESCE(memory_limit, ''), COALESCE(cpu_limit, '')
+			FROM paas_apps_legacy;
+			DROP TABLE paas_apps_legacy;
+			COMMIT;
+		`); err != nil {
+			return err
+		}
+	}
 	if _, err := db.Exec(paasDeploymentsDDL); err != nil {
 		return err
 	}
@@ -97,17 +155,15 @@ func initPaasSchema(db *sql.DB) error {
 		return err
 	}
 	cols := make(map[string]bool)
-	rows, err := db.Query(`PRAGMA table_info(paas_apps)`)
+	rows, err = db.Query(`PRAGMA table_info(paas_apps)`)
 	if err != nil {
 		return err
 	}
 	defer rows.Close()
 	for rows.Next() {
-		var cid int
+		var cid, notnull, pk int
 		var name, ctype string
-		var notnull int
 		var dflt sql.NullString
-		var pk int
 		if err := rows.Scan(&cid, &name, &ctype, &notnull, &dflt, &pk); err != nil {
 			return err
 		}
@@ -659,6 +715,16 @@ func (m *PaasManager) handleNodeMetrics() http.HandlerFunc {
 	}
 }
 
+func tenantFromRequest(r *http.Request) string {
+	tenantID := r.URL.Query().Get("tenantId")
+	if tenantID == "" {
+		tenantID = r.URL.Query().Get("tenant")
+	}
+	if tenantID == "" {
+		return "default"
+	}
+	return tenantID
+}
 func (m *PaasManager) handleApps() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
@@ -666,29 +732,27 @@ func (m *PaasManager) handleApps() http.HandlerFunc {
 			ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 			defer cancel()
 
-			apps, err := m.listAppsFromDB()
+			tenantID := r.URL.Query().Get("tenantId")
+			if tenantID == "" {
+				tenantID = r.URL.Query().Get("tenant")
+			}
+			apps, err := m.listAppsForTenantFromDB(tenantID)
 			if err != nil {
 				writePaasJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 				return
 			}
-
 			liveStates := m.inspectLiveContainers(ctx)
 			for i := range apps {
 				if st, ok := liveStates[apps[i].ContainerName]; ok {
 					apps[i].ContainerState = st.state
-					if st.id != "" {
-						apps[i].ContainerID = st.id
-					}
+					apps[i].ContainerID = st.id
 				} else {
 					apps[i].ContainerState = "not_found"
 				}
 				apps[i].Env = RedactEnvMap(apps[i].Env)
 				enrichPaasApp(&apps[i])
 			}
-
-			writePaasJSON(w, http.StatusOK, map[string]interface{}{
-				"apps": apps,
-			})
+			writePaasJSON(w, http.StatusOK, map[string]interface{}{"apps": apps})
 		case http.MethodPost:
 			if m.adminToken == "" || !constantTimeEquals(paasCredentialFromRequest(r), m.adminToken) {
 				writePaasJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
@@ -783,8 +847,7 @@ func (m *PaasManager) handleDeployPayload(w http.ResponseWriter, r *http.Request
 	if _, err := m.db.Exec(`
 		INSERT INTO paas_apps (slug, tenant_id, image, port, domain, env_json, volumes_json, memory_limit, cpu_limit, compose_spec, git_repo, container_name, container_id, status, updated_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'running', datetime('now'))
-		ON CONFLICT(slug) DO UPDATE SET
-			tenant_id=excluded.tenant_id,
+		ON CONFLICT(tenant_id, slug) DO UPDATE SET
 			image=excluded.image,
 			port=excluded.port,
 			domain=excluded.domain,
@@ -889,11 +952,38 @@ func (m *PaasManager) handleAppSubroutes() http.HandlerFunc {
 
 		// GET or DELETE /paas/apps/:slug
 		if len(parts) == 1 {
+			lookupTenant := r.URL.Query().Get("tenantId")
+			if lookupTenant == "" {
+				lookupTenant = r.URL.Query().Get("tenant")
+			}
 			switch r.Method {
 			case http.MethodGet:
-				m.handleAppGet(w, r, slug)
+				app, err := m.getAppFromRequest(r, slug)
+				if err != nil {
+					writePaasJSON(w, http.StatusNotFound, map[string]string{"error": "app not found"})
+					return
+				}
+				app.Env = RedactEnvMap(app.Env)
+				writePaasJSON(w, http.StatusOK, map[string]interface{}{"app": app})
 			case http.MethodDelete:
-				m.handleDeleteApp(w, r, slug)
+				app, err := m.getAppFromRequest(r, slug)
+				if err != nil {
+					writePaasJSON(w, http.StatusNotFound, map[string]string{"error": "app not found"})
+					return
+				}
+				ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
+				defer cancel()
+				_, _ = m.runner(ctx, m.dockerBin, "rm", "-f", app.ContainerName)
+				if lookupTenant == "" {
+					_, err = m.db.Exec(`DELETE FROM paas_apps WHERE slug = ? AND tenant_id = ?`, slug, app.TenantID)
+				} else {
+					_, err = m.db.Exec(`DELETE FROM paas_apps WHERE tenant_id = ? AND slug = ?`, lookupTenant, slug)
+				}
+				if err := m.syncCaddyRoutes(ctx); err != nil {
+					writePaasJSON(w, http.StatusInternalServerError, map[string]string{"error": "deleted app but caddy sync failed: " + err.Error()})
+					return
+				}
+				writePaasJSON(w, http.StatusOK, map[string]string{"slug": slug, "status": "deleted"})
 			default:
 				writePaasJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "method not allowed"})
 			}
@@ -919,6 +1009,10 @@ func (m *PaasManager) handleAppSubroutes() http.HandlerFunc {
 		case "logs":
 			if r.Method != http.MethodGet {
 				writePaasJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "method not allowed"})
+				return
+			}
+			if _, err := m.getAppFromRequest(r, slug); err != nil {
+				writePaasJSON(w, http.StatusNotFound, map[string]string{"error": "app not found"})
 				return
 			}
 			m.handleAppLogs(w, r, slug)
@@ -988,6 +1082,30 @@ func (m *PaasManager) handleAppSubroutes() http.HandlerFunc {
 	}
 }
 
+func (m *PaasManager) getAppFromRequest(r *http.Request, slug string) (PaasApp, error) {
+	tenantID := r.URL.Query().Get("tenantId")
+	if tenantID == "" {
+		tenantID = r.URL.Query().Get("tenant")
+	}
+	if tenantID == "" {
+		rows, err := m.db.Query(`SELECT tenant_id FROM paas_apps WHERE slug = ? ORDER BY tenant_id LIMIT 2`, slug)
+		if err != nil {
+			return PaasApp{}, err
+		}
+		defer rows.Close()
+		if !rows.Next() {
+			return PaasApp{}, sql.ErrNoRows
+		}
+		if err := rows.Scan(&tenantID); err != nil {
+			return PaasApp{}, err
+		}
+		if rows.Next() {
+			return PaasApp{}, errors.New("tenantId is required for apps with duplicate slugs")
+		}
+	}
+	return m.getTenantAppFromDB(tenantID, slug)
+}
+
 func (m *PaasManager) handleAppLogs(w http.ResponseWriter, r *http.Request, slug string) {
 	tail := paasDefaultLogLines
 	if raw := strings.TrimSpace(r.URL.Query().Get("tail")); raw != "" {
@@ -1002,7 +1120,7 @@ func (m *PaasManager) handleAppLogs(w http.ResponseWriter, r *http.Request, slug
 		tail = n
 	}
 
-	app, err := m.getAppFromDB(slug)
+	app, err := m.getAppFromRequest(r, slug)
 	if err != nil {
 		writePaasJSON(w, http.StatusNotFound, map[string]string{"error": "app not found"})
 		return
@@ -1028,7 +1146,7 @@ func (m *PaasManager) handleAppLogs(w http.ResponseWriter, r *http.Request, slug
 }
 
 func (m *PaasManager) handleAppRestart(w http.ResponseWriter, r *http.Request, slug string) {
-	app, err := m.getAppFromDB(slug)
+	app, err := m.getAppFromRequest(r, slug)
 	if err != nil {
 		writePaasJSON(w, http.StatusNotFound, map[string]string{"error": "app not found"})
 		return
@@ -1043,13 +1161,13 @@ func (m *PaasManager) handleAppRestart(w http.ResponseWriter, r *http.Request, s
 		})
 		return
 	}
-	_, _ = m.db.Exec(`UPDATE paas_apps SET status='running', updated_at=datetime('now') WHERE slug=?`, slug)
+	_, _ = m.db.Exec(`UPDATE paas_apps SET status='running', updated_at=datetime('now') WHERE tenant_id=? AND slug=?`, app.TenantID, slug)
 	m.recordDeployment(slug, "restart", app.Image, "success", "container restarted")
 	writePaasJSON(w, http.StatusOK, map[string]string{"slug": slug, "status": "restarted"})
 }
 
 func (m *PaasManager) handleAppStop(w http.ResponseWriter, r *http.Request, slug string) {
-	app, err := m.getAppFromDB(slug)
+	app, err := m.getAppFromRequest(r, slug)
 	if err != nil {
 		writePaasJSON(w, http.StatusNotFound, map[string]string{"error": "app not found"})
 		return
@@ -1064,13 +1182,13 @@ func (m *PaasManager) handleAppStop(w http.ResponseWriter, r *http.Request, slug
 		})
 		return
 	}
-	_, _ = m.db.Exec(`UPDATE paas_apps SET status='stopped', updated_at=datetime('now') WHERE slug=?`, slug)
+	_, _ = m.db.Exec(`UPDATE paas_apps SET status='stopped', updated_at=datetime('now') WHERE tenant_id=? AND slug=?`, app.TenantID, slug)
 	m.recordDeployment(slug, "stop", app.Image, "success", "container stopped")
 	writePaasJSON(w, http.StatusOK, map[string]string{"slug": slug, "status": "stopped"})
 }
 
 func (m *PaasManager) handleDeleteApp(w http.ResponseWriter, r *http.Request, slug string) {
-	app, err := m.getAppFromDB(slug)
+	app, err := m.getAppFromRequest(r, slug)
 	if err != nil {
 		writePaasJSON(w, http.StatusNotFound, map[string]string{"error": "app not found"})
 		return
@@ -1082,7 +1200,7 @@ func (m *PaasManager) handleDeleteApp(w http.ResponseWriter, r *http.Request, sl
 		m.cleanupComposeStack(ctx, slug)
 	}
 	_, _ = m.runner(ctx, m.dockerBin, "rm", "-f", app.ContainerName)
-	if _, err := m.db.Exec(`DELETE FROM paas_apps WHERE slug=?`, slug); err != nil {
+	if _, err := m.db.Exec(`DELETE FROM paas_apps WHERE tenant_id=? AND slug=?`, app.TenantID, slug); err != nil {
 		writePaasJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
 	}
@@ -1117,15 +1235,22 @@ func (m *PaasManager) syncCaddyRoutes(ctx context.Context) error {
 }
 
 func (m *PaasManager) listAppsFromDB() ([]PaasApp, error) {
+	return m.listAppsForTenantFromDB("")
+}
+
+func (m *PaasManager) listAppsForTenantFromDB(tenantID string) ([]PaasApp, error) {
 	if m.db == nil {
 		// Stateless agent mode: PaaS metadata lives in PostgreSQL, not in a local DB.
 		return []PaasApp{}, nil
 	}
-	rows, err := m.db.Query(`
-		SELECT slug, tenant_id, image, port, domain, env_json, volumes_json, memory_limit, cpu_limit, compose_spec, git_repo, container_name, container_id, status, created_at, updated_at
-		FROM paas_apps
-		ORDER BY slug ASC
-	`)
+	query := `SELECT slug, tenant_id, image, port, domain, env_json, volumes_json, memory_limit, cpu_limit, compose_spec, git_repo, container_name, container_id, status, created_at, updated_at FROM paas_apps`
+	args := []interface{}{}
+	if tenantID != "" {
+		query += ` WHERE tenant_id = ?`
+		args = append(args, tenantID)
+	}
+	query += ` ORDER BY tenant_id ASC, slug ASC`
+	rows, err := m.db.Query(query, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -1156,12 +1281,14 @@ func (m *PaasManager) listAppsFromDB() ([]PaasApp, error) {
 }
 
 func (m *PaasManager) getAppFromDB(slug string) (PaasApp, error) {
+	return m.getTenantAppFromDB("", slug)
+}
+
+func (m *PaasManager) getTenantAppFromDB(tenantID, slug string) (PaasApp, error) {
 	var app PaasApp
 	var envJSON, volumesJSON string
-	err := m.db.QueryRow(`
-		SELECT slug, tenant_id, image, port, domain, env_json, volumes_json, memory_limit, cpu_limit, compose_spec, git_repo, container_name, container_id, status, created_at, updated_at
-		FROM paas_apps WHERE slug = ?
-	`, slug).Scan(
+	query := `SELECT slug, tenant_id, image, port, domain, env_json, volumes_json, memory_limit, cpu_limit, compose_spec, git_repo, container_name, container_id, status, created_at, updated_at FROM paas_apps WHERE slug = ? AND tenant_id = ?`
+	err := m.db.QueryRow(query, slug, tenantID).Scan(
 		&app.Slug, &app.TenantID, &app.Image, &app.Port, &app.Domain,
 		&envJSON, &volumesJSON, &app.MemoryLimit, &app.CPULimit,
 		&app.ComposeSpec, &app.GitRepo, &app.ContainerName,
