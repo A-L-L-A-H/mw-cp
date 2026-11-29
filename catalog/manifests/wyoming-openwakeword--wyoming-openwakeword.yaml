@@ -1,0 +1,16 @@
+app_id: "wyoming-openwakeword--wyoming-openwakeword"
+display_name: "Wyoming openWakeWord - wyoming-openwakeword"
+description: "Local wake word detection over the Wyoming protocol for Home Assistant voice assistants, preloaded with the ok nabu model."
+icon: "microphone"
+category: "ai"
+env_schema:
+  []
+ports:
+  - 10400
+volumes:
+  []
+healthcheck:
+  service: "wyoming-openwakeword"
+  command: "NONE"
+  path: ""
+  port: 10400

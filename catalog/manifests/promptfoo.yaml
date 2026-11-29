@@ -1,0 +1,16 @@
+app_id: "promptfoo"
+display_name: "Promptfoo"
+description: "Test and compare prompts, models and agents with a local web UI for browsing evaluation results. Runs the viewer with results stored on a volume."
+icon: "flask"
+category: "ai"
+env_schema:
+  []
+ports:
+  - 3000
+volumes:
+  - "/home/promptfoo/.promptfoo"
+healthcheck:
+  service: "promptfoo"
+  command: "NONE"
+  path: "/"
+  port: 3000

@@ -1,0 +1,21 @@
+app_id: "nats"
+display_name: "NATS"
+description: "Lightweight cloud-native messaging system."
+icon: "box"
+category: "queues"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 8222
+volumes:
+  []
+healthcheck:
+  service: "nats"
+  command: ""
+  path: "/"
+  port: 8222

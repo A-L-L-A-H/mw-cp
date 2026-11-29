@@ -1,0 +1,33 @@
+app_id: "notifiarr--notifiarr"
+display_name: "Notifiarr - notifiarr"
+description: "Client for the Notifiarr service that relays notifications and syncs profiles for your media apps. The install form carries notifiarr.conf as an editable file and asks for your API key."
+icon: "bell"
+category: "devtools"
+env_schema:
+  - key: "NOTIFIARR_API_KEY"
+    label: "Notifiarr API key"
+    description: "The key from your notifiarr.com profile."
+    default: ""
+    required: true
+    secret: true
+  - key: "NOTIFIARR_UI_PASSWORD"
+    label: "Web UI password"
+    description: "Password for the local web UI, user admin."
+    default: ""
+    required: true
+    secret: true
+  - key: "NOTIFIARR_CONFIG"
+    label: "notifiarr.conf"
+    description: "The Notifiarr configuration, mounted read-only."
+    default: "api_key = \"${NOTIFIARR_API_KEY}\" ui_password = \"admin:${NOTIFIARR_UI_PASSWORD}\" bind_addr = \"0.0.0.0:5454\" quiet = true"
+    required: true
+    secret: true
+ports:
+  - 5454
+volumes:
+  - "/config"
+healthcheck:
+  service: "notifiarr"
+  command: "CMD-SHELL wget -S -O /dev/null http://127.0.0.1:5454/ 2>&1 | grep -q HTTP/"
+  path: "/"
+  port: 5454

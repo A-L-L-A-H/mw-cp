@@ -1,0 +1,73 @@
+app_id: "romm"
+display_name: "RomM"
+description: "A self-hosted retro game library manager. It scans your ROM collection, matches metadata and cover art, and lets you browse, search and play games in the browser. Runs with a bundled MariaDB database. On first open, the setup page asks you to create the admin login."
+icon: "gamepad"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for dates and logs."
+    default: "${TZ}"
+    required: false
+    secret: false
+  - key: "ROMM_DB_DRIVER"
+    label: "ROMM_DB_DRIVER"
+    description: ""
+    default: "mariadb"
+    required: false
+    secret: false
+  - key: "DB_HOST"
+    label: "DB_HOST"
+    description: ""
+    default: "db"
+    required: false
+    secret: false
+  - key: "DB_PORT"
+    label: "DB_PORT"
+    description: ""
+    default: "3306"
+    required: false
+    secret: false
+  - key: "DB_NAME"
+    label: "DB_NAME"
+    description: ""
+    default: "romm"
+    required: false
+    secret: false
+  - key: "DB_USER"
+    label: "DB_USER"
+    description: ""
+    default: "romm"
+    required: false
+    secret: false
+  - key: "DB_PASSWD"
+    label: "DB_PASSWD"
+    description: ""
+    default: "$SERVICE_PASSWORD_DB"
+    required: false
+    secret: false
+  - key: "ROMM_AUTH_SECRET_KEY"
+    label: "ROMM_AUTH_SECRET_KEY"
+    description: ""
+    default: "$SERVICE_HEX_32_AUTHKEY"
+    required: false
+    secret: false
+  - key: "DISABLE_DOWNLOAD_ENDPOINT_AUTH"
+    label: "DISABLE_DOWNLOAD_ENDPOINT_AUTH"
+    description: ""
+    default: "false"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  - "/romm/resources"
+  - "/romm/library"
+  - "/romm/assets"
+  - "/romm/config"
+  - "/redis-data"
+healthcheck:
+  service: "romm"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:8080/api/heartbeat || exit 1"
+  path: "/api/heartbeat"
+  port: 8080

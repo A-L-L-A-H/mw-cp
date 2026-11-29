@@ -1,0 +1,88 @@
+app_id: "lightrag--lightrag"
+display_name: "LightRAG - lightrag"
+description: "Graph based retrieval augmented generation server with a web UI and API. Runs on local file storage; point it at a model provider with the LLM and embedding settings."
+icon: "graph"
+category: "ai"
+env_schema:
+  - key: "LIGHTRAG_API_KEY"
+    label: "API key"
+    description: "Key clients send in the X-API-Key header."
+    default: "${LIGHTRAG_API_KEY}"
+    required: true
+    secret: true
+  - key: "LLM_BINDING"
+    label: "Provider"
+    description: "Provider type such as ollama or openai."
+    default: "${LLM_BINDING}"
+    required: false
+    secret: false
+  - key: "LLM_BINDING_HOST"
+    label: "Provider address"
+    description: "Address of the model provider."
+    default: "${LLM_BINDING_HOST}"
+    required: false
+    secret: false
+  - key: "LLM_BINDING_API_KEY"
+    label: "Provider key"
+    description: "Key for the provider, leave the placeholder for a local one."
+    default: "${LLM_BINDING_API_KEY}"
+    required: true
+    secret: true
+  - key: "LLM_MODEL"
+    label: "Chat model"
+    description: "Model used for extraction and answers."
+    default: "${LLM_MODEL}"
+    required: false
+    secret: false
+  - key: "EMBEDDING_MODEL"
+    label: "Embedding model"
+    description: "Model used for embeddings."
+    default: "${EMBEDDING_MODEL}"
+    required: false
+    secret: false
+  - key: "EMBEDDING_DIM"
+    label: "Embedding size"
+    description: "Vector size the embedding model returns."
+    default: "${EMBEDDING_DIM}"
+    required: false
+    secret: false
+  - key: "HOST"
+    label: "HOST"
+    description: ""
+    default: "0.0.0.0"
+    required: false
+    secret: false
+  - key: "PORT"
+    label: "PORT"
+    description: ""
+    default: "9621"
+    required: false
+    secret: false
+  - key: "EMBEDDING_BINDING"
+    label: "EMBEDDING_BINDING"
+    description: ""
+    default: "${LLM_BINDING}"
+    required: false
+    secret: false
+  - key: "EMBEDDING_BINDING_HOST"
+    label: "EMBEDDING_BINDING_HOST"
+    description: ""
+    default: "${LLM_BINDING_HOST}"
+    required: false
+    secret: false
+  - key: "EMBEDDING_BINDING_API_KEY"
+    label: "EMBEDDING_BINDING_API_KEY"
+    description: ""
+    default: "${LLM_BINDING_API_KEY}"
+    required: false
+    secret: false
+ports:
+  - 9621
+volumes:
+  - "/app/data/rag_storage"
+  - "/app/data/inputs"
+healthcheck:
+  service: "lightrag"
+  command: "NONE"
+  path: "/health"
+  port: 9621

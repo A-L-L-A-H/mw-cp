@@ -1,0 +1,39 @@
+app_id: "mariadb"
+display_name: "MariaDB"
+description: "The MariaDB database server on the official image, with a persistent volume, generated root and user passwords, and an application database. It is not published on the host, so reach it from other services in this project at mariadb:3306."
+icon: "database"
+category: "databases"
+env_schema:
+  - key: "MARIADB_DATABASE"
+    label: "Database name"
+    description: "Database created on first start."
+    default: "${MARIADB_DATABASE}"
+    required: false
+    secret: false
+  - key: "MARIADB_USER"
+    label: "Database user"
+    description: "Application user with full rights on that database."
+    default: "${MARIADB_USER}"
+    required: false
+    secret: false
+  - key: "MARIADB_ROOT_PASSWORD"
+    label: "MARIADB_ROOT_PASSWORD"
+    description: ""
+    default: "$SERVICE_PASSWORD_MARIADBROOT"
+    required: false
+    secret: false
+  - key: "MARIADB_PASSWORD"
+    label: "MARIADB_PASSWORD"
+    description: ""
+    default: "$SERVICE_PASSWORD_MARIADB"
+    required: false
+    secret: false
+ports:
+  - 3306
+volumes:
+  - "/var/lib/mysql"
+healthcheck:
+  service: "mariadb"
+  command: "CMD-SHELL healthcheck.sh --connect --innodb_initialized"
+  path: ""
+  port: 3306

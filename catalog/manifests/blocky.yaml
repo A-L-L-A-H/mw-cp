@@ -1,0 +1,22 @@
+app_id: "blocky"
+display_name: "Blocky"
+description: "DNS proxy and ad blocker with caching and conditional forwarding. The install form carries config.yml as an editable file, so it starts with a small denylist and public upstream resolvers."
+icon: "shield"
+category: "devtools"
+env_schema:
+  - key: "BLOCKY_CONFIG"
+    label: "config.yml"
+    description: "The full Blocky configuration, mounted read-only."
+    default: "upstreams: groups: default: - 1.1.1.1 - 9.9.9.9 blocking: denylists: ads: - | ads.example.com clientGroupsBlock: default: - ads ports: dns: 5353 http: 4000"
+    required: false
+    secret: false
+ports:
+  - 4000
+  - 5353
+volumes:
+  []
+healthcheck:
+  service: "blocky"
+  command: "NONE"
+  path: ""
+  port: 4000

@@ -1,0 +1,37 @@
+app_id: "ubooquity"
+display_name: "Ubooquity"
+description: "A home server for comics and ebooks with a reader in the browser and OPDS support, packaged by the community maintainers. GPL-3.0 licensed. Set an admin password on first visit."
+icon: "book"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for logs and schedules."
+    default: "${TZ}"
+    required: false
+    secret: false
+  - key: "PUID"
+    label: "PUID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+  - key: "PGID"
+    label: "PGID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+ports:
+  - 2202
+  - 2203
+volumes:
+  - "/config"
+  - "/books"
+  - "/comics"
+  - "/files"
+healthcheck:
+  service: "ubooquity"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:2202/"
+  path: "/"
+  port: 2202

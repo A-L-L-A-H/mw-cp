@@ -1,0 +1,21 @@
+app_id: "chronograf"
+display_name: "Chronograf"
+description: "A web interface to explore, graph and alert on time series stored in InfluxDB. Add your InfluxDB connection from the first screen; it has no login of its own, so restrict who can reach it."
+icon: "chart-line"
+category: "monitoring"
+env_schema:
+  - key: "BOLT_PATH"
+    label: "BOLT_PATH"
+    description: ""
+    default: "/var/lib/chronograf/chronograf-v1.db"
+    required: false
+    secret: false
+ports:
+  - 8888
+volumes:
+  - "/var/lib/chronograf"
+healthcheck:
+  service: "chronograf"
+  command: "CMD-SHELL curl -sf -o /dev/null http://127.0.0.1:8888/ping"
+  path: "/ping"
+  port: 8888

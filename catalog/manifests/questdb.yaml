@@ -1,0 +1,47 @@
+app_id: "questdb"
+display_name: "QuestDB"
+description: "A fast time series database with SQL, a web console, the PostgreSQL wire protocol on 8812 and InfluxDB line protocol ingestion on 9009. The console and the PostgreSQL port share one generated password. Only the console is offered a domain."
+icon: "database"
+category: "databases"
+env_schema:
+  - key: "QDB_PG_USER"
+    label: "Database user"
+    description: "User for the console and the PostgreSQL wire port."
+    default: "${QDB_PG_USER}"
+    required: false
+    secret: false
+  - key: "QDB_PG_PASSWORD"
+    label: "QDB_PG_PASSWORD"
+    description: ""
+    default: "$SERVICE_PASSWORD_QUESTDB"
+    required: false
+    secret: false
+  - key: "QDB_HTTP_USER"
+    label: "QDB_HTTP_USER"
+    description: ""
+    default: "${QDB_PG_USER}"
+    required: false
+    secret: false
+  - key: "QDB_HTTP_PASSWORD"
+    label: "QDB_HTTP_PASSWORD"
+    description: ""
+    default: "$SERVICE_PASSWORD_QUESTDB"
+    required: false
+    secret: false
+  - key: "QDB_TELEMETRY_ENABLED"
+    label: "QDB_TELEMETRY_ENABLED"
+    description: ""
+    default: "false"
+    required: false
+    secret: false
+ports:
+  - 9000
+  - 8812
+  - 9009
+volumes:
+  - "/var/lib/questdb"
+healthcheck:
+  service: "questdb"
+  command: "CMD-SHELL curl -fsS -u \"$QDB_HTTP_USER:$QDB_HTTP_PASSWORD\" -o /dev/null http://127.0.0.1:9000/ || exit 1"
+  path: "/"
+  port: 9000

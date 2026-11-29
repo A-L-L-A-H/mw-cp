@@ -1,0 +1,21 @@
+app_id: "gitlab"
+display_name: "GitLab"
+description: "Complete DevOps platform with Git repository management."
+icon: "box"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 8929
+volumes:
+  []
+healthcheck:
+  service: "gitlab"
+  command: ""
+  path: "/"
+  port: 8929

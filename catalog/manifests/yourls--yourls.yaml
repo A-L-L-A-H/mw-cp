@@ -1,0 +1,57 @@
+app_id: "yourls--yourls"
+display_name: "YOURLS - yourls"
+description: "A self-hosted URL shortener with custom keywords, click statistics and a plugin system. Runs with a bundled MariaDB database. The admin login is the user and password you set in the install form."
+icon: "link"
+category: "devtools"
+env_schema:
+  - key: "YOURLS_USER"
+    label: "Admin user"
+    description: "Username for the YOURLS admin login."
+    default: "${YOURLS_USER}"
+    required: true
+    secret: false
+  - key: "YOURLS_PASS"
+    label: "Admin password"
+    description: "Password for the YOURLS admin login."
+    default: "${YOURLS_PASS}"
+    required: true
+    secret: true
+  - key: "YOURLS_SITE"
+    label: "YOURLS_SITE"
+    description: ""
+    default: "${SERVICE_URL_YOURLS:-http://localhost:8080}"
+    required: false
+    secret: false
+  - key: "YOURLS_DB_HOST"
+    label: "YOURLS_DB_HOST"
+    description: ""
+    default: "db"
+    required: false
+    secret: false
+  - key: "YOURLS_DB_USER"
+    label: "YOURLS_DB_USER"
+    description: ""
+    default: "yourls"
+    required: false
+    secret: false
+  - key: "YOURLS_DB_PASS"
+    label: "YOURLS_DB_PASS"
+    description: ""
+    default: "$SERVICE_PASSWORD_DB"
+    required: false
+    secret: false
+  - key: "YOURLS_DB_NAME"
+    label: "YOURLS_DB_NAME"
+    description: ""
+    default: "yourls"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  []
+healthcheck:
+  service: "yourls"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:8080/admin/install.php || exit 1"
+  path: "/admin/install.php"
+  port: 8080

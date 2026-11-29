@@ -1,0 +1,22 @@
+app_id: "flood"
+display_name: "Flood"
+description: "A modern web interface for rTorrent, qBittorrent, Transmission and Deluge."
+icon: "download"
+category: "devtools"
+env_schema:
+  - key: "HOME"
+    label: "HOME"
+    description: ""
+    default: "/config"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  - "/config"
+  - "/data"
+healthcheck:
+  service: "flood"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:3000 || wget -q -O /dev/null http://127.0.0.1:3000"
+  path: "/"
+  port: 3000

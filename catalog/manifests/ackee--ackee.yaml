@@ -1,0 +1,39 @@
+app_id: "ackee--ackee"
+display_name: "Ackee - ackee"
+description: "A self-hosted, privacy-friendly web analytics tool that tracks page views without cookies or personal data. MIT licensed. Runs with a MongoDB service. The admin password is generated for you and shown in the deployment variables."
+icon: "chart"
+category: "analytics"
+env_schema:
+  - key: "ACKEE_USERNAME"
+    label: "Admin username"
+    description: "Username for the Ackee dashboard."
+    default: "${ACKEE_USERNAME}"
+    required: false
+    secret: false
+  - key: "ACKEE_MONGODB"
+    label: "ACKEE_MONGODB"
+    description: ""
+    default: "mongodb://mongo:27017/ackee"
+    required: false
+    secret: false
+  - key: "ACKEE_PASSWORD"
+    label: "ACKEE_PASSWORD"
+    description: ""
+    default: "$SERVICE_PASSWORD_ACKEEADMIN"
+    required: false
+    secret: false
+  - key: "ACKEE_TRACKER"
+    label: "ACKEE_TRACKER"
+    description: ""
+    default: "tracker"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  []
+healthcheck:
+  service: "ackee"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:3000/ || exit 1"
+  path: "/"
+  port: 3000

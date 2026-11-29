@@ -1,0 +1,21 @@
+app_id: "wizarr"
+display_name: "Wizarr"
+description: "An invitation and onboarding manager for Jellyfin, Plex and Emby servers. MIT licensed. On first open, create the admin account, then connect your media server."
+icon: "users"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for logs and invite expiry."
+    default: "${TZ}"
+    required: false
+    secret: false
+ports:
+  - 5690
+volumes:
+  - "/data/database"
+healthcheck:
+  service: "wizarr"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:5690/ || wget -q -O /dev/null http://127.0.0.1:5690/"
+  path: "/"
+  port: 5690

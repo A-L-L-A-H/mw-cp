@@ -1,0 +1,46 @@
+app_id: "sillytavern--sillytavern"
+display_name: "SillyTavern - sillytavern"
+description: "A local chat front end for language models with characters, lorem books and extensions, bringing your own model API. AGPL-3.0 licensed. Sign in with the admin user and the generated password."
+icon: "chat"
+category: "ai"
+env_schema:
+  - key: "SILLYTAVERN_LISTEN"
+    label: "SILLYTAVERN_LISTEN"
+    description: ""
+    default: "true"
+    required: false
+    secret: false
+  - key: "SILLYTAVERN_WHITELISTMODE"
+    label: "SILLYTAVERN_WHITELISTMODE"
+    description: ""
+    default: "false"
+    required: false
+    secret: false
+  - key: "SILLYTAVERN_BASICAUTHMODE"
+    label: "SILLYTAVERN_BASICAUTHMODE"
+    description: ""
+    default: "true"
+    required: false
+    secret: false
+  - key: "SILLYTAVERN_BASICAUTHUSER_USERNAME"
+    label: "SILLYTAVERN_BASICAUTHUSER_USERNAME"
+    description: ""
+    default: "admin"
+    required: false
+    secret: false
+  - key: "SILLYTAVERN_BASICAUTHUSER_PASSWORD"
+    label: "SILLYTAVERN_BASICAUTHUSER_PASSWORD"
+    description: ""
+    default: "$SERVICE_PASSWORD_SILLYTAVERN"
+    required: false
+    secret: false
+ports:
+  - 8000
+volumes:
+  - "/home/node/app/config"
+  - "/home/node/app/data"
+healthcheck:
+  service: "sillytavern"
+  command: "CMD-SHELL nc -z 127.0.0.1 8000"
+  path: "/"
+  port: 8000

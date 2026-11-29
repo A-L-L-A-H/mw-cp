@@ -1,0 +1,51 @@
+app_id: "redash--worker"
+display_name: "Redash - worker"
+description: "Connect data sources, write SQL and build shareable dashboards. Runs the Redash web server, a query worker and a scheduler with a bundled PostgreSQL and Redis, persistent volumes and generated secrets. Create the first admin account on first visit."
+icon: "chart-bar"
+category: "analytics"
+env_schema:
+  - key: "REDASH_DATABASE_URL"
+    label: "REDASH_DATABASE_URL"
+    description: ""
+    default: "postgresql://redash:$SERVICE_PASSWORD_REDASHDB@postgres:5432/redash"
+    required: false
+    secret: false
+  - key: "REDASH_REDIS_URL"
+    label: "REDASH_REDIS_URL"
+    description: ""
+    default: "redis://redis:6379/0"
+    required: false
+    secret: false
+  - key: "REDASH_COOKIE_SECRET"
+    label: "REDASH_COOKIE_SECRET"
+    description: ""
+    default: "$SERVICE_PASSWORD_64_COOKIE"
+    required: false
+    secret: false
+  - key: "REDASH_SECRET_KEY"
+    label: "REDASH_SECRET_KEY"
+    description: ""
+    default: "$SERVICE_PASSWORD_64_SECRET"
+    required: false
+    secret: false
+  - key: "QUEUES"
+    label: "QUEUES"
+    description: ""
+    default: "queries,scheduled_queries,celery,schemas,default"
+    required: false
+    secret: false
+  - key: "WORKERS_COUNT"
+    label: "WORKERS_COUNT"
+    description: ""
+    default: "2"
+    required: false
+    secret: false
+ports:
+  - 5000
+volumes:
+  []
+healthcheck:
+  service: "worker"
+  command: ""
+  path: "/ping"
+  port: 5000

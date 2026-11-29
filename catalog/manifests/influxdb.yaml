@@ -1,0 +1,21 @@
+app_id: "influxdb"
+display_name: "InfluxDB"
+description: "Time-series database for metrics and events."
+icon: "box"
+category: "databases"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 8086
+volumes:
+  []
+healthcheck:
+  service: "influxdb"
+  command: ""
+  path: "/"
+  port: 8086

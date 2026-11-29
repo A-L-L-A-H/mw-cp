@@ -1,0 +1,21 @@
+app_id: "prowlarr"
+display_name: "Prowlarr"
+description: "Indexer manager for Usenet and torrent trackers."
+icon: "box"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 9696
+volumes:
+  []
+healthcheck:
+  service: "prowlarr"
+  command: ""
+  path: "/"
+  port: 9696

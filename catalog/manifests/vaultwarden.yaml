@@ -1,0 +1,21 @@
+app_id: "vaultwarden"
+display_name: "Vaultwarden"
+description: "Lightweight Bitwarden-compatible password vault."
+icon: "box"
+category: "auth"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  []
+healthcheck:
+  service: "vaultwarden"
+  command: ""
+  path: "/"
+  port: 8080

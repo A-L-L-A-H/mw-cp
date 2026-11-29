@@ -1,0 +1,21 @@
+app_id: "linkwarden"
+display_name: "Linkwarden"
+description: "Collaborative bookmark manager and link archive."
+icon: "box"
+category: "cms"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  []
+healthcheck:
+  service: "linkwarden"
+  command: ""
+  path: "/"
+  port: 3000

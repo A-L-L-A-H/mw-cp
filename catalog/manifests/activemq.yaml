@@ -1,0 +1,17 @@
+app_id: "activemq"
+display_name: "ActiveMQ Classic"
+description: "A message broker with JMS, AMQP and MQTT support and a web console, with a data volume. The console login is admin with the password admin, so change it right after the first sign in."
+icon: "share"
+category: "queues"
+env_schema:
+  []
+ports:
+  - 8161
+  - 61616
+volumes:
+  - "/opt/apache-activemq/data"
+healthcheck:
+  service: "activemq"
+  command: "CMD-SHELL curl -s -o /dev/null http://127.0.0.1:8161/ || exit 1"
+  path: ""
+  port: 8161

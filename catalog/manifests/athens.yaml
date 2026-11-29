@@ -1,0 +1,33 @@
+app_id: "athens"
+display_name: "Athens"
+description: "A Go module proxy that caches modules from upstream so builds stay fast and repeatable. Point GOPROXY at it from your CI or developer machines."
+icon: "package"
+category: "devtools"
+env_schema:
+  - key: "ATHENS_STORAGE_TYPE"
+    label: "ATHENS_STORAGE_TYPE"
+    description: ""
+    default: "disk"
+    required: false
+    secret: false
+  - key: "ATHENS_DISK_STORAGE_ROOT"
+    label: "ATHENS_DISK_STORAGE_ROOT"
+    description: ""
+    default: "/var/lib/athens"
+    required: false
+    secret: false
+  - key: "ATHENS_PORT"
+    label: "ATHENS_PORT"
+    description: ""
+    default: "3000"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  - "/var/lib/athens"
+healthcheck:
+  service: "athens"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:3000/healthz"
+  path: "/healthz"
+  port: 3000

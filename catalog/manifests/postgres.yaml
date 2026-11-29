@@ -1,0 +1,33 @@
+app_id: "postgres"
+display_name: "PostgreSQL"
+description: "The PostgreSQL relational database server on the official Alpine image, with a persistent volume and a generated password. It is not published on the host, so reach it from other services in this project at postgres:5432."
+icon: "database"
+category: "databases"
+env_schema:
+  - key: "POSTGRES_USER"
+    label: "Database user"
+    description: "Name of the superuser created on first start."
+    default: "${POSTGRES_USER}"
+    required: false
+    secret: false
+  - key: "POSTGRES_DB"
+    label: "Database name"
+    description: "Database created on first start."
+    default: "${POSTGRES_DB}"
+    required: false
+    secret: false
+  - key: "POSTGRES_PASSWORD"
+    label: "POSTGRES_PASSWORD"
+    description: ""
+    default: "$SERVICE_PASSWORD_POSTGRES"
+    required: false
+    secret: false
+ports:
+  - 5432
+volumes:
+  - "/var/lib/postgresql/data"
+healthcheck:
+  service: "postgres"
+  command: "CMD-SHELL pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"
+  path: ""
+  port: 5432

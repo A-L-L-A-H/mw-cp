@@ -1,0 +1,33 @@
+app_id: "dufs"
+display_name: "Dufs"
+description: "A tiny file server with uploads, downloads, search and WebDAV over one login. Apache-2.0 licensed. The admin password is generated for you."
+icon: "folder"
+category: "devtools"
+env_schema:
+  - key: "DUFS_SERVE_PATH"
+    label: "DUFS_SERVE_PATH"
+    description: ""
+    default: "/data"
+    required: false
+    secret: false
+  - key: "DUFS_AUTH"
+    label: "DUFS_AUTH"
+    description: ""
+    default: "admin:$SERVICE_PASSWORD_DUFS@/:rw"
+    required: false
+    secret: false
+  - key: "DUFS_ALLOW_ALL"
+    label: "DUFS_ALLOW_ALL"
+    description: ""
+    default: "true"
+    required: false
+    secret: false
+ports:
+  - 5000
+volumes:
+  - "/data"
+healthcheck:
+  service: "dufs"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:5000/__dufs__/health"
+  path: "/__dufs__/health"
+  port: 5000

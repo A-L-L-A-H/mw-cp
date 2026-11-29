@@ -1,0 +1,16 @@
+app_id: "mindsdb--mindsdb"
+display_name: "MindsDB - mindsdb"
+description: "A query layer that connects data sources and AI models so you can ask questions in SQL. MIT licensed. Includes the web editor and the HTTP API."
+icon: "database"
+category: "ai"
+env_schema:
+  []
+ports:
+  - 47334
+volumes:
+  - "/root/mdb_storage"
+healthcheck:
+  service: "mindsdb"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:47334/"
+  path: "/"
+  port: 47334

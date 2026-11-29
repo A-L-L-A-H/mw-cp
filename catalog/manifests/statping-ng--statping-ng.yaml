@@ -1,0 +1,45 @@
+app_id: "statping-ng--statping-ng"
+display_name: "Statping-ng - statping-ng"
+description: "A status page and uptime monitor for sites, APIs and TCP services with alerts."
+icon: "pulse"
+category: "monitoring"
+env_schema:
+  - key: "ADMIN_PASSWORD"
+    label: "Admin password"
+    description: "Password for the admin user."
+    default: "${ADMIN_PASSWORD}"
+    required: true
+    secret: true
+  - key: "DB_CONN"
+    label: "DB_CONN"
+    description: ""
+    default: "sqlite"
+    required: false
+    secret: false
+  - key: "NAME"
+    label: "NAME"
+    description: ""
+    default: "Status"
+    required: false
+    secret: false
+  - key: "DESCRIPTION"
+    label: "DESCRIPTION"
+    description: ""
+    default: "Service status"
+    required: false
+    secret: false
+  - key: "ADMIN_USER"
+    label: "ADMIN_USER"
+    description: ""
+    default: "admin"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  - "/app"
+healthcheck:
+  service: "statping-ng"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:8080"
+  path: "/"
+  port: 8080

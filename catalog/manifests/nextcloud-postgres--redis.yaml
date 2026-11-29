@@ -1,0 +1,27 @@
+app_id: "nextcloud-postgres--redis"
+display_name: "Nextcloud with Postgres and Redis - redis"
+description: "Nextcloud file sync, sharing and collaboration on the official image with a bundled Postgres database and a Redis cache for file locking. The admin account is created on first start with the generated password."
+icon: "cloud"
+category: "caches"
+env_schema:
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled database. Generated once and reused on every redeploy."
+    default: ""
+    required: true
+    secret: true
+  - key: "ADMIN_PASSWORD"
+    label: "Admin password"
+    description: "Password of the admin user created on first start."
+    default: ""
+    required: true
+    secret: true
+ports:
+  - 80
+volumes:
+  - "/data"
+healthcheck:
+  service: "redis"
+  command: "CMD redis-cli ping"
+  path: "/status.php"
+  port: 80

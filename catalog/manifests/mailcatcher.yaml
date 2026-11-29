@@ -1,0 +1,17 @@
+app_id: "mailcatcher"
+display_name: "MailCatcher"
+description: "A development SMTP server that catches every message and shows it in a web inbox. Send mail from services in this project to mailcatcher:1025. Messages are kept in memory only."
+icon: "mail"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 1080
+  - 1025
+volumes:
+  []
+healthcheck:
+  service: "mailcatcher"
+  command: "CMD-SHELL wget -q --spider http://127.0.0.1:1080/ || exit 1"
+  path: "/"
+  port: 1080

@@ -1,0 +1,63 @@
+app_id: "libredb-studio"
+display_name: "LibreDB Studio"
+description: "A browser based SQL and NoSQL client for PostgreSQL, MySQL, MongoDB, Redis and more, with a query editor, schema explorer and saved connections. MIT licensed. The admin password and session secret are generated for you and shown in the deployment variables."
+icon: "database"
+category: "databases"
+env_schema:
+  - key: "ADMIN_EMAIL"
+    label: "Admin email"
+    description: "Email address of the admin account."
+    default: "${ADMIN_EMAIL}"
+    required: false
+    secret: false
+  - key: "ADMIN_PASSWORD"
+    label: "ADMIN_PASSWORD"
+    description: ""
+    default: "$SERVICE_PASSWORD_LIBREDBADMIN"
+    required: false
+    secret: false
+  - key: "JWT_SECRET"
+    label: "JWT_SECRET"
+    description: ""
+    default: "$SERVICE_PASSWORD_64_LIBREDBJWT"
+    required: false
+    secret: false
+  - key: "NEXT_PUBLIC_AUTH_PROVIDER"
+    label: "NEXT_PUBLIC_AUTH_PROVIDER"
+    description: ""
+    default: "local"
+    required: false
+    secret: false
+  - key: "HOSTNAME"
+    label: "HOSTNAME"
+    description: ""
+    default: "0.0.0.0"
+    required: false
+    secret: false
+  - key: "PORT"
+    label: "PORT"
+    description: ""
+    default: "3000"
+    required: false
+    secret: false
+  - key: "STORAGE_PROVIDER"
+    label: "STORAGE_PROVIDER"
+    description: ""
+    default: "local"
+    required: false
+    secret: false
+  - key: "STORAGE_SQLITE_PATH"
+    label: "STORAGE_SQLITE_PATH"
+    description: ""
+    default: "/app/data/libredb-storage.db"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  - "/app/data"
+healthcheck:
+  service: "libredb-studio"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:3000/ || node -e \"fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))\" || bun -e \"fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))\""
+  path: "/"
+  port: 3000

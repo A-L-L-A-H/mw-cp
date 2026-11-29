@@ -1,0 +1,21 @@
+app_id: "maintainerr--maintainerr"
+display_name: "Maintainerr - maintainerr"
+description: "Rule-based media library cleanup for Plex and Jellyfin that works with Sonarr, Radarr and Seerr. MIT licensed. On first open, add your media server and arr apps in settings, then build rules."
+icon: "archive"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for rule schedules."
+    default: "${TZ}"
+    required: false
+    secret: false
+ports:
+  - 6246
+volumes:
+  - "/opt/data"
+healthcheck:
+  service: "maintainerr"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:6246/ || curl -fsS -o /dev/null http://127.0.0.1:6246/"
+  path: "/"
+  port: 6246

@@ -1,0 +1,51 @@
+app_id: "jellystat--db"
+display_name: "Jellystat - db"
+description: "A statistics and history dashboard for Jellyfin with watch time, library and user insights, backed by Postgres. MIT licensed. Create the admin user on first open, then add your Jellyfin URL and an API key."
+icon: "chart-bar"
+category: "monitoring"
+env_schema:
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled Postgres database."
+    default: ""
+    required: true
+    secret: true
+  - key: "JWT_SECRET"
+    label: "JWT secret"
+    description: "Signs login tokens. Changing it signs every user out."
+    default: ""
+    required: true
+    secret: true
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for statistics and schedules."
+    default: "Etc/UTC"
+    required: false
+    secret: false
+  - key: "POSTGRES_USER"
+    label: "POSTGRES_USER"
+    description: ""
+    default: "jellystat"
+    required: false
+    secret: false
+  - key: "POSTGRES_PASSWORD"
+    label: "POSTGRES_PASSWORD"
+    description: ""
+    default: "${DB_PASSWORD}"
+    required: false
+    secret: false
+  - key: "POSTGRES_DB"
+    label: "POSTGRES_DB"
+    description: ""
+    default: "jellystat"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  - "/var/lib/postgresql/data"
+healthcheck:
+  service: "db"
+  command: "CMD-SHELL pg_isready -U jellystat -d jellystat"
+  path: "/auth/isConfigured"
+  port: 3000

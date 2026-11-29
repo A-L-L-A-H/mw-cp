@@ -1,0 +1,33 @@
+app_id: "element-web--element"
+display_name: "Element Web - element"
+description: "The Element Matrix web client, served as static files and pointed at the homeserver you choose, for example the Matrix Synapse template. AGPL-3.0 licensed client. No account lives here, sign in or register on your homeserver."
+icon: "users"
+category: "devtools"
+env_schema:
+  - key: "HOMESERVER_URL"
+    label: "Homeserver URL"
+    description: "Base URL of your Matrix homeserver, reachable from the user's browser."
+    default: "https://matrix-client.matrix.org"
+    required: false
+    secret: false
+  - key: "HOMESERVER_NAME"
+    label: "Homeserver name"
+    description: "The server name part of Matrix IDs on that homeserver."
+    default: "matrix.org"
+    required: false
+    secret: false
+  - key: "BRAND"
+    label: "Brand"
+    description: "Name shown in the client."
+    default: "Element"
+    required: false
+    secret: false
+ports:
+  - 80
+volumes:
+  []
+healthcheck:
+  service: "element"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:80/ || exit 1"
+  path: "/"
+  port: 80

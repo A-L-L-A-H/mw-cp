@@ -1,0 +1,27 @@
+app_id: "mariadb-adminer--adminer"
+display_name: "MariaDB with Adminer - adminer"
+description: "A MariaDB 11.8 server paired with the Adminer web console, already wired together. The database is not published on the host, so other services in this project reach it at db:3306. Sign in to Adminer with server db, user root and the generated root password."
+icon: "database"
+category: "databases"
+env_schema:
+  - key: "MARIADB_ROOT_PASSWORD"
+    label: "MariaDB root password"
+    description: "Root password for the bundled MariaDB server. Generated once and reused on every redeploy."
+    default: ""
+    required: true
+    secret: true
+  - key: "ADMINER_DEFAULT_SERVER"
+    label: "ADMINER_DEFAULT_SERVER"
+    description: ""
+    default: "db"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  []
+healthcheck:
+  service: "adminer"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:8080/"
+  path: "/"
+  port: 8080

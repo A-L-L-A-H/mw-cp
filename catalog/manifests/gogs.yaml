@@ -1,0 +1,16 @@
+app_id: "gogs"
+display_name: "Gogs"
+description: "A painless self-hosted Git service written in Go, light enough to run on a small VPS."
+icon: "git-branch"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 3000
+volumes:
+  - "/data"
+healthcheck:
+  service: "gogs"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:3000/healthcheck"
+  path: "/healthcheck"
+  port: 3000

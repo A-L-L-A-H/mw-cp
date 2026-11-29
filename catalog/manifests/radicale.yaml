@@ -1,0 +1,27 @@
+app_id: "radicale"
+display_name: "Radicale"
+description: "Calendar (CalDAV) and contacts (CardDAV) server. One user is created at first boot with a generated password (visible in the service environment settings, never on a process command line); it is stored as a SHA-512 hash in /var/lib/radicale/users and each user only sees their own collections. Add users by appending htpasswd lines to that file."
+icon: "calendar"
+category: "devtools"
+env_schema:
+  - key: "RADICALE_USER"
+    label: "RADICALE_USER"
+    description: ""
+    default: "${SERVICE_USER_RADICALE}"
+    required: false
+    secret: false
+  - key: "RADICALE_PASSWORD"
+    label: "RADICALE_PASSWORD"
+    description: ""
+    default: "${SERVICE_PASSWORD_RADICALE}"
+    required: false
+    secret: false
+ports:
+  - 5232
+volumes:
+  - "/var/lib/radicale"
+healthcheck:
+  service: "radicale"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:5232/.web/"
+  path: "/.web/"
+  port: 5232

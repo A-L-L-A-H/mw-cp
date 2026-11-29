@@ -1,0 +1,17 @@
+app_id: "syncthing-relay--syncthing-relay"
+display_name: "Syncthing Relay Server - syncthing-relay"
+description: "Private relay server that carries Syncthing traffic between devices that cannot connect directly. Exposes a small status page."
+icon: "share"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 22070
+  - 22067
+volumes:
+  []
+healthcheck:
+  service: "syncthing-relay"
+  command: "NONE"
+  path: "/status"
+  port: 22070

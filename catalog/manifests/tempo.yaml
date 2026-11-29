@@ -1,0 +1,23 @@
+app_id: "tempo"
+display_name: "Grafana Tempo"
+description: "Distributed tracing backend that stores traces on local disk and accepts OTLP over gRPC and HTTP. The install form carries tempo.yaml as an editable file."
+icon: "tree-structure"
+category: "monitoring"
+env_schema:
+  - key: "TEMPO_CONFIG"
+    label: "tempo.yaml"
+    description: "The full Tempo configuration, mounted read-only."
+    default: "server: http_listen_port: 3200 distributor: receivers: otlp: protocols: grpc: endpoint: 0.0.0.0:4317 http: endpoint: 0.0.0.0:4318 storage: trace: backend: local wal: path: /var/tempo/wal local: path: "
+    required: false
+    secret: false
+ports:
+  - 3200
+  - 4317
+  - 4318
+volumes:
+  - "/var/tempo"
+healthcheck:
+  service: "tempo"
+  command: "CMD /busybox/wget -q -O /dev/null http://127.0.0.1:3200/ready"
+  path: "/ready"
+  port: 3200

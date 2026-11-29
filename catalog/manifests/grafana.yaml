@@ -1,0 +1,21 @@
+app_id: "grafana"
+display_name: "Grafana"
+description: "Observability dashboards over metrics, logs, and traces."
+icon: "box"
+category: "monitoring"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  []
+healthcheck:
+  service: "grafana"
+  command: ""
+  path: "/"
+  port: 3000

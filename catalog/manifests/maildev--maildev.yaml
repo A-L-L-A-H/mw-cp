@@ -1,0 +1,17 @@
+app_id: "maildev--maildev"
+display_name: "MailDev - maildev"
+description: "A local SMTP server that catches outgoing mail and shows it in a web inbox, for testing mail from your apps. Mail sent to maildev:1025 from other services in this project appears in the web page and is never delivered."
+icon: "mail-send"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 1080
+  - 1025
+volumes:
+  []
+healthcheck:
+  service: "maildev"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:1080/healthz"
+  path: "/"
+  port: 1080

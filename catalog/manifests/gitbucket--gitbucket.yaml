@@ -1,0 +1,16 @@
+app_id: "gitbucket--gitbucket"
+display_name: "GitBucket - gitbucket"
+description: "A Git hosting platform with issues, pull requests and a wiki, on a data volume. The first account is root with the password root, so change it right after the first sign in."
+icon: "git-branch"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 8080
+volumes:
+  - "/gitbucket"
+healthcheck:
+  service: "gitbucket"
+  command: "CMD-SHELL curl -sf http://127.0.0.1:8080/ > /dev/null || exit 1"
+  path: "/"
+  port: 8080

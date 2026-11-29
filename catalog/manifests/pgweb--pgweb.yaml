@@ -1,0 +1,27 @@
+app_id: "pgweb--pgweb"
+display_name: "Pgweb - pgweb"
+description: "A small web client for browsing and querying PostgreSQL databases, with a table browser, query editor and export. Runs as one container with no storage of its own. Sign in with the username and password from the install form, then enter the connection details of your database."
+icon: "database"
+category: "devtools"
+env_schema:
+  - key: "PGWEB_AUTH_USER"
+    label: "Username"
+    description: "Login name for the Pgweb page. Pgweb can reach your databases, so keep the login on."
+    default: "${PGWEB_AUTH_USER}"
+    required: false
+    secret: false
+  - key: "PGWEB_AUTH_PASS"
+    label: "Password"
+    description: "Login password for the Pgweb page."
+    default: "${PGWEB_AUTH_PASS}"
+    required: true
+    secret: true
+ports:
+  - 8081
+volumes:
+  []
+healthcheck:
+  service: "pgweb"
+  command: "CMD-SHELL nc -z 127.0.0.1 8081 || exit 1"
+  path: "/"
+  port: 8081

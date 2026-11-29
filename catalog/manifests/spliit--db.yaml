@@ -1,0 +1,39 @@
+app_id: "spliit--db"
+display_name: "Spliit - db"
+description: "A free way to split expenses with friends and groups, no accounts needed. Share a group link and everyone adds expenses. MIT licensed, backed by Postgres."
+icon: "wallet"
+category: "ecommerce"
+env_schema:
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled Postgres database."
+    default: ""
+    required: true
+    secret: true
+  - key: "POSTGRES_USER"
+    label: "POSTGRES_USER"
+    description: ""
+    default: "spliit"
+    required: false
+    secret: false
+  - key: "POSTGRES_PASSWORD"
+    label: "POSTGRES_PASSWORD"
+    description: ""
+    default: "${DB_PASSWORD}"
+    required: false
+    secret: false
+  - key: "POSTGRES_DB"
+    label: "POSTGRES_DB"
+    description: ""
+    default: "spliit"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  - "/var/lib/postgresql/data"
+healthcheck:
+  service: "db"
+  command: "CMD-SHELL pg_isready -U spliit -d spliit"
+  path: "/"
+  port: 3000

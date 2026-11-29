@@ -1,0 +1,33 @@
+app_id: "wekan--wekan"
+display_name: "Wekan - wekan"
+description: "An open-source Kanban board with swimlanes, checklists and webhooks, a self-hosted alternative to Trello."
+icon: "kanban"
+category: "devtools"
+env_schema:
+  - key: "MONGO_URL"
+    label: "MONGO_URL"
+    description: ""
+    default: "mongodb://mongo:27017/wekan"
+    required: false
+    secret: false
+  - key: "ROOT_URL"
+    label: "ROOT_URL"
+    description: ""
+    default: "${SERVICE_URL_WEKAN:-http://localhost:8080}"
+    required: false
+    secret: false
+  - key: "WRITABLE_PATH"
+    label: "WRITABLE_PATH"
+    description: ""
+    default: "/data"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  - "/data"
+healthcheck:
+  service: "wekan"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:8080/ || wget -q -O /dev/null http://127.0.0.1:8080/"
+  path: "/"
+  port: 8080

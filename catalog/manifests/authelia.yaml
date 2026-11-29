@@ -1,0 +1,52 @@
+app_id: "authelia"
+display_name: "Authelia"
+description: "Single sign-on and two-factor portal. The admin user is created at first boot from a generated password (visible in the service environment settings, never on a process command line); more users go in /data/users.yml. Sessions are scoped to this portal's own host, so widen the cookie domain in /config/configuration.yml before protecting other apps. One-time codes are written to /data/notification.txt."
+icon: "shield-check"
+category: "auth"
+env_schema:
+  - key: "X_AUTHELIA_CONFIG_FILTERS"
+    label: "X_AUTHELIA_CONFIG_FILTERS"
+    description: ""
+    default: "template"
+    required: false
+    secret: false
+  - key: "PORTAL_URL"
+    label: "PORTAL_URL"
+    description: ""
+    default: "${SERVICE_URL_AUTHELIA:-https://auth.localhost}"
+    required: false
+    secret: false
+  - key: "ADMIN_PASSWORD"
+    label: "ADMIN_PASSWORD"
+    description: ""
+    default: "${SERVICE_PASSWORD_ADMIN}"
+    required: false
+    secret: false
+  - key: "AUTHELIA_SESSION_SECRET"
+    label: "AUTHELIA_SESSION_SECRET"
+    description: ""
+    default: "${SERVICE_PASSWORD_SESSION}"
+    required: false
+    secret: false
+  - key: "AUTHELIA_STORAGE_ENCRYPTION_KEY"
+    label: "AUTHELIA_STORAGE_ENCRYPTION_KEY"
+    description: ""
+    default: "${SERVICE_PASSWORD_STORAGE}"
+    required: false
+    secret: false
+  - key: "AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET"
+    label: "AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET"
+    description: ""
+    default: "${SERVICE_PASSWORD_JWT}"
+    required: false
+    secret: false
+ports:
+  - 9091
+volumes:
+  - "/data"
+  - "/config"
+healthcheck:
+  service: "authelia"
+  command: "CMD-SHELL wget -q -O - http://127.0.0.1:9091/api/health | grep -q OK"
+  path: "/api/health"
+  port: 9091

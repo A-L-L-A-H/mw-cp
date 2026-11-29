@@ -1,0 +1,39 @@
+app_id: "multi-scrobbler--multi-scrobbler"
+display_name: "Multi-Scrobbler - multi-scrobbler"
+description: "Scrobbles your listening history from sources like Spotify, Jellyfin, Plex and Navidrome to destinations like Last.fm, ListenBrainz and Maloja. MIT licensed. Add sources and clients through the web UI or the config files under the data volume."
+icon: "music-notes"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for scrobble timestamps."
+    default: "${TZ}"
+    required: false
+    secret: false
+  - key: "BASE_URL"
+    label: "Public URL"
+    description: "Full public URL, used for OAuth callbacks such as Spotify, for example https://scrobble.example.com."
+    default: "${BASE_URL}"
+    required: false
+    secret: false
+  - key: "PUID"
+    label: "PUID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+  - key: "PGID"
+    label: "PGID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+ports:
+  - 9078
+volumes:
+  - "/config"
+healthcheck:
+  service: "multi-scrobbler"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:9078/"
+  path: "/"
+  port: 9078

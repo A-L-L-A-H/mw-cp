@@ -1,0 +1,16 @@
+app_id: "gatus"
+display_name: "Gatus"
+description: "Developer-oriented status page and health dashboard. Ships with an example endpoint; edit the config file under the app's Files to monitor your own services."
+icon: "heartbeat"
+category: "monitoring"
+env_schema:
+  []
+ports:
+  - 8080
+volumes:
+  []
+healthcheck:
+  service: "gatus"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:8080/health"
+  path: "/health"
+  port: 8080

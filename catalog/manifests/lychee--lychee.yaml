@@ -1,0 +1,77 @@
+app_id: "lychee--lychee"
+display_name: "Lychee - lychee"
+description: "A self-hosted photo management and gallery app with albums, sharing and public links. MIT licensed. Runs on SQLite in one container. On first open, the setup page asks you to create the admin login."
+icon: "image"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for upload dates and logs."
+    default: "Etc/UTC"
+    required: false
+    secret: false
+  - key: "APP_ENV"
+    label: "APP_ENV"
+    description: ""
+    default: "production"
+    required: false
+    secret: false
+  - key: "APP_DEBUG"
+    label: "APP_DEBUG"
+    description: ""
+    default: "false"
+    required: false
+    secret: false
+  - key: "APP_KEY"
+    label: "APP_KEY"
+    description: ""
+    default: "base64:$SERVICE_BASE64BYTES_32_APPKEY"
+    required: false
+    secret: false
+  - key: "APP_URL"
+    label: "APP_URL"
+    description: ""
+    default: "${SERVICE_URL_LYCHEE:-http://localhost:8000}"
+    required: false
+    secret: false
+  - key: "TRUSTED_PROXIES"
+    label: "TRUSTED_PROXIES"
+    description: ""
+    default: "*"
+    required: false
+    secret: false
+  - key: "DB_CONNECTION"
+    label: "DB_CONNECTION"
+    description: ""
+    default: "sqlite"
+    required: false
+    secret: false
+  - key: "DB_DATABASE"
+    label: "DB_DATABASE"
+    description: ""
+    default: "/data/database.sqlite"
+    required: false
+    secret: false
+  - key: "TIMEZONE"
+    label: "TIMEZONE"
+    description: ""
+    default: "${TZ}"
+    required: false
+    secret: false
+  - key: "PHP_TZ"
+    label: "PHP_TZ"
+    description: ""
+    default: "${TZ}"
+    required: false
+    secret: false
+ports:
+  - 8000
+volumes:
+  - "/data"
+  - "/app/public/uploads"
+  - "/app/storage/app"
+healthcheck:
+  service: "lychee"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:8000/ || exit 1"
+  path: "/"
+  port: 8000

@@ -1,0 +1,16 @@
+app_id: "focalboard"
+display_name: "Focalboard"
+description: "An open-source project board for tasks and sprints with Kanban, table and calendar views, stored in a single SQLite file."
+icon: "kanban"
+category: "cms"
+env_schema:
+  []
+ports:
+  - 8000
+volumes:
+  - "/opt/focalboard/data"
+healthcheck:
+  service: "focalboard"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:8000/ || wget -q -O /dev/null http://127.0.0.1:8000/"
+  path: "/"
+  port: 8000

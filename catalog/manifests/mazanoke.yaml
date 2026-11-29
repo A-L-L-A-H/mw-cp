@@ -1,0 +1,16 @@
+app_id: "mazanoke"
+display_name: "MAZANOKE"
+description: "A private image optimizer that compresses and converts photos in the browser. Images are processed on the visitor device and never uploaded to the server."
+icon: "image"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 80
+volumes:
+  []
+healthcheck:
+  service: "mazanoke"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:80/"
+  path: "/"
+  port: 80

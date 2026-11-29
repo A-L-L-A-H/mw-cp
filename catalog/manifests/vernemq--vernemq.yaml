@@ -1,0 +1,34 @@
+app_id: "vernemq--vernemq"
+display_name: "VerneMQ - vernemq"
+description: "A scalable MQTT broker with a status page and a data volume, with one generated admin user and anonymous access off. MQTT on 1883 stays private."
+icon: "network"
+category: "queues"
+env_schema:
+  - key: "DOCKER_VERNEMQ_ACCEPT_EULA"
+    label: "DOCKER_VERNEMQ_ACCEPT_EULA"
+    description: ""
+    default: "True"
+    required: false
+    secret: false
+  - key: "DOCKER_VERNEMQ_ALLOW_ANONYMOUS"
+    label: "DOCKER_VERNEMQ_ALLOW_ANONYMOUS"
+    description: ""
+    default: ""
+    required: false
+    secret: false
+  - key: "DOCKER_VERNEMQ_USER_admin"
+    label: "DOCKER_VERNEMQ_USER_admin"
+    description: ""
+    default: "$SERVICE_PASSWORD_VERNEMQ"
+    required: false
+    secret: false
+ports:
+  - 8888
+  - 1883
+volumes:
+  - "/vernemq/data"
+healthcheck:
+  service: "vernemq"
+  command: "CMD vernemq ping"
+  path: "/health"
+  port: 8888

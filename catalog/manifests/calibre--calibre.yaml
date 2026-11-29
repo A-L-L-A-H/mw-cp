@@ -1,0 +1,33 @@
+app_id: "calibre--calibre"
+display_name: "Calibre - calibre"
+description: "The Calibre e-book manager in a browser desktop session, for organising, converting and reading your library."
+icon: "book"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for logs and schedules."
+    default: "${TZ}"
+    required: false
+    secret: false
+  - key: "PUID"
+    label: "PUID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+  - key: "PGID"
+    label: "PGID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  - "/config"
+healthcheck:
+  service: "calibre"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:8080"
+  path: "/"
+  port: 8080

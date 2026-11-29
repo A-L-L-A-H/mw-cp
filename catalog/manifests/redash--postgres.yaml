@@ -1,0 +1,33 @@
+app_id: "redash--postgres"
+display_name: "Redash - postgres"
+description: "Connect data sources, write SQL and build shareable dashboards. Runs the Redash web server, a query worker and a scheduler with a bundled PostgreSQL and Redis, persistent volumes and generated secrets. Create the first admin account on first visit."
+icon: "chart-bar"
+category: "analytics"
+env_schema:
+  - key: "POSTGRES_USER"
+    label: "POSTGRES_USER"
+    description: ""
+    default: "redash"
+    required: false
+    secret: false
+  - key: "POSTGRES_PASSWORD"
+    label: "POSTGRES_PASSWORD"
+    description: ""
+    default: "$SERVICE_PASSWORD_REDASHDB"
+    required: false
+    secret: false
+  - key: "POSTGRES_DB"
+    label: "POSTGRES_DB"
+    description: ""
+    default: "redash"
+    required: false
+    secret: false
+ports:
+  - 5000
+volumes:
+  - "/var/lib/postgresql/data"
+healthcheck:
+  service: "postgres"
+  command: "CMD-SHELL pg_isready -U redash -d redash"
+  path: "/ping"
+  port: 5000

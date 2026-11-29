@@ -1,0 +1,21 @@
+app_id: "nginx"
+display_name: "Nginx"
+description: "The Nginx web server on the official Alpine image, serving a persistent web root. It starts with the default welcome page; put your site files in the web root volume through the app's Files."
+icon: "monitor"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for dates and logs."
+    default: "${TZ}"
+    required: false
+    secret: false
+ports:
+  - 80
+volumes:
+  - "/usr/share/nginx/html"
+healthcheck:
+  service: "nginx"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:80/ || exit 1"
+  path: "/"
+  port: 80

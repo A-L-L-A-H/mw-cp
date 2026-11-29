@@ -1,0 +1,21 @@
+app_id: "redis-commander--redis"
+display_name: "Redis Commander - redis"
+description: "A web interface to browse and edit Redis keys. It comes with its own Redis service, and both the Redis password and the web login password are generated for you and shown in the deployment variables."
+icon: "database"
+category: "caches"
+env_schema:
+  - key: "REDISCLI_AUTH"
+    label: "REDISCLI_AUTH"
+    description: ""
+    default: "$SERVICE_PASSWORD_REDISCOMMANDER"
+    required: false
+    secret: false
+ports:
+  - 8081
+volumes:
+  - "/data"
+healthcheck:
+  service: "redis"
+  command: "CMD-SHELL redis-cli -a $REDISCLI_AUTH ping | grep -q PONG"
+  path: "/"
+  port: 8081

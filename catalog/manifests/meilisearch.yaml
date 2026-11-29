@@ -1,0 +1,21 @@
+app_id: "meilisearch"
+display_name: "Meilisearch"
+description: "Fast, typo-tolerant search engine."
+icon: "box"
+category: "search"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 7700
+volumes:
+  []
+healthcheck:
+  service: "meilisearch"
+  command: ""
+  path: "/"
+  port: 7700

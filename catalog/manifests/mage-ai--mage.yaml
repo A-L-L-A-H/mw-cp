@@ -1,0 +1,33 @@
+app_id: "mage-ai--mage"
+display_name: "Mage AI - mage"
+description: "A data pipeline tool for building, running and monitoring ETL, streaming and dbt workflows in notebooks and a UI."
+icon: "workflow"
+category: "devtools"
+env_schema:
+  - key: "PROJECT_NAME"
+    label: "PROJECT_NAME"
+    description: ""
+    default: "default_project"
+    required: false
+    secret: false
+  - key: "USER_CODE_PATH"
+    label: "USER_CODE_PATH"
+    description: ""
+    default: "/home/src/default_project"
+    required: false
+    secret: false
+  - key: "ENV"
+    label: "ENV"
+    description: ""
+    default: "production"
+    required: false
+    secret: false
+ports:
+  - 6789
+volumes:
+  - "/home/src"
+healthcheck:
+  service: "mage"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:6789/ || wget -q -O /dev/null http://127.0.0.1:6789/"
+  path: "/"
+  port: 6789

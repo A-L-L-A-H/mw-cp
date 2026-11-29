@@ -1,0 +1,16 @@
+app_id: "wekan--mongo"
+display_name: "Wekan - mongo"
+description: "An open-source Kanban board with swimlanes, checklists and webhooks, a self-hosted alternative to Trello."
+icon: "kanban"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 8080
+volumes:
+  - "/data/db"
+healthcheck:
+  service: "mongo"
+  command: "CMD-SHELL mongosh --quiet --eval 'db.runCommand({ping:1}).ok' | grep -q 1"
+  path: "/"
+  port: 8080

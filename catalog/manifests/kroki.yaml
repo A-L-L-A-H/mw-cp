@@ -1,0 +1,16 @@
+app_id: "kroki"
+display_name: "Kroki"
+description: "An API that turns diagram text such as Mermaid, PlantUML and Graphviz into images. It has no database and no login, so restrict who can reach it."
+icon: "diagram"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 8000
+volumes:
+  []
+healthcheck:
+  service: "kroki"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:8000/health"
+  path: "/health"
+  port: 8000

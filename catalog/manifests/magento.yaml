@@ -1,0 +1,21 @@
+app_id: "magento"
+display_name: "Magento"
+description: "Enterprise-grade PHP e-commerce platform."
+icon: "box"
+category: "ecommerce"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  - "/var/www/html"
+healthcheck:
+  service: "magento"
+  command: ""
+  path: "/"
+  port: 8080

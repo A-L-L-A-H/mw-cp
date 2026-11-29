@@ -1,0 +1,21 @@
+app_id: "evcc"
+display_name: "evcc"
+description: "A smart charging controller that charges your electric car from solar surplus and cheap tariffs."
+icon: "lightning"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for logs and schedules."
+    default: "${TZ}"
+    required: false
+    secret: false
+ports:
+  - 7070
+volumes:
+  - "/root/.evcc"
+healthcheck:
+  service: "evcc"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:7070"
+  path: "/"
+  port: 7070

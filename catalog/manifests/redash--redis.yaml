@@ -1,0 +1,16 @@
+app_id: "redash--redis"
+display_name: "Redash - redis"
+description: "Connect data sources, write SQL and build shareable dashboards. Runs the Redash web server, a query worker and a scheduler with a bundled PostgreSQL and Redis, persistent volumes and generated secrets. Create the first admin account on first visit."
+icon: "chart-bar"
+category: "analytics"
+env_schema:
+  []
+ports:
+  - 5000
+volumes:
+  - "/data"
+healthcheck:
+  service: "redis"
+  command: "CMD redis-cli ping"
+  path: "/ping"
+  port: 5000

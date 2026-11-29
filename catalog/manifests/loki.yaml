@@ -1,0 +1,21 @@
+app_id: "loki"
+display_name: "Grafana Loki"
+description: "Log aggregation system designed for Grafana."
+icon: "box"
+category: "monitoring"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 3100
+volumes:
+  []
+healthcheck:
+  service: "loki"
+  command: ""
+  path: "/"
+  port: 3100

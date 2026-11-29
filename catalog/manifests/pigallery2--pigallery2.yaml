@@ -1,0 +1,24 @@
+app_id: "pigallery2--pigallery2"
+display_name: "PiGallery2 - pigallery2"
+description: "A directory-first photo gallery that shows your folders as they are on disk, with search, maps and thumbnails. Photos are read from a volume, so you copy them in or mount a folder."
+icon: "images"
+category: "devtools"
+env_schema:
+  - key: "NODE_ENV"
+    label: "NODE_ENV"
+    description: ""
+    default: "production"
+    required: false
+    secret: false
+ports:
+  - 80
+volumes:
+  - "/app/data/config"
+  - "/app/data/db"
+  - "/app/data/images"
+  - "/app/data/tmp"
+healthcheck:
+  service: "pigallery2"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:80/"
+  path: "/"
+  port: 80

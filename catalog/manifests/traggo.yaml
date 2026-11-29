@@ -1,0 +1,33 @@
+app_id: "traggo"
+display_name: "Traggo"
+description: "Self-hosted time tracking with tags instead of projects, a timeline and dashboards. Runs a single container with data on a volume."
+icon: "timer"
+category: "devtools"
+env_schema:
+  - key: "TRAGGO_PASSWORD"
+    label: "Admin password"
+    description: "Password for the admin user."
+    default: ""
+    required: true
+    secret: true
+  - key: "TRAGGO_DEFAULT_USER_NAME"
+    label: "TRAGGO_DEFAULT_USER_NAME"
+    description: ""
+    default: "admin"
+    required: false
+    secret: false
+  - key: "TRAGGO_DEFAULT_USER_PASS"
+    label: "TRAGGO_DEFAULT_USER_PASS"
+    description: ""
+    default: "${TRAGGO_PASSWORD}"
+    required: false
+    secret: false
+ports:
+  - 3030
+volumes:
+  - "/opt/traggo/data"
+healthcheck:
+  service: "traggo"
+  command: "NONE"
+  path: "/"
+  port: 3030

@@ -1,0 +1,21 @@
+app_id: "arangodb"
+display_name: "ArangoDB"
+description: "A multi model database for documents, graphs and key value data with a web interface, a generated root password and a data volume. Source available under the BSL for the community line."
+icon: "graph"
+category: "databases"
+env_schema:
+  - key: "ARANGO_ROOT_PASSWORD"
+    label: "ARANGO_ROOT_PASSWORD"
+    description: ""
+    default: "$SERVICE_PASSWORD_ARANGO"
+    required: false
+    secret: false
+ports:
+  - 8529
+volumes:
+  - "/var/lib/arangodb3"
+healthcheck:
+  service: "arangodb"
+  command: "CMD-SHELL curl -s -o /dev/null http://127.0.0.1:8529/_api/version || exit 1"
+  path: ""
+  port: 8529

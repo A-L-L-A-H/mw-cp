@@ -1,0 +1,41 @@
+app_id: "backrest"
+display_name: "Backrest"
+description: "A web UI for restic backups with scheduled snapshots, retention policies and restore browsing (GPL-3.0). Create the admin user on first visit, before exposing the address publicly."
+icon: "archive"
+category: "devtools"
+env_schema:
+  - key: "BACKREST_DATA"
+    label: "BACKREST_DATA"
+    description: ""
+    default: "/data"
+    required: false
+    secret: false
+  - key: "BACKREST_CONFIG"
+    label: "BACKREST_CONFIG"
+    description: ""
+    default: "/config/config.json"
+    required: false
+    secret: false
+  - key: "XDG_CACHE_HOME"
+    label: "XDG_CACHE_HOME"
+    description: ""
+    default: "/cache"
+    required: false
+    secret: false
+  - key: "TMPDIR"
+    label: "TMPDIR"
+    description: ""
+    default: "/tmp"
+    required: false
+    secret: false
+ports:
+  - 9898
+volumes:
+  - "/data"
+  - "/config"
+  - "/cache"
+healthcheck:
+  service: "backrest"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:9898/"
+  path: "/"
+  port: 9898

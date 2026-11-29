@@ -1,0 +1,21 @@
+app_id: "minio"
+display_name: "MinIO"
+description: "S3-compatible object storage server."
+icon: "box"
+category: "databases"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 9000
+volumes:
+  []
+healthcheck:
+  service: "minio"
+  command: ""
+  path: "/"
+  port: 9000

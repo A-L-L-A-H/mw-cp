@@ -1,0 +1,27 @@
+app_id: "livebook--livebook"
+display_name: "Livebook - livebook"
+description: "Interactive and collaborative code notebooks for Elixir with a built in package manager and visualizations. A generated password protects the editor."
+icon: "notebook"
+category: "devtools"
+env_schema:
+  - key: "LIVEBOOK_PASSWORD"
+    label: "Password"
+    description: "Password for the Livebook editor."
+    default: "${LIVEBOOK_PASSWORD}"
+    required: true
+    secret: true
+  - key: "LIVEBOOK_IP"
+    label: "LIVEBOOK_IP"
+    description: ""
+    default: "0.0.0.0"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  - "/data"
+healthcheck:
+  service: "livebook"
+  command: "NONE"
+  path: "/public/health"
+  port: 8080

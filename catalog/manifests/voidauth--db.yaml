@@ -1,0 +1,33 @@
+app_id: "voidauth--db"
+display_name: "VoidAuth - db"
+description: "A self-hosted single sign-on and identity provider with OIDC, passkeys, user invitations and self-service profiles, backed by Postgres. Create the first admin from the invitation link printed in the container log."
+icon: "shield"
+category: "auth"
+env_schema:
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled Postgres database. Generated once and reused on every redeploy."
+    default: ""
+    required: true
+    secret: true
+  - key: "STORAGE_KEY"
+    label: "Storage key"
+    description: "Encrypts secrets stored in the database. Changing it makes stored secrets unreadable."
+    default: ""
+    required: true
+    secret: true
+  - key: "POSTGRES_PASSWORD"
+    label: "POSTGRES_PASSWORD"
+    description: ""
+    default: "${DB_PASSWORD}"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  - "/var/lib/postgresql/data"
+healthcheck:
+  service: "db"
+  command: "CMD-SHELL pg_isready -U postgres"
+  path: "/"
+  port: 3000

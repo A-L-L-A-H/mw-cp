@@ -1,0 +1,52 @@
+app_id: "nzbget--nzbget"
+display_name: "NZBGet - nzbget"
+description: "A fast, light Usenet downloader with a web interface and scripting support."
+icon: "download-simple"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for logs and schedules."
+    default: "${TZ}"
+    required: false
+    secret: false
+  - key: "ADMIN_PASSWORD"
+    label: "Web password"
+    description: "Password for the admin user of the web interface."
+    default: ""
+    required: true
+    secret: true
+  - key: "PUID"
+    label: "PUID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+  - key: "PGID"
+    label: "PGID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+  - key: "NZBGET_USER"
+    label: "NZBGET_USER"
+    description: ""
+    default: "admin"
+    required: false
+    secret: false
+  - key: "NZBGET_PASS"
+    label: "NZBGET_PASS"
+    description: ""
+    default: "${ADMIN_PASSWORD}"
+    required: false
+    secret: false
+ports:
+  - 6789
+volumes:
+  - "/config"
+  - "/downloads"
+healthcheck:
+  service: "nzbget"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:6789"
+  path: "/"
+  port: 6789

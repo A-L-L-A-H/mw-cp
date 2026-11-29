@@ -1,0 +1,27 @@
+app_id: "rsshub--rsshub"
+display_name: "RSSHub - rsshub"
+description: "Turns sites without a feed into RSS feeds, with thousands of ready-made routes (AGPL-3.0). The instance is open to anyone who can reach it, so restrict access."
+icon: "rss"
+category: "devtools"
+env_schema:
+  - key: "NODE_ENV"
+    label: "NODE_ENV"
+    description: ""
+    default: "production"
+    required: false
+    secret: false
+  - key: "CACHE_TYPE"
+    label: "CACHE_TYPE"
+    description: ""
+    default: "memory"
+    required: false
+    secret: false
+ports:
+  - 1200
+volumes:
+  []
+healthcheck:
+  service: "rsshub"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:1200/healthz"
+  path: "/healthz"
+  port: 1200

@@ -1,0 +1,40 @@
+app_id: "archivebox"
+display_name: "ArchiveBox"
+description: "A self-hosted web archiver that saves pages as HTML, PDF, screenshots, WARC and media so links never rot. Creates the admin account on first start."
+icon: "archive"
+category: "devtools"
+env_schema:
+  - key: "ADMIN_USERNAME"
+    label: "Admin username"
+    description: "Login of the admin account created on first start."
+    default: "${ADMIN_USERNAME}"
+    required: true
+    secret: false
+  - key: "ADMIN_PASSWORD"
+    label: "Admin password"
+    description: "Password of the admin account created on first start."
+    default: "${ADMIN_PASSWORD}"
+    required: true
+    secret: true
+  - key: "PUBLIC_ADD_VIEW"
+    label: "PUBLIC_ADD_VIEW"
+    description: ""
+    default: "False"
+    required: false
+    secret: false
+  - key: "ARCHIVEDOTORG_ENABLED"
+    label: "ARCHIVEDOTORG_ENABLED"
+    description: ""
+    default: "True"
+    required: false
+    secret: false
+ports:
+  - 5797
+volumes:
+  - "/data"
+  - "/tmp/archivebox"
+healthcheck:
+  service: "archivebox"
+  command: "CMD-SHELL curl --fail --silent --max-time 5 'http://admin.archivebox.localhost:5797/health/' | grep -q OK"
+  path: "/health/"
+  port: 5797

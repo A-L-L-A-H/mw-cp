@@ -1,0 +1,21 @@
+app_id: "consul--consul"
+display_name: "Consul - consul"
+description: "HashiCorp Consul in single-server mode with the web UI: service discovery, health checks and a key-value store."
+icon: "hard-drives"
+category: "devtools"
+env_schema:
+  - key: "CONSUL_BIND_INTERFACE"
+    label: "CONSUL_BIND_INTERFACE"
+    description: ""
+    default: "eth0"
+    required: false
+    secret: false
+ports:
+  - 8500
+volumes:
+  - "/consul/data"
+healthcheck:
+  service: "consul"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:8500/v1/status/leader"
+  path: "/v1/status/leader"
+  port: 8500

@@ -1,0 +1,33 @@
+app_id: "ddns-updater--ddns-updater"
+display_name: "DDNS Updater - ddns-updater"
+description: "Keeps DNS records pointed at your changing public IP for many providers, with a small web page showing each record's status. The install form carries config.json as an editable file, so you add your providers there."
+icon: "globe"
+category: "devtools"
+env_schema:
+  - key: "DDNS_CONFIG"
+    label: "config.json"
+    description: "Provider settings, mounted read-only. Credentials go here, so treat the file as secret."
+    default: "{ \"settings\": [] }"
+    required: true
+    secret: true
+  - key: "CONFIG_FILEPATH"
+    label: "CONFIG_FILEPATH"
+    description: ""
+    default: "/updater/config.json"
+    required: false
+    secret: false
+  - key: "DATADIR"
+    label: "DATADIR"
+    description: ""
+    default: "/updater/data"
+    required: false
+    secret: false
+ports:
+  - 8000
+volumes:
+  - "/updater/data"
+healthcheck:
+  service: "ddns-updater"
+  command: "CMD /updater/ddns-updater healthcheck"
+  path: "/"
+  port: 8000

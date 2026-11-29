@@ -1,0 +1,16 @@
+app_id: "dashdot"
+display_name: "Dashdot"
+description: "A clean dashboard that shows CPU, memory, network and storage use of the host it runs on."
+icon: "gauge"
+category: "monitoring"
+env_schema:
+  []
+ports:
+  - 3001
+volumes:
+  []
+healthcheck:
+  service: "dashdot"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:3001"
+  path: "/"
+  port: 3001

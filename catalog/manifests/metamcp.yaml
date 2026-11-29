@@ -1,0 +1,87 @@
+app_id: "metamcp"
+display_name: "MetaMCP"
+description: "An MCP aggregator and gateway that groups many MCP servers behind one endpoint with auth, namespaces and middleware."
+icon: "plug"
+category: "ai"
+env_schema:
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled Postgres database."
+    default: ""
+    required: true
+    secret: true
+  - key: "AUTH_SECRET"
+    label: "Auth secret"
+    description: "Signs login sessions. Changing it signs every user out."
+    default: ""
+    required: true
+    secret: true
+  - key: "POSTGRES_HOST"
+    label: "POSTGRES_HOST"
+    description: ""
+    default: "db"
+    required: false
+    secret: false
+  - key: "POSTGRES_PORT"
+    label: "POSTGRES_PORT"
+    description: ""
+    default: "5432"
+    required: false
+    secret: false
+  - key: "POSTGRES_USER"
+    label: "POSTGRES_USER"
+    description: ""
+    default: "metamcp"
+    required: false
+    secret: false
+  - key: "POSTGRES_PASSWORD"
+    label: "POSTGRES_PASSWORD"
+    description: ""
+    default: "${DB_PASSWORD}"
+    required: false
+    secret: false
+  - key: "POSTGRES_DB"
+    label: "POSTGRES_DB"
+    description: ""
+    default: "metamcp"
+    required: false
+    secret: false
+  - key: "DATABASE_URL"
+    label: "DATABASE_URL"
+    description: ""
+    default: "postgresql://metamcp:${DB_PASSWORD}@db:5432/metamcp"
+    required: false
+    secret: false
+  - key: "APP_URL"
+    label: "APP_URL"
+    description: ""
+    default: "${SERVICE_URL_METAMCP:-http://localhost:12008}"
+    required: false
+    secret: false
+  - key: "NEXT_PUBLIC_APP_URL"
+    label: "NEXT_PUBLIC_APP_URL"
+    description: ""
+    default: "${SERVICE_URL_METAMCP:-http://localhost:12008}"
+    required: false
+    secret: false
+  - key: "BETTER_AUTH_SECRET"
+    label: "BETTER_AUTH_SECRET"
+    description: ""
+    default: "${AUTH_SECRET}"
+    required: false
+    secret: false
+  - key: "TRANSFORM_LOCALHOST_TO_DOCKER_INTERNAL"
+    label: "TRANSFORM_LOCALHOST_TO_DOCKER_INTERNAL"
+    description: ""
+    default: "true"
+    required: false
+    secret: false
+ports:
+  - 12008
+volumes:
+  []
+healthcheck:
+  service: "metamcp"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:12008/health || wget -q -O /dev/null http://127.0.0.1:12008/health"
+  path: "/health"
+  port: 12008

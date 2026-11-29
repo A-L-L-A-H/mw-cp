@@ -1,0 +1,17 @@
+app_id: "inbucket"
+display_name: "Inbucket"
+description: "Disposable mail server that catches mail for any address and shows it in a web inbox, for testing apps without sending real email."
+icon: "envelope"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 9000
+  - 2500
+volumes:
+  - "/storage"
+healthcheck:
+  service: "inbucket"
+  command: "NONE"
+  path: "/"
+  port: 9000

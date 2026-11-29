@@ -1,0 +1,16 @@
+app_id: "node-exporter--node-exporter"
+display_name: "Node Exporter - node-exporter"
+description: "A Prometheus exporter for hardware and OS metrics of the host it runs on. It serves plain metrics at /metrics for a Prometheus server to scrape."
+icon: "cpu"
+category: "monitoring"
+env_schema:
+  []
+ports:
+  - 9100
+volumes:
+  []
+healthcheck:
+  service: "node-exporter"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:9100/metrics"
+  path: "/metrics"
+  port: 9100

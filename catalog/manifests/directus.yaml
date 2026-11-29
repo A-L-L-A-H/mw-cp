@@ -1,0 +1,21 @@
+app_id: "directus"
+display_name: "Directus"
+description: "Headless CMS backed by a relational database."
+icon: "box"
+category: "cms"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 8055
+volumes:
+  - "/directus/uploads"
+healthcheck:
+  service: "directus"
+  command: ""
+  path: "/"
+  port: 8055

@@ -1,0 +1,28 @@
+app_id: "zwave-js-ui"
+display_name: "Z-Wave JS UI"
+description: "A control panel and MQTT gateway for Z-Wave networks that pairs with Home Assistant."
+icon: "wifi-high"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for logs and schedules."
+    default: "${TZ}"
+    required: false
+    secret: false
+  - key: "SESSION_SECRET"
+    label: "Session secret"
+    description: "Secret used to sign login sessions."
+    default: "${SESSION_SECRET}"
+    required: true
+    secret: true
+ports:
+  - 8091
+  - 3000
+volumes:
+  - "/usr/src/app/store"
+healthcheck:
+  service: "zwave-js-ui"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:8091/health"
+  path: "/health"
+  port: 8091

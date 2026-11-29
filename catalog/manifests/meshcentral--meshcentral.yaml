@@ -1,0 +1,66 @@
+app_id: "meshcentral--meshcentral"
+display_name: "MeshCentral - meshcentral"
+description: "A remote device management server with web-based desktop, terminal and file access, plus agents for Windows, Linux and macOS. Apache-2.0 licensed. The first account you register becomes the server admin, so register it before sharing the address. Set the host name to your public domain so agents can find the server."
+icon: "monitor"
+category: "devtools"
+env_schema:
+  - key: "MESH_HOSTNAME"
+    label: "Public host name"
+    description: "Domain agents connect to, without a scheme, for example mesh.example.com."
+    default: "localhost"
+    required: false
+    secret: false
+  - key: "DYNAMIC_CONFIG"
+    label: "DYNAMIC_CONFIG"
+    description: ""
+    default: "true"
+    required: false
+    secret: false
+  - key: "HOSTNAME"
+    label: "HOSTNAME"
+    description: ""
+    default: "${MESH_HOSTNAME}"
+    required: false
+    secret: false
+  - key: "PORT"
+    label: "PORT"
+    description: ""
+    default: "4430"
+    required: false
+    secret: false
+  - key: "TLS_OFFLOAD"
+    label: "TLS_OFFLOAD"
+    description: ""
+    default: "true"
+    required: false
+    secret: false
+  - key: "REVERSE_PROXY"
+    label: "REVERSE_PROXY"
+    description: ""
+    default: "${MESH_HOSTNAME}"
+    required: false
+    secret: false
+  - key: "REVERSE_PROXY_TLS_PORT"
+    label: "REVERSE_PROXY_TLS_PORT"
+    description: ""
+    default: "443"
+    required: false
+    secret: false
+  - key: "ALLOW_NEW_ACCOUNTS"
+    label: "ALLOW_NEW_ACCOUNTS"
+    description: ""
+    default: "true"
+    required: false
+    secret: false
+ports:
+  - 4430
+volumes:
+  - "/opt/meshcentral/meshcentral-data"
+  - "/opt/meshcentral/meshcentral-files"
+  - "/opt/meshcentral/meshcentral-web"
+  - "/opt/meshcentral/meshcentral-backups"
+healthcheck:
+  service: "meshcentral"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:4430/ || wget -q -O /dev/null http://127.0.0.1:4430/"
+  path: "/"
+  port: 4430

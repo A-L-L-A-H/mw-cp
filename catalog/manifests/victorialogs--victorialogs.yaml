@@ -1,0 +1,16 @@
+app_id: "victorialogs--victorialogs"
+display_name: "VictoriaLogs - victorialogs"
+description: "A log database with a built in web UI and low memory use, with a data volume. Send logs to port 9428 from this project. The API has no login, so restrict access before exposing it."
+icon: "file-text"
+category: "monitoring"
+env_schema:
+  []
+ports:
+  - 9428
+volumes:
+  - "/victoria-logs-data"
+healthcheck:
+  service: "victorialogs"
+  command: "CMD-SHELL wget -q --spider http://127.0.0.1:9428/health || exit 1"
+  path: "/health"
+  port: 9428

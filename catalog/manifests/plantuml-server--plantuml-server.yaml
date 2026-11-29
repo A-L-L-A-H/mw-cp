@@ -1,0 +1,16 @@
+app_id: "plantuml-server--plantuml-server"
+display_name: "PlantUML Server - plantuml-server"
+description: "Turns PlantUML text into UML diagrams as images over HTTP. It has no database and no login, so restrict who can reach it."
+icon: "tree-structure"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 8080
+volumes:
+  []
+healthcheck:
+  service: "plantuml-server"
+  command: "CMD-SHELL curl -s -o /dev/null http://127.0.0.1:8080/"
+  path: "/"
+  port: 8080

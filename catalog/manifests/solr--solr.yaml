@@ -1,0 +1,16 @@
+app_id: "solr--solr"
+display_name: "Apache Solr - solr"
+description: "The Apache Solr search platform on the official image, with a persistent volume. The admin interface has no login, so keep it private or put it behind an authenticating proxy before adding a public domain. Other services in this project reach it at solr:8983."
+icon: "database"
+category: "search"
+env_schema:
+  []
+ports:
+  - 8983
+volumes:
+  - "/var/solr"
+healthcheck:
+  service: "solr"
+  command: "CMD-SHELL curl -sf http://127.0.0.1:8983/solr/admin/info/system > /dev/null || exit 1"
+  path: "/solr/admin/info/system"
+  port: 8983
