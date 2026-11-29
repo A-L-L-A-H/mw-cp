@@ -1,6 +1,6 @@
 name: CI
 
-on:
+"on":
   push:
     branches: [main]
   pull_request:
@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   commitlint:
-    name: Commitlint
+    name: commitlint
     runs-on: ubuntu-24.04
     if: github.event_name == 'pull_request'
     steps:
@@ -34,11 +34,12 @@ jobs:
         run: npx commitlint --from=origin/main --to=HEAD --extends @commitlint/config-conventional
 
   verify:
-    name: Verify
+    name: verify
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Set up Go
@@ -48,26 +49,14 @@ jobs:
           check-latest: true
           cache: true
 
-      - name: gofmt
-        run: test -z "$(gofmt -l .)"
-
-      - name: go vet
-        run: go vet ./...
-
-      - name: golangci-lint
-        uses: golangci/golangci-lint-action@55c2c1448f86e01eaae002a5a3a9624417608d84
-
-      - name: go test
-        run: go test -count=1 -race ./...
-
-      - name: Coverage threshold
-        run: |
-          go test -coverprofile=coverage.out ./... >/dev/null
-          total=$(go tool cover -func=coverage.out | tail -1 | awk '{print $3}' | tr -d '%')
-          awk -v v="$total" 'BEGIN{exit !(v>=70)}' || { echo "Coverage $total% < 70%"; exit 1; }
+      - name: Run MoonWitness Preflight
+        run: ./mw-ws.sh preflight --all --json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
 
   security:
-    name: Security
+    name: security
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
