@@ -172,6 +172,7 @@ jobs:
           gh pr edit "$PR_NUMBER" --repo "$GH_REPO" --add-label approval-required
           gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --disable-auto || true
           echo "Promotion blocked: CI checks failed" >> "$GITHUB_STEP_SUMMARY"
+          exit 1
 
   sync:
     if: github.ref == 'refs/heads/main'
