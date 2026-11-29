@@ -9,6 +9,9 @@ control-plane.exe
 *.test
 *.out
 
+# Generated test fixtures
+internal/buildpack/testdata/
+
 # Go workspace
 go.work
 go.work.sum

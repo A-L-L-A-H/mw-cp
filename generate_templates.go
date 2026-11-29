@@ -30,9 +30,9 @@ type TemplateEntry struct {
 }
 
 type Catalog struct {
-	GeneratedAt string          `json:"generatedAt"`
-	TotalCanonical int         `json:"totalCanonical"`
-	Templates   []TemplateEntry `json:"templates"`
+	GeneratedAt    string          `json:"generatedAt"`
+	TotalCanonical int             `json:"totalCanonical"`
+	Templates      []TemplateEntry `json:"templates"`
 }
 
 func main() {

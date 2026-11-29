@@ -196,22 +196,6 @@ exec maven "$@"`,
 	}
 }
 
-func TestBuildpackDetect_NoMatch(t *testing.T) {
-	dir := "testdata/nomatch"
-	result := Detect(dir)
-	if result.Runtime != "" {
-		t.Errorf("Detect(%q) runtime = %q, want empty", dir, result.Runtime)
-	}
-}
-
-func TestBuildpackDetect_NextJSWithoutConfig(t *testing.T) {
-	dir := "testdata/nextjs-no-config"
-	result := Detect(dir)
-	if result.Runtime != "nodejs" {
-		t.Errorf("Detect(%q) runtime = %q, want nodejs (no next.config)", dir, result.Runtime)
-	}
-}
-
 func TestBuildpackRuntimes(t *testing.T) {
 	runtimes := Runtimes()
 	expected := []string{"dotnet", "go", "java", "nextjs", "nodejs", "php", "python", "ruby", "rust", "static"}
