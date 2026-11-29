@@ -8,43 +8,43 @@ import (
 
 func TestBuildpackDetect(t *testing.T) {
 	tests := []struct {
-		name       string
-		fixtureDir string
-		wantRuntime string
-		wantPort   int
+		name         string
+		fixtureDir   string
+		wantRuntime  string
+		wantPort     int
 		wantBuildCmd string
 		wantStartCmd string
-		files      map[string]string
+		files        map[string]string
 	}{
 		{
-			name:       "nextjs",
-			fixtureDir: "nextjs",
-			wantRuntime: "nextjs",
-			wantPort:   3000,
+			name:         "nextjs",
+			fixtureDir:   "nextjs",
+			wantRuntime:  "nextjs",
+			wantPort:     3000,
 			wantBuildCmd: "npm ci && npm run build",
 			wantStartCmd: "npm start",
 			files: map[string]string{
-				"package.json": `{"name": "test", "dependencies": {"next": "14.0.0"}}`,
+				"package.json":   `{"name": "test", "dependencies": {"next": "14.0.0"}}`,
 				"next.config.js": `module.exports = {}`,
 			},
 		},
 		{
-			name:       "nodejs",
-			fixtureDir: "nodejs",
-			wantRuntime: "nodejs",
-			wantPort:   3000,
+			name:         "nodejs",
+			fixtureDir:   "nodejs",
+			wantRuntime:  "nodejs",
+			wantPort:     3000,
 			wantBuildCmd: "npm ci --omit=dev",
 			wantStartCmd: "node index.js",
 			files: map[string]string{
 				"package.json": `{"name": "test", "main": "index.js"}`,
-				"index.js": `console.log("hello")`,
+				"index.js":     `console.log("hello")`,
 			},
 		},
 		{
-			name:       "go",
-			fixtureDir: "go",
-			wantRuntime: "go",
-			wantPort:   8080,
+			name:         "go",
+			fixtureDir:   "go",
+			wantRuntime:  "go",
+			wantPort:     8080,
 			wantBuildCmd: "CGO_ENABLED=0 go build -o server .",
 			wantStartCmd: "./server",
 			files: map[string]string{
@@ -57,10 +57,10 @@ func main() {}`,
 			},
 		},
 		{
-			name:       "rust",
-			fixtureDir: "rust",
-			wantRuntime: "rust",
-			wantPort:   8080,
+			name:         "rust",
+			fixtureDir:   "rust",
+			wantRuntime:  "rust",
+			wantPort:     8080,
 			wantBuildCmd: "cargo build --release",
 			wantStartCmd: "./target/release/app",
 			files: map[string]string{
@@ -73,10 +73,10 @@ version = "0.1.0"
 			},
 		},
 		{
-			name:       "python",
-			fixtureDir: "python",
-			wantRuntime: "python",
-			wantPort:   8000,
+			name:         "python",
+			fixtureDir:   "python",
+			wantRuntime:  "python",
+			wantPort:     8000,
 			wantBuildCmd: "pip install --no-cache-dir -r requirements.txt",
 			wantStartCmd: "python main.py",
 			files: map[string]string{
@@ -86,22 +86,22 @@ app = FastAPI()`,
 			},
 		},
 		{
-			name:       "php",
-			fixtureDir: "php",
-			wantRuntime: "php",
-			wantPort:   8080,
+			name:         "php",
+			fixtureDir:   "php",
+			wantRuntime:  "php",
+			wantPort:     8080,
 			wantBuildCmd: "composer install --no-dev --optimize-autoloader",
 			wantStartCmd: "php -S 0.0.0.0:8080 -t /app",
 			files: map[string]string{
 				"composer.json": `{"require": {"php": "^8.3"}}`,
-				"index.php": `<?php echo "hello";`,
+				"index.php":     `<?php echo "hello";`,
 			},
 		},
 		{
-			name:       "ruby",
-			fixtureDir: "ruby",
-			wantRuntime: "ruby",
-			wantPort:   8080,
+			name:         "ruby",
+			fixtureDir:   "ruby",
+			wantRuntime:  "ruby",
+			wantPort:     8080,
 			wantBuildCmd: "bundle install --without development test",
 			wantStartCmd: "bundle exec rackup -p 8080",
 			files: map[string]string{
@@ -112,10 +112,10 @@ run ->(env) { [200, {}, ["hello"]] }`,
 			},
 		},
 		{
-			name:       "java",
-			fixtureDir: "java",
-			wantRuntime: "java",
-			wantPort:   8080,
+			name:         "java",
+			fixtureDir:   "java",
+			wantRuntime:  "java",
+			wantPort:     8080,
 			wantBuildCmd: "./mvnw -q package -DskipTests",
 			wantStartCmd: "java -jar app.jar",
 			files: map[string]string{
@@ -125,22 +125,22 @@ exec maven "$@"`,
 			},
 		},
 		{
-			name:       "dotnet",
-			fixtureDir: "dotnet",
-			wantRuntime: "dotnet",
-			wantPort:   8080,
+			name:         "dotnet",
+			fixtureDir:   "dotnet",
+			wantRuntime:  "dotnet",
+			wantPort:     8080,
 			wantBuildCmd: "dotnet publish -c Release -o /app",
 			wantStartCmd: "dotnet app.dll",
 			files: map[string]string{
 				"global.json": `{"sdk": {"version": "8.0.0"}}`,
-				"app.csproj": `<Project Sdk="Microsoft.NET.Sdk.Web"><PropertyGroup><TargetFramework>net8.0</TargetFramework></PropertyGroup></Project>`,
+				"app.csproj":  `<Project Sdk="Microsoft.NET.Sdk.Web"><PropertyGroup><TargetFramework>net8.0</TargetFramework></PropertyGroup></Project>`,
 			},
 		},
 		{
-			name:       "static",
-			fixtureDir: "static",
-			wantRuntime: "static",
-			wantPort:   80,
+			name:         "static",
+			fixtureDir:   "static",
+			wantRuntime:  "static",
+			wantPort:     80,
 			wantBuildCmd: "",
 			wantStartCmd: "nginx -g 'daemon off;'",
 			files: map[string]string{
@@ -148,10 +148,10 @@ exec maven "$@"`,
 			},
 		},
 		{
-			name:       "dotnet csproj fallback",
-			fixtureDir: "dotnet-csproj",
-			wantRuntime: "dotnet",
-			wantPort:   8080,
+			name:         "dotnet csproj fallback",
+			fixtureDir:   "dotnet-csproj",
+			wantRuntime:  "dotnet",
+			wantPort:     8080,
 			wantBuildCmd: "dotnet publish -c Release -o /app",
 			wantStartCmd: "dotnet app.dll",
 			files: map[string]string{
@@ -159,16 +159,16 @@ exec maven "$@"`,
 			},
 		},
 		{
-			name:       "port override via PORT file",
-			fixtureDir: "port-override",
-			wantRuntime: "nodejs",
-			wantPort:   4000,
+			name:         "port override via PORT file",
+			fixtureDir:   "port-override",
+			wantRuntime:  "nodejs",
+			wantPort:     4000,
 			wantBuildCmd: "npm ci --omit=dev",
 			wantStartCmd: "node index.js",
 			files: map[string]string{
 				"package.json": `{"name": "test", "main": "index.js"}`,
-				"index.js": `console.log("hello")`,
-				"PORT": "PORT=4000",
+				"index.js":     `console.log("hello")`,
+				"PORT":         "PORT=4000",
 			},
 		},
 	}
@@ -248,7 +248,7 @@ func TestBuildpackDetect_Fixtures(t *testing.T) {
 	t.Run("nodejs", func(t *testing.T) {
 		setupTestFixture(t, "nodejs", map[string]string{
 			"package.json": `{"name": "test", "main": "index.js"}`,
-			"index.js": `console.log("hello")`,
+			"index.js":     `console.log("hello")`,
 		})
 		result := Detect("testdata/nodejs")
 		if result.Runtime != "nodejs" {
@@ -258,7 +258,7 @@ func TestBuildpackDetect_Fixtures(t *testing.T) {
 
 	t.Run("nextjs", func(t *testing.T) {
 		setupTestFixture(t, "nextjs", map[string]string{
-			"package.json": `{"name": "test", "dependencies": {"next": "14.0.0"}}`,
+			"package.json":   `{"name": "test", "dependencies": {"next": "14.0.0"}}`,
 			"next.config.js": `module.exports = {}`,
 		})
 		result := Detect("testdata/nextjs")
@@ -279,7 +279,7 @@ func TestBuildpackDetect_Fixtures(t *testing.T) {
 
 	t.Run("go", func(t *testing.T) {
 		setupTestFixture(t, "go", map[string]string{
-			"go.mod": `module test\n\ngo 1.24`,
+			"go.mod":  `module test\n\ngo 1.24`,
 			"main.go": `package main\n\nfunc main() {}`,
 		})
 		result := Detect("testdata/go")
@@ -290,7 +290,7 @@ func TestBuildpackDetect_Fixtures(t *testing.T) {
 
 	t.Run("rust", func(t *testing.T) {
 		setupTestFixture(t, "rust", map[string]string{
-			"Cargo.toml": `[package]\nname = "test"\nversion = "0.1.0"\n\n[dependencies]`,
+			"Cargo.toml":  `[package]\nname = "test"\nversion = "0.1.0"\n\n[dependencies]`,
 			"src/main.rs": `fn main() {}`,
 		})
 		result := Detect("testdata/rust")
@@ -302,7 +302,7 @@ func TestBuildpackDetect_Fixtures(t *testing.T) {
 	t.Run("python", func(t *testing.T) {
 		setupTestFixture(t, "python", map[string]string{
 			"requirements.txt": "fastapi==0.100.0\nuvicorn==0.23.0",
-			"main.py": `from fastapi import FastAPI\napp = FastAPI()`,
+			"main.py":          `from fastapi import FastAPI\napp = FastAPI()`,
 		})
 		result := Detect("testdata/python")
 		if result.Runtime != "python" {
@@ -313,7 +313,7 @@ func TestBuildpackDetect_Fixtures(t *testing.T) {
 	t.Run("php", func(t *testing.T) {
 		setupTestFixture(t, "php", map[string]string{
 			"composer.json": `{"require": {"php": "^8.3"}}`,
-			"index.php": `<?php echo "hello";`,
+			"index.php":     `<?php echo "hello";`,
 		})
 		result := Detect("testdata/php")
 		if result.Runtime != "php" {
@@ -323,7 +323,7 @@ func TestBuildpackDetect_Fixtures(t *testing.T) {
 
 	t.Run("ruby", func(t *testing.T) {
 		setupTestFixture(t, "ruby", map[string]string{
-			"Gemfile": `source "https://rubygems.org"\ngem "rack"`,
+			"Gemfile":   `source "https://rubygems.org"\ngem "rack"`,
 			"config.ru": `require "rack"\nrun ->(env) { [200, {}, ["hello"]] }`,
 		})
 		result := Detect("testdata/ruby")
@@ -335,7 +335,7 @@ func TestBuildpackDetect_Fixtures(t *testing.T) {
 	t.Run("java", func(t *testing.T) {
 		setupTestFixture(t, "java", map[string]string{
 			"pom.xml": `<project><modelVersion>4.0.0</modelVersion><groupId>test</groupId><artifactId>test</artifactId><version>1.0</version></project>`,
-			"mvnw": `#!/bin/sh\nexec maven "$@"`,
+			"mvnw":    `#!/bin/sh\nexec maven "$@"`,
 		})
 		result := Detect("testdata/java")
 		if result.Runtime != "java" {
@@ -346,7 +346,7 @@ func TestBuildpackDetect_Fixtures(t *testing.T) {
 	t.Run("dotnet", func(t *testing.T) {
 		setupTestFixture(t, "dotnet", map[string]string{
 			"global.json": `{"sdk": {"version": "8.0.0"}}`,
-			"app.csproj": `<Project Sdk="Microsoft.NET.Sdk.Web"><PropertyGroup><TargetFramework>net8.0</TargetFramework></PropertyGroup></Project>`,
+			"app.csproj":  `<Project Sdk="Microsoft.NET.Sdk.Web"><PropertyGroup><TargetFramework>net8.0</TargetFramework></PropertyGroup></Project>`,
 		})
 		result := Detect("testdata/dotnet")
 		if result.Runtime != "dotnet" {
@@ -377,8 +377,8 @@ func TestBuildpackDetect_Fixtures(t *testing.T) {
 	t.Run("port-override", func(t *testing.T) {
 		setupTestFixture(t, "port-override", map[string]string{
 			"package.json": `{"name": "test", "main": "index.js"}`,
-			"index.js": `console.log("hello")`,
-			"PORT": "PORT=4000",
+			"index.js":     `console.log("hello")`,
+			"PORT":         "PORT=4000",
 		})
 		result := Detect("testdata/port-override")
 		if result.Port != 4000 {
