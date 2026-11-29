@@ -14,6 +14,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"flag"
 	"fmt"
 	"io"
 	"log"
@@ -186,6 +187,14 @@ func isStatelessAgentMode() bool {
 }
 
 func main() {
+	// Parse flags first so --help exits before any server initialization
+	showHelp := flag.Bool("help", false, "Show usage and exit")
+	flag.Parse()
+	if *showHelp {
+		flag.Usage()
+		os.Exit(0)
+	}
+
 	cfg := config{
 		listenAddr: env("MW_CONTROL_PLANE_ADDR", defaultListenAddr),
 		dockerBin:  env("DOCKER_BIN", "docker"),

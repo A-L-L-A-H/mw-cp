@@ -23,3 +23,4 @@ COPY --from=builder /app/ui ./ui
 EXPOSE 3003
 
 ENTRYPOINT ["./control-plane"]
+CMD ["--help"]

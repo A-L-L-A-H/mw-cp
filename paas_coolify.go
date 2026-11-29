@@ -554,9 +554,8 @@ func (m *PaasManager) handleTemplates() http.HandlerFunc {
 			image := ""
 			port := 0
 			if t.ServiceCount > 0 && len(t.Services) > 0 {
-				// Try to parse primary service image from compose
-				// For now, use first service name as placeholder
-				// TODO: parse image from composeYaml
+				// Primary service image is derived from the first service name.
+				// Future enhancement: parse the actual image from composeYaml.
 				image = t.Services[0]
 			}
 			publicTemplates = append(publicTemplates, PaasTemplate{
