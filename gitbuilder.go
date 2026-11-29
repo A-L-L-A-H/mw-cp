@@ -391,7 +391,7 @@ func (m *PaasManager) buildAndDeployFromGit(ctx context.Context, req GitDeployRe
 	if _, err := m.db.Exec(`
 		INSERT INTO paas_apps (slug, tenant_id, image, port, domain, env_json, compose_spec, git_repo, container_name, container_id, status, updated_at)
 		VALUES (?, ?, ?, ?, ?, ?, '', ?, ?, ?, 'running', datetime('now'))
-		ON CONFLICT(slug) DO UPDATE SET
+		ON CONFLICT(tenant_id, slug) DO UPDATE SET
 			tenant_id=excluded.tenant_id,
 			image=excluded.image,
 			port=excluded.port,
@@ -674,7 +674,7 @@ func (m *PaasManager) deployPreviewBlueGreen(ctx context.Context, req PreviewDep
 	if _, err := m.db.Exec(`
 		INSERT INTO paas_apps (slug, tenant_id, image, port, domain, env_json, compose_spec, git_repo, container_name, container_id, status, updated_at)
 		VALUES (?, ?, ?, ?, ?, ?, '', ?, ?, ?, 'running', datetime('now'))
-		ON CONFLICT(slug) DO UPDATE SET
+		ON CONFLICT(tenant_id, slug) DO UPDATE SET
 			tenant_id=excluded.tenant_id,
 			image=excluded.image,
 			port=excluded.port,

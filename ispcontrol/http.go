@@ -54,16 +54,19 @@ func sortResourceKinds(kinds []ResourceKind) {
 type Handler struct {
 	router     *Router
 	timeout    time.Duration
-	hmacSecret []byte
+	hmacSecret func() []byte
 }
 
 // NewHandler builds the ISP control handler. Operation signatures fail closed
-// unless MW_ISP_WEBHOOK_SECRET is configured.
+// unless MW_ISP_WEBHOOK_SECRET is configured (re-read lazily at verification
+// time so environment changes take effect without process restart).
 func NewHandler(router *Router, timeout time.Duration) *Handler {
 	if timeout <= 0 {
 		timeout = 5 * time.Second
 	}
-	return &Handler{router: router, timeout: timeout, hmacSecret: []byte(strings.TrimSpace(os.Getenv("MW_ISP_WEBHOOK_SECRET")))}
+	return &Handler{router: router, timeout: timeout, hmacSecret: func() []byte {
+		return []byte(strings.TrimSpace(os.Getenv("MW_ISP_WEBHOOK_SECRET")))
+	}}
 }
 
 // HandleHealth returns module liveness only.
@@ -109,7 +112,8 @@ func (h *Handler) HandleOperation(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) verifyOperationSignature(w http.ResponseWriter, r *http.Request) bool {
-	if len(h.hmacSecret) == 0 {
+	secret := h.hmacSecret()
+	if len(secret) == 0 {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "webhook authentication unavailable"})
 		return false
 	}
@@ -131,7 +135,7 @@ func (h *Handler) verifyOperationSignature(w http.ResponseWriter, r *http.Reques
 		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
 		return false
 	}
-	mac := hmac.New(sha256.New, h.hmacSecret)
+	mac := hmac.New(sha256.New, secret)
 	_, _ = mac.Write(body)
 	if !hmac.Equal(supplied, mac.Sum(nil)) {
 		w.Header().Set("Cache-Control", "no-store")

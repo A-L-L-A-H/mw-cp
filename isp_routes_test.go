@@ -1,6 +1,9 @@
 package main
 
 import (
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -117,12 +120,21 @@ func TestISPRoutesRejectUnauthorizedWrongMethodUnknownAndUnderprivileged(t *test
 }
 
 func TestISPHealthReadinessAndTypedErrors(t *testing.T) {
+	t.Setenv("MW_ISP_WEBHOOK_SECRET", "isp-webhook-test-secret")
 	dockerBin := writeDockerMock(t)
 	handler, token := newTestServer(t, dockerBin)
+	sign := func(body string) string {
+		mac := hmac.New(sha256.New, []byte("isp-webhook-test-secret"))
+		_, _ = mac.Write([]byte(body))
+		return "sha256=" + hex.EncodeToString(mac.Sum(nil))
+	}
 
 	do := func(method, path, body string) *httptest.ResponseRecorder {
 		req := httptest.NewRequest(method, path, strings.NewReader(body))
 		req.Header.Set("Authorization", "Bearer "+token)
+		if strings.HasPrefix(path, "/isp/operations/") && method == http.MethodPost {
+			req.Header.Set("X-MW-Signature-256", sign(body))
+		}
 		rec := httptest.NewRecorder()
 		handler.ServeHTTP(rec, req)
 		return rec

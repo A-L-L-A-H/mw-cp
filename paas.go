@@ -952,10 +952,6 @@ func (m *PaasManager) handleAppSubroutes() http.HandlerFunc {
 
 		// GET or DELETE /paas/apps/:slug
 		if len(parts) == 1 {
-			lookupTenant := r.URL.Query().Get("tenantId")
-			if lookupTenant == "" {
-				lookupTenant = r.URL.Query().Get("tenant")
-			}
 			switch r.Method {
 			case http.MethodGet:
 				app, err := m.getAppFromRequest(r, slug)
@@ -966,24 +962,7 @@ func (m *PaasManager) handleAppSubroutes() http.HandlerFunc {
 				app.Env = RedactEnvMap(app.Env)
 				writePaasJSON(w, http.StatusOK, map[string]interface{}{"app": app})
 			case http.MethodDelete:
-				app, err := m.getAppFromRequest(r, slug)
-				if err != nil {
-					writePaasJSON(w, http.StatusNotFound, map[string]string{"error": "app not found"})
-					return
-				}
-				ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
-				defer cancel()
-				_, _ = m.runner(ctx, m.dockerBin, "rm", "-f", app.ContainerName)
-				if lookupTenant == "" {
-					_, err = m.db.Exec(`DELETE FROM paas_apps WHERE slug = ? AND tenant_id = ?`, slug, app.TenantID)
-				} else {
-					_, err = m.db.Exec(`DELETE FROM paas_apps WHERE tenant_id = ? AND slug = ?`, lookupTenant, slug)
-				}
-				if err := m.syncCaddyRoutes(ctx); err != nil {
-					writePaasJSON(w, http.StatusInternalServerError, map[string]string{"error": "deleted app but caddy sync failed: " + err.Error()})
-					return
-				}
-				writePaasJSON(w, http.StatusOK, map[string]string{"slug": slug, "status": "deleted"})
+				m.handleDeleteApp(w, r, slug)
 			default:
 				writePaasJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "method not allowed"})
 			}
@@ -1088,20 +1067,11 @@ func (m *PaasManager) getAppFromRequest(r *http.Request, slug string) (PaasApp, 
 		tenantID = r.URL.Query().Get("tenant")
 	}
 	if tenantID == "" {
-		rows, err := m.db.Query(`SELECT tenant_id FROM paas_apps WHERE slug = ? ORDER BY tenant_id LIMIT 2`, slug)
+		resolved, err := m.resolveTenantForSlug(slug)
 		if err != nil {
 			return PaasApp{}, err
 		}
-		defer rows.Close()
-		if !rows.Next() {
-			return PaasApp{}, sql.ErrNoRows
-		}
-		if err := rows.Scan(&tenantID); err != nil {
-			return PaasApp{}, err
-		}
-		if rows.Next() {
-			return PaasApp{}, errors.New("tenantId is required for apps with duplicate slugs")
-		}
+		tenantID = resolved
 	}
 	return m.getTenantAppFromDB(tenantID, slug)
 }
@@ -1281,7 +1251,32 @@ func (m *PaasManager) listAppsForTenantFromDB(tenantID string) ([]PaasApp, error
 }
 
 func (m *PaasManager) getAppFromDB(slug string) (PaasApp, error) {
-	return m.getTenantAppFromDB("", slug)
+	tenantID, err := m.resolveTenantForSlug(slug)
+	if err != nil {
+		return PaasApp{}, err
+	}
+	return m.getTenantAppFromDB(tenantID, slug)
+}
+
+// resolveTenantForSlug returns the single tenant owning slug, or an error when
+// the slug is missing or shared across tenants.
+func (m *PaasManager) resolveTenantForSlug(slug string) (string, error) {
+	rows, err := m.db.Query(`SELECT tenant_id FROM paas_apps WHERE slug = ? ORDER BY tenant_id LIMIT 2`, slug)
+	if err != nil {
+		return "", err
+	}
+	defer rows.Close()
+	if !rows.Next() {
+		return "", sql.ErrNoRows
+	}
+	var tenantID string
+	if err := rows.Scan(&tenantID); err != nil {
+		return "", err
+	}
+	if rows.Next() {
+		return "", errors.New("tenantId is required for apps with duplicate slugs")
+	}
+	return tenantID, nil
 }
 
 func (m *PaasManager) getTenantAppFromDB(tenantID, slug string) (PaasApp, error) {

@@ -758,7 +758,7 @@ func (m *PaasManager) handleComposeDeploy() http.HandlerFunc {
 		if _, err := m.db.Exec(`
 			INSERT INTO paas_apps (slug, tenant_id, image, port, domain, env_json, volumes_json, memory_limit, cpu_limit, compose_spec, git_repo, container_name, container_id, status, updated_at)
 			VALUES (?, ?, 'compose', ?, ?, ?, '[]', '', '', ?, '', ?, '', 'running', datetime('now'))
-			ON CONFLICT(slug) DO UPDATE SET
+			ON CONFLICT(tenant_id, slug) DO UPDATE SET
 				tenant_id=excluded.tenant_id,
 				image='compose',
 				port=excluded.port,
