@@ -882,6 +882,68 @@ func TestIssuerConsumerAgreementAndRotation(t *testing.T) {
 	}
 }
 
+// TestHealthEndpoint pins the public health contract: exact JSON key set,
+// bounded status values, and no leaked operational detail.
+func TestHealthEndpoint(t *testing.T) {
+	dockerBin := writeDockerMock(t)
+	handler, _ := newTestServer(t, dockerBin)
+
+	req := httptest.NewRequest(http.MethodGet, "/health", nil)
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET /health: expected 200, got %d: %s", rec.Code, rec.Body.String())
+	}
+
+	var payload map[string]json.RawMessage
+	if err := json.Unmarshal(rec.Body.Bytes(), &payload); err != nil {
+		t.Fatalf("decode health payload: %v", err)
+	}
+	if len(payload) != 3 {
+		t.Fatalf("expected exactly 3 top-level keys, got %d: %v", len(payload), payload)
+	}
+	for _, key := range []string{"status", "database", "docker"} {
+		if _, ok := payload[key]; !ok {
+			t.Fatalf("health payload missing %q key: %s", key, rec.Body.String())
+		}
+	}
+
+	var database map[string]json.RawMessage
+	if err := json.Unmarshal(payload["database"], &database); err != nil {
+		t.Fatalf("decode database status: %v", err)
+	}
+	if len(database) != 1 {
+		t.Fatalf("expected exactly 1 database key, got %d: %v", len(database), database)
+	}
+	if _, ok := database["status"]; !ok {
+		t.Fatalf("database status missing status key: %s", rec.Body.String())
+	}
+
+	decodeString := func(raw json.RawMessage) string {
+		var value string
+		if err := json.Unmarshal(raw, &value); err != nil {
+			t.Fatalf("decode string field: %v", err)
+		}
+		return value
+	}
+	if status := decodeString(payload["status"]); status != "ok" && status != "degraded" {
+		t.Fatalf("unbounded health status: %q", status)
+	}
+	if status := decodeString(database["status"]); status != "ok" && status != "error" {
+		t.Fatalf("unbounded database status: %q", status)
+	}
+	if dockerStatus := decodeString(payload["docker"]); dockerStatus != "ok" && dockerStatus != "unknown" {
+		t.Fatalf("unbounded docker status: %q", dockerStatus)
+	}
+
+	lowered := strings.ToLower(rec.Body.String())
+	for _, forbidden := range []string{"sqlite", "password", "token", "127.0.0.1", "3003", "version"} {
+		if strings.Contains(lowered, forbidden) {
+			t.Fatalf("health leaked %q: %s", forbidden, rec.Body.String())
+		}
+	}
+}
+
 func TestHealthPayloadIsBoundedAndMethodGated(t *testing.T) {
 	dockerBin := writeDockerMock(t)
 	handler, _ := newTestServer(t, dockerBin)
