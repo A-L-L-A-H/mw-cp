@@ -602,36 +602,21 @@ func Parse(data []byte) (*File, error) {
 	if len(raw.Volumes) > 0 {
 		f.Volumes = make(map[string]VolumeConfig, len(raw.Volumes))
 		for name, cfg := range raw.Volumes {
-			f.Volumes[name] = VolumeConfig{
-				Name:       cfg.Name,
-				External:   cfg.External,
-				Driver:     cfg.Driver,
-				DriverOpts: cfg.DriverOpts,
-			}
+			f.Volumes[name] = VolumeConfig(cfg)
 		}
 	}
 
 	if len(raw.Configs) > 0 {
 		f.Configs = make(map[string]ConfigConfig, len(raw.Configs))
 		for name, cfg := range raw.Configs {
-			f.Configs[name] = ConfigConfig{
-				Name:       cfg.Name,
-				External:   cfg.External,
-				Driver:     cfg.Driver,
-				DriverOpts: cfg.DriverOpts,
-			}
+			f.Configs[name] = ConfigConfig(cfg)
 		}
 	}
 
 	if len(raw.Secrets) > 0 {
 		f.Secrets = make(map[string]SecretConfig, len(raw.Secrets))
 		for name, cfg := range raw.Secrets {
-			f.Secrets[name] = SecretConfig{
-				Name:       cfg.Name,
-				External:   cfg.External,
-				Driver:     cfg.Driver,
-				DriverOpts: cfg.DriverOpts,
-			}
+			f.Secrets[name] = SecretConfig(cfg)
 		}
 	}
 

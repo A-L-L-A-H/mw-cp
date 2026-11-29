@@ -24,13 +24,6 @@ func validateHostAccess(f *File) []error {
 	return errs
 }
 
-const dockerAPISocketPath = "/var/run/docker.sock"
-
-func isStandardDockerSocket(hostPath string) bool {
-	p := path.Clean(hostPath)
-	return p == "/var/run/docker.sock" || p == "/run/docker.sock"
-}
-
 func isDockerSocket(hostPath string) bool {
 	base := path.Base(strings.TrimRight(hostPath, "/"))
 	return base == "docker.sock" || base == "podman.sock" || base == "containerd.sock"
