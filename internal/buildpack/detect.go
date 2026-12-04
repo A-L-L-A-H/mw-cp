@@ -31,7 +31,7 @@ var detectors = []detector{
 		files: []string{"next.config.js", "next.config.mjs", "next.config.ts"},
 		spec: Result{
 			Runtime:      "nextjs",
-			Dockerfile:   "FROM node:20-alpine\nWORKDIR /app\nCOPY . .\nRUN npm ci && npm run build\nEXPOSE 3000\nCMD [\"npm\",\"start\"]\n",
+			Dockerfile:   "FROM node:26-alpine\nWORKDIR /app\nCOPY . .\nRUN npm ci && npm run build\nEXPOSE 3000\nCMD [\"npm\",\"start\"]\n",
 			BuildCommand: "npm ci && npm run build",
 			StartCommand: "npm start",
 			Port:         3000,
@@ -42,7 +42,7 @@ var detectors = []detector{
 		files: []string{"package.json"},
 		spec: Result{
 			Runtime:      "nodejs",
-			Dockerfile:   "FROM node:20-alpine\nWORKDIR /app\nCOPY . .\nRUN npm ci --omit=dev\nEXPOSE 3000\nCMD [\"node\",\"index.js\"]\n",
+			Dockerfile:   "FROM node:26-alpine\nWORKDIR /app\nCOPY . .\nRUN npm ci --omit=dev\nEXPOSE 3000\nCMD [\"node\",\"index.js\"]\n",
 			BuildCommand: "npm ci --omit=dev",
 			StartCommand: "node index.js",
 			Port:         3000,
