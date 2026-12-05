@@ -1,0 +1,47 @@
+title = "Gitleaks configuration for MoonWitness Control Plane"
+
+[allowlist]
+description = "Allowlist for gitleaks"
+paths = [
+    "internal/buildpack/testdata/go/main.go",
+    "internal/buildpack/testdata/go/go.mod",
+    "internal/buildpack/testdata/**",
+    "**/testdata/**",
+    "**/fixtures/**",
+    "**/*.golden",
+    "**/*.testdata",
+]
+
+[[rules]]
+id = "generic-api-key"
+description = "Generic API Key"
+regex = '''(?i)(?:api[_-]?key|apikey|secret[_-]?key|access[_-]?token)[\\s:=]+["']?[a-zA-Z0-9\\-_]{20,}["']?'''
+tags = ["key", "API"]
+entropy = 3.5
+
+[[rules]]
+id = "slack-token"
+description = "Slack Token"
+regex = '''(xox[baprs]-[0-9]{12}-[0-9]{12}-[0-9]{12}-[a-z0-9]{32})'''
+tags = ["slack", "token"]
+
+[[rules]]
+id = "github-pat"
+description = "GitHub Personal Access Token"
+regex = '''(gh[pousr]_[A-Za-z0-9_]{36,255})'''
+tags = ["github", "token"]
+
+[[rules]]
+id = "generic-secret"
+description = "Generic Secret"
+regex = '''(?i)(?:secret|password|pwd|pass)[\\s:=]+["']?[^"\\s]{8,}["']?'''
+tags = ["secret", "password"]
+entropy = 3.0
+
+# Allow test/placeholder patterns
+[[rules]]
+id = "test-placeholder"
+description = "Test placeholder values"
+regex = '''(?i)(test|example|placeholder|dummy|fake|mock)[_-]?(key|token|secret|password)[\\s:=]+["']?[a-zA-Z0-9\\-_]{8,}["']?'''
+tags = ["test"]
+allowlist = true
