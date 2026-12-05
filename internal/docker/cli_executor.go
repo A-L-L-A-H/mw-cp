@@ -6,7 +6,7 @@ import (
 )
 
 // CLIExecutor implements Executor by invoking the local docker / docker compose binaries.
-// Requires docker.io and docker-compose-plugin in the debian:12-slim runtime image.
+// Requires docker.io and docker-compose-plugin from Docker's official apt repo in the debian:12-slim runtime image.
 // TODO(phase-1): Port verified command execution from docker_driver.go and paas_ops.go.
 type CLIExecutor struct {
 	DockerHost string
