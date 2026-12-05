@@ -1,0 +1,51 @@
+app_id: "webtop"
+display_name: "Webtop"
+description: "A full Linux desktop in your browser, running as a container with a login."
+icon: "desktop"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for logs and schedules."
+    default: "${TZ}"
+    required: false
+    secret: false
+  - key: "ADMIN_PASSWORD"
+    label: "Desktop password"
+    description: "Password for the admin user of the desktop."
+    default: ""
+    required: true
+    secret: true
+  - key: "PUID"
+    label: "PUID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+  - key: "PGID"
+    label: "PGID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+  - key: "CUSTOM_USER"
+    label: "CUSTOM_USER"
+    description: ""
+    default: "admin"
+    required: false
+    secret: false
+  - key: "PASSWORD"
+    label: "PASSWORD"
+    description: ""
+    default: "${ADMIN_PASSWORD}"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  - "/config"
+healthcheck:
+  service: "webtop"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:3000"
+  path: "/"
+  port: 3000

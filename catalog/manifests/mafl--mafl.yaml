@@ -1,0 +1,16 @@
+app_id: "mafl--mafl"
+display_name: "Mafl - mafl"
+description: "A minimal homepage that lists your services as a tidy grid of links. It is configured from a single YAML file, and the starter file is created for you."
+icon: "home"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 3000
+volumes:
+  - "/app/data/icons"
+healthcheck:
+  service: "mafl"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:3000/"
+  path: "/"
+  port: 3000

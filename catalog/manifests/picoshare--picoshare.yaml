@@ -1,0 +1,33 @@
+app_id: "picoshare--picoshare"
+display_name: "PicoShare - picoshare"
+description: "Minimalist file sharing service for sending large files by link with an optional expiry. A generated shared secret protects the upload page."
+icon: "share"
+category: "devtools"
+env_schema:
+  - key: "PICOSHARE_SECRET"
+    label: "Shared secret"
+    description: "Secret you type on the upload page to sign in."
+    default: ""
+    required: true
+    secret: true
+  - key: "PORT"
+    label: "PORT"
+    description: ""
+    default: "4001"
+    required: false
+    secret: false
+  - key: "PS_SHARED_SECRET"
+    label: "PS_SHARED_SECRET"
+    description: ""
+    default: "${PICOSHARE_SECRET}"
+    required: false
+    secret: false
+ports:
+  - 4001
+volumes:
+  - "/data"
+healthcheck:
+  service: "picoshare"
+  command: "NONE"
+  path: "/"
+  port: 4001

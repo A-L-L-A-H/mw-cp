@@ -1,0 +1,21 @@
+app_id: "postgres-pgweb"
+display_name: "PostgreSQL with pgweb"
+description: "A PostgreSQL 17 server paired with the pgweb browser console, already wired together. The database is not published on the host, so other services in this project reach it at db:5432. pgweb opens straight into the database with the generated credentials, so keep its address private."
+icon: "database"
+category: "databases"
+env_schema:
+  - key: "POSTGRES_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled PostgreSQL superuser. Generated once and reused on every redeploy."
+    default: ""
+    required: true
+    secret: true
+ports:
+  - 8081
+volumes:
+  []
+healthcheck:
+  service: "postgres-pgweb"
+  command: ""
+  path: "/"
+  port: 8081

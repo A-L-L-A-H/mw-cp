@@ -1,0 +1,16 @@
+app_id: "nsq"
+display_name: "NSQ"
+description: "A realtime distributed message queue with a lookup daemon, a queue daemon and the nsqadmin web page, run together. Producers and consumers in this project connect to nsqd:4150 and nsqd:4151."
+icon: "server"
+category: "queues"
+env_schema:
+  []
+ports:
+  - 4171
+volumes:
+  []
+healthcheck:
+  service: "nsq"
+  command: ""
+  path: "/"
+  port: 4171

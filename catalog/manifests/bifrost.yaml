@@ -1,0 +1,16 @@
+app_id: "bifrost"
+display_name: "Bifrost"
+description: "Fast open source LLM gateway that routes requests to many providers behind one OpenAI compatible API, with a web UI for keys and routing rules."
+icon: "plugs-connected"
+category: "ai"
+env_schema:
+  []
+ports:
+  - 8080
+volumes:
+  - "/app/data"
+healthcheck:
+  service: "bifrost"
+  command: "NONE"
+  path: "/health"
+  port: 8080

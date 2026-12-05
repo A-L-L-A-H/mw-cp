@@ -1,0 +1,35 @@
+app_id: "calibre-web-automated--calibre-web-automated"
+display_name: "Calibre-Web Automated - calibre-web-automated"
+description: "A Calibre-Web fork that auto imports, converts and fixes books dropped into an ingest folder."
+icon: "books"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for logs and schedules."
+    default: "${TZ}"
+    required: false
+    secret: false
+  - key: "PUID"
+    label: "PUID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+  - key: "PGID"
+    label: "PGID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+ports:
+  - 8083
+volumes:
+  - "/config"
+  - "/cwa-book-ingest"
+  - "/calibre-library"
+healthcheck:
+  service: "calibre-web-automated"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:8083"
+  path: "/"
+  port: 8083

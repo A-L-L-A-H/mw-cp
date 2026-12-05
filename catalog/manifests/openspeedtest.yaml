@@ -1,0 +1,16 @@
+app_id: "openspeedtest"
+display_name: "OpenSpeedTest"
+description: "A browser speed test you host yourself. It measures download and upload speed between a visitor and this server, with no account and no stored results."
+icon: "gauge"
+category: "monitoring"
+env_schema:
+  []
+ports:
+  - 3000
+volumes:
+  []
+healthcheck:
+  service: "openspeedtest"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:3000/"
+  path: "/"
+  port: 3000

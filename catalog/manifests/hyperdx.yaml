@@ -1,0 +1,23 @@
+app_id: "hyperdx"
+display_name: "HyperDX"
+description: "An observability platform that brings logs, traces, metrics and session replays together in one search UI. MIT licensed. Runs the all-in-one image with its bundled ClickHouse, MongoDB and OpenTelemetry collector, so it needs about 2 GB of memory. On first open, the setup page asks you to create the admin login."
+icon: "chart-line"
+category: "monitoring"
+env_schema:
+  - key: "FRONTEND_URL"
+    label: "FRONTEND_URL"
+    description: ""
+    default: "${SERVICE_URL_HYPERDX:-http://localhost:8080}"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  - "/data/db"
+  - "/var/lib/clickhouse"
+  - "/var/log/clickhouse-server"
+healthcheck:
+  service: "hyperdx"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:8080/ || wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1"
+  path: "/"
+  port: 8080

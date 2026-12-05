@@ -1,0 +1,58 @@
+app_id: "ocis--ocis"
+display_name: "ownCloud Infinite Scale - ocis"
+description: "File sync and share platform in one binary with spaces, search and a modern web UI. Initializes its own config and a generated admin password on first start."
+icon: "cloud"
+category: "devtools"
+env_schema:
+  - key: "OCIS_PUBLIC_URL"
+    label: "Public URL"
+    description: "The address users open, starting with https. The identity provider refuses plain http addresses."
+    default: "https://localhost:9200"
+    required: false
+    secret: false
+  - key: "OCIS_ADMIN_PASSWORD"
+    label: "Admin password"
+    description: "Password for the admin user."
+    default: ""
+    required: true
+    secret: true
+  - key: "OCIS_INSECURE"
+    label: "OCIS_INSECURE"
+    description: ""
+    default: "True"
+    required: false
+    secret: false
+  - key: "PROXY_TLS"
+    label: "PROXY_TLS"
+    description: ""
+    default: ""
+    required: false
+    secret: false
+  - key: "PROXY_HTTP_ADDR"
+    label: "PROXY_HTTP_ADDR"
+    description: ""
+    default: "0.0.0.0:9200"
+    required: false
+    secret: false
+  - key: "OCIS_URL"
+    label: "OCIS_URL"
+    description: ""
+    default: "${OCIS_PUBLIC_URL}"
+    required: false
+    secret: false
+  - key: "IDM_ADMIN_PASSWORD"
+    label: "IDM_ADMIN_PASSWORD"
+    description: ""
+    default: "${OCIS_ADMIN_PASSWORD}"
+    required: false
+    secret: false
+ports:
+  - 9200
+volumes:
+  - "/etc/ocis"
+  - "/var/lib/ocis"
+healthcheck:
+  service: "ocis"
+  command: "NONE"
+  path: "/"
+  port: 9200

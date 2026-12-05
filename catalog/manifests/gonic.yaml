@@ -1,0 +1,49 @@
+app_id: "gonic"
+display_name: "gonic"
+description: "A lightweight music server that speaks the Subsonic API, with a small web admin."
+icon: "music-notes"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for logs and schedules."
+    default: "${TZ}"
+    required: false
+    secret: false
+  - key: "GONIC_MUSIC_PATH"
+    label: "GONIC_MUSIC_PATH"
+    description: ""
+    default: "/music"
+    required: false
+    secret: false
+  - key: "GONIC_PODCAST_PATH"
+    label: "GONIC_PODCAST_PATH"
+    description: ""
+    default: "/podcasts"
+    required: false
+    secret: false
+  - key: "GONIC_CACHE_PATH"
+    label: "GONIC_CACHE_PATH"
+    description: ""
+    default: "/cache"
+    required: false
+    secret: false
+  - key: "GONIC_PLAYLISTS_PATH"
+    label: "GONIC_PLAYLISTS_PATH"
+    description: ""
+    default: "/playlists"
+    required: false
+    secret: false
+ports:
+  - 4747
+volumes:
+  - "/data"
+  - "/music"
+  - "/podcasts"
+  - "/cache"
+  - "/playlists"
+healthcheck:
+  service: "gonic"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:4747"
+  path: "/"
+  port: 4747

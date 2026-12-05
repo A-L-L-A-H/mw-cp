@@ -1,0 +1,58 @@
+app_id: "kong--kong"
+display_name: "Kong Gateway - kong"
+description: "An API gateway in database-less mode on the open source image. Load routes with the admin API at kong:8001 from inside this project. With no routes the proxy answers 404, which is the healthy state."
+icon: "plug"
+category: "devtools"
+env_schema:
+  - key: "KONG_DATABASE"
+    label: "KONG_DATABASE"
+    description: ""
+    default: "off"
+    required: false
+    secret: false
+  - key: "KONG_PROXY_LISTEN"
+    label: "KONG_PROXY_LISTEN"
+    description: ""
+    default: "0.0.0.0:8000"
+    required: false
+    secret: false
+  - key: "KONG_ADMIN_LISTEN"
+    label: "KONG_ADMIN_LISTEN"
+    description: ""
+    default: "0.0.0.0:8001"
+    required: false
+    secret: false
+  - key: "KONG_PROXY_ACCESS_LOG"
+    label: "KONG_PROXY_ACCESS_LOG"
+    description: ""
+    default: "/dev/stdout"
+    required: false
+    secret: false
+  - key: "KONG_ADMIN_ACCESS_LOG"
+    label: "KONG_ADMIN_ACCESS_LOG"
+    description: ""
+    default: "/dev/stdout"
+    required: false
+    secret: false
+  - key: "KONG_PROXY_ERROR_LOG"
+    label: "KONG_PROXY_ERROR_LOG"
+    description: ""
+    default: "/dev/stderr"
+    required: false
+    secret: false
+  - key: "KONG_ADMIN_ERROR_LOG"
+    label: "KONG_ADMIN_ERROR_LOG"
+    description: ""
+    default: "/dev/stderr"
+    required: false
+    secret: false
+ports:
+  - 8000
+  - 8001
+volumes:
+  []
+healthcheck:
+  service: "kong"
+  command: "CMD kong health"
+  path: "/"
+  port: 8000

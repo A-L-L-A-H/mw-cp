@@ -1,0 +1,21 @@
+app_id: "appwrite"
+display_name: "Appwrite"
+description: "Backend-as-a-service platform for web and mobile apps."
+icon: "box"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 80
+volumes:
+  []
+healthcheck:
+  service: "appwrite"
+  command: ""
+  path: "/"
+  port: 80

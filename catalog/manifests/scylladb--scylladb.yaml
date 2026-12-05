@@ -1,0 +1,16 @@
+app_id: "scylladb--scylladb"
+display_name: "ScyllaDB - scylladb"
+description: "A wide column database compatible with Cassandra, running as one node in developer mode with a data volume. It has no web page, so connect over the project network at scylladb:9042."
+icon: "database"
+category: "databases"
+env_schema:
+  []
+ports:
+  - 9042
+volumes:
+  - "/var/lib/scylla"
+healthcheck:
+  service: "scylladb"
+  command: "CMD-SHELL nodetool status > /dev/null 2>&1 || exit 1"
+  path: ""
+  port: 9042

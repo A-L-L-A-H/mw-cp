@@ -1,0 +1,21 @@
+app_id: "mosquitto"
+display_name: "Eclipse Mosquitto"
+description: "Lightweight MQTT broker."
+icon: "box"
+category: "queues"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 1883
+volumes:
+  []
+healthcheck:
+  service: "mosquitto"
+  command: ""
+  path: "/"
+  port: 1883

@@ -1,0 +1,27 @@
+app_id: "jupyterhub--jupyterhub"
+display_name: "JupyterHub - jupyterhub"
+description: "Multi user server that manages and proxies notebook servers. The install form carries jupyterhub_config.py as an editable file with a generated shared password, so it starts with a working login."
+icon: "notebook"
+category: "devtools"
+env_schema:
+  - key: "JUPYTERHUB_PASSWORD"
+    label: "Shared password"
+    description: "Password every user signs in with while the dummy authenticator is active."
+    default: ""
+    required: true
+    secret: true
+  - key: "JUPYTERHUB_CONFIG"
+    label: "jupyterhub_config.py"
+    description: "The full JupyterHub configuration, mounted read-only."
+    default: "c = get_config() c.JupyterHub.bind_url = \"http://0.0.0.0:8000\" c.JupyterHub.cookie_secret_file = \"/srv/jupyterhub/state/cookie_secret\" c.JupyterHub.db_url = \"sqlite:////srv/jupyterhub/state/jupyterhub"
+    required: true
+    secret: true
+ports:
+  - 8000
+volumes:
+  - "/srv/jupyterhub/state"
+healthcheck:
+  service: "jupyterhub"
+  command: "NONE"
+  path: "/hub/health"
+  port: 8000

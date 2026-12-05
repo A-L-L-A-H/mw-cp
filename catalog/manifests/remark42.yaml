@@ -1,0 +1,51 @@
+app_id: "remark42"
+display_name: "Remark42"
+description: "A privacy friendly comment engine for blogs and static sites, with social login and anonymous comments. Comments are stored in a file database on a volume."
+icon: "chat-circle"
+category: "devtools"
+env_schema:
+  - key: "REMARK_URL"
+    label: "REMARK_URL"
+    description: ""
+    default: "${SERVICE_URL_REMARK42:-http://localhost:8080}"
+    required: false
+    secret: false
+  - key: "SECRET"
+    label: "SECRET"
+    description: ""
+    default: "$SERVICE_PASSWORD_64_REMARK42"
+    required: false
+    secret: false
+  - key: "SITE"
+    label: "SITE"
+    description: ""
+    default: "main"
+    required: false
+    secret: false
+  - key: "AUTH_ANON"
+    label: "AUTH_ANON"
+    description: ""
+    default: "true"
+    required: false
+    secret: false
+  - key: "STORE_BOLT_PATH"
+    label: "STORE_BOLT_PATH"
+    description: ""
+    default: "/srv/var/db"
+    required: false
+    secret: false
+  - key: "BACKUP_PATH"
+    label: "BACKUP_PATH"
+    description: ""
+    default: "/srv/var/backup"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  - "/srv/var"
+healthcheck:
+  service: "remark42"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:8080/ping"
+  path: "/ping"
+  port: 8080

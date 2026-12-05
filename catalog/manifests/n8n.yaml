@@ -1,0 +1,21 @@
+app_id: "n8n"
+display_name: "n8n"
+description: "Workflow automation with a visual editor."
+icon: "box"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 5678
+volumes:
+  []
+healthcheck:
+  service: "n8n"
+  command: ""
+  path: "/"
+  port: 5678

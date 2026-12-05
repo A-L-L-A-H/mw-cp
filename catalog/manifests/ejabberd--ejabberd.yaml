@@ -1,0 +1,17 @@
+app_id: "ejabberd--ejabberd"
+display_name: "ejabberd - ejabberd"
+description: "Robust, scalable XMPP chat and messaging server from ProcessOne. Runs with the default configuration and stores its database on a volume."
+icon: "chat"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 5280
+  - 5222
+volumes:
+  - "/opt/ejabberd/database"
+healthcheck:
+  service: "ejabberd"
+  command: "CMD ejabberdctl status"
+  path: ""
+  port: 5280

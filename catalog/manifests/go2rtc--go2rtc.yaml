@@ -1,0 +1,16 @@
+app_id: "go2rtc--go2rtc"
+display_name: "go2rtc - go2rtc"
+description: "A camera streaming hub that turns RTSP, HomeKit and other sources into WebRTC, HLS and MJPEG."
+icon: "video-camera"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 1984
+volumes:
+  - "/config"
+healthcheck:
+  service: "go2rtc"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:1984/api"
+  path: "/api"
+  port: 1984

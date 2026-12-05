@@ -1,0 +1,21 @@
+app_id: "krakend"
+display_name: "KrakenD"
+description: "Stateless high performance API gateway on the official image. The install form carries krakend.json as an editable file, so it starts with a working route table instead of exiting on a missing config."
+icon: "shuffle"
+category: "devtools"
+env_schema:
+  - key: "KRAKEND_CONFIG"
+    label: "krakend.json"
+    description: "The full KrakenD configuration, mounted read-only."
+    default: "{ \"version\": 4, \"port\": 8080, \"timeout\": \"3s\", \"endpoints\": [ { \"endpoint\": \"/hello\", \"backend\": [ { \"host\": [\"http://127.0.0.1:8080\"], \"url_pattern\": \"/__health\" } ] } ] }"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  []
+healthcheck:
+  service: "krakend"
+  command: "NONE"
+  path: "/__health"
+  port: 8080

@@ -1,0 +1,16 @@
+app_id: "commafeed"
+display_name: "CommaFeed"
+description: "A fast self-hosted RSS reader with a clean web client and keyboard shortcuts. It uses an embedded database kept on a volume."
+icon: "rss"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 8082
+volumes:
+  - "/commafeed/data"
+healthcheck:
+  service: "commafeed"
+  command: "CMD perl -MIO::Socket::INET -e $s=IO::Socket::INET->new('127.0.0.1:8082') or exit 1; print $s \"GET / HTTP/1.0\\r\\n\\r\\n\"; exit(<$s> =~ / 200 / ? 0 : 1)"
+  path: "/"
+  port: 8082

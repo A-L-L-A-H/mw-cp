@@ -1,0 +1,27 @@
+app_id: "openbao--openbao"
+display_name: "OpenBao - openbao"
+description: "OpenBao, the open source secrets manager forked from Vault, with integrated Raft storage. It is reachable only from services in this project at openbao:8200 over plain HTTP and is not published on the host."
+icon: "lock"
+category: "auth"
+env_schema:
+  - key: "BAO_ADDR"
+    label: "BAO_ADDR"
+    description: ""
+    default: "http://127.0.0.1:8200"
+    required: false
+    secret: false
+  - key: "BAO_LOCAL_CONFIG"
+    label: "BAO_LOCAL_CONFIG"
+    description: ""
+    default: "{\"ui\":true,\"disable_mlock\":true,\"api_addr\":\"http://127.0.0.1:8200\",\"cluster_addr\":\"http://127.0.0.1:8201\",\"storage\":{\"raft\":{\"path\":\"/openbao/file\",\"node_id\":\"openbao-1\"}},\"listener\":{\"tcp\":{\"address\""
+    required: false
+    secret: false
+ports:
+  - 8200
+volumes:
+  - "/openbao/file"
+healthcheck:
+  service: "openbao"
+  command: "CMD-SHELL wget -q -O /dev/null 'http://127.0.0.1:8200/v1/sys/health?standbyok=true&uninitcode=200&sealedcode=200'"
+  path: ""
+  port: 8200

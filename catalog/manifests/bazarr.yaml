@@ -1,0 +1,21 @@
+app_id: "bazarr"
+display_name: "Bazarr"
+description: "Subtitle management companion for Sonarr and Radarr."
+icon: "box"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 6767
+volumes:
+  []
+healthcheck:
+  service: "bazarr"
+  command: ""
+  path: "/"
+  port: 6767

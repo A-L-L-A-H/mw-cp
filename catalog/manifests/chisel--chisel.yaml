@@ -1,0 +1,21 @@
+app_id: "chisel--chisel"
+display_name: "Chisel - chisel"
+description: "A fast TCP and UDP tunnel over HTTP secured by SSH, for reaching services behind firewalls. MIT licensed. The tunnel password is generated for you."
+icon: "network"
+category: "devtools"
+env_schema:
+  - key: "CHISEL_AUTH"
+    label: "CHISEL_AUTH"
+    description: ""
+    default: "admin:$SERVICE_PASSWORD_CHISEL"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  []
+healthcheck:
+  service: "chisel"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:8080/health"
+  path: "/"
+  port: 8080

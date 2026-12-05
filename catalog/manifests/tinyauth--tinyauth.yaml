@@ -1,0 +1,45 @@
+app_id: "tinyauth--tinyauth"
+display_name: "Tinyauth - tinyauth"
+description: "A small login screen and forward-auth server that protects other apps behind your reverse proxy with username and password or OAuth. Runs on SQLite in one container. Users are set with a bcrypt hash in the install form."
+icon: "lock"
+category: "auth"
+env_schema:
+  - key: "TINYAUTH_USERS"
+    label: "Users"
+    description: "Comma-separated list of username:bcrypt-hash pairs. Create a hash with the tinyauth user create command."
+    default: ""
+    required: true
+    secret: true
+  - key: "TINYAUTH_APPURL"
+    label: "TINYAUTH_APPURL"
+    description: ""
+    default: "${SERVICE_URL_TINYAUTH:-https://tinyauth.example.com}"
+    required: false
+    secret: false
+  - key: "TINYAUTH_AUTH_USERS"
+    label: "TINYAUTH_AUTH_USERS"
+    description: ""
+    default: "${TINYAUTH_USERS}"
+    required: false
+    secret: false
+  - key: "TINYAUTH_AUTH_SECURECOOKIE"
+    label: "TINYAUTH_AUTH_SECURECOOKIE"
+    description: ""
+    default: "true"
+    required: false
+    secret: false
+  - key: "TINYAUTH_ANALYTICS_ENABLED"
+    label: "TINYAUTH_ANALYTICS_ENABLED"
+    description: ""
+    default: "false"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  - "/data"
+healthcheck:
+  service: "tinyauth"
+  command: "CMD tinyauth healthcheck"
+  path: "/api/healthz"
+  port: 3000

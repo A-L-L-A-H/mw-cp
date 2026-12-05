@@ -1,0 +1,21 @@
+app_id: "mailpit"
+display_name: "Mailpit"
+description: "Email testing tool with a web inbox."
+icon: "box"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 8025
+volumes:
+  []
+healthcheck:
+  service: "mailpit"
+  command: ""
+  path: "/"
+  port: 8025

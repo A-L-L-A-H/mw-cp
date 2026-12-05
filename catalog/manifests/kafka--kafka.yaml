@@ -1,0 +1,87 @@
+app_id: "kafka--kafka"
+display_name: "Apache Kafka - kafka"
+description: "A single broker Apache Kafka in KRaft mode (no ZooKeeper) on the official image, with a persistent volume. It is not published on the host and speaks plaintext, so reach it only from other services in this project at kafka:9092."
+icon: "network"
+category: "queues"
+env_schema:
+  - key: "KAFKA_NODE_ID"
+    label: "KAFKA_NODE_ID"
+    description: ""
+    default: "1"
+    required: false
+    secret: false
+  - key: "KAFKA_PROCESS_ROLES"
+    label: "KAFKA_PROCESS_ROLES"
+    description: ""
+    default: "broker,controller"
+    required: false
+    secret: false
+  - key: "KAFKA_LISTENERS"
+    label: "KAFKA_LISTENERS"
+    description: ""
+    default: "PLAINTEXT://:9092,CONTROLLER://:9093"
+    required: false
+    secret: false
+  - key: "KAFKA_ADVERTISED_LISTENERS"
+    label: "KAFKA_ADVERTISED_LISTENERS"
+    description: ""
+    default: "PLAINTEXT://kafka:9092"
+    required: false
+    secret: false
+  - key: "KAFKA_CONTROLLER_LISTENER_NAMES"
+    label: "KAFKA_CONTROLLER_LISTENER_NAMES"
+    description: ""
+    default: "CONTROLLER"
+    required: false
+    secret: false
+  - key: "KAFKA_LISTENER_SECURITY_PROTOCOL_MAP"
+    label: "KAFKA_LISTENER_SECURITY_PROTOCOL_MAP"
+    description: ""
+    default: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT"
+    required: false
+    secret: false
+  - key: "KAFKA_CONTROLLER_QUORUM_VOTERS"
+    label: "KAFKA_CONTROLLER_QUORUM_VOTERS"
+    description: ""
+    default: "1@kafka:9093"
+    required: false
+    secret: false
+  - key: "KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR"
+    label: "KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR"
+    description: ""
+    default: "1"
+    required: false
+    secret: false
+  - key: "KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR"
+    label: "KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR"
+    description: ""
+    default: "1"
+    required: false
+    secret: false
+  - key: "KAFKA_TRANSACTION_STATE_LOG_MIN_ISR"
+    label: "KAFKA_TRANSACTION_STATE_LOG_MIN_ISR"
+    description: ""
+    default: "1"
+    required: false
+    secret: false
+  - key: "KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS"
+    label: "KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS"
+    description: ""
+    default: "0"
+    required: false
+    secret: false
+  - key: "KAFKA_LOG_DIRS"
+    label: "KAFKA_LOG_DIRS"
+    description: ""
+    default: "/var/lib/kafka/data"
+    required: false
+    secret: false
+ports:
+  - 9092
+volumes:
+  - "/var/lib/kafka/data"
+healthcheck:
+  service: "kafka"
+  command: "CMD-SHELL /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server kafka:9092 > /dev/null 2>&1"
+  path: ""
+  port: 9092

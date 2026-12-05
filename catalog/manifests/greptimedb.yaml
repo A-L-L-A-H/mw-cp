@@ -1,0 +1,16 @@
+app_id: "greptimedb"
+display_name: "GreptimeDB"
+description: "A time series database for metrics, logs and traces with SQL, PromQL and OpenTelemetry ingest. This runs a single standalone node with no login on the HTTP port."
+icon: "database"
+category: "databases"
+env_schema:
+  []
+ports:
+  - 4000
+volumes:
+  - "/greptimedb_data"
+healthcheck:
+  service: "greptimedb"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:4000/health"
+  path: "/health"
+  port: 4000

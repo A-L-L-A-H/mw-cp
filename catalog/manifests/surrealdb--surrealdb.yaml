@@ -1,0 +1,27 @@
+app_id: "surrealdb--surrealdb"
+display_name: "SurrealDB - surrealdb"
+description: "A multi-model database for documents, graphs and relations with a SQL-like query language, using the RocksDB engine on a named volume. The root password is generated at install. Source available under the BSL."
+icon: "database"
+category: "databases"
+env_schema:
+  - key: "SURREAL_USER"
+    label: "SURREAL_USER"
+    description: ""
+    default: "root"
+    required: false
+    secret: false
+  - key: "SURREAL_PASS"
+    label: "SURREAL_PASS"
+    description: ""
+    default: "$SERVICE_PASSWORD_SURREALROOT"
+    required: false
+    secret: false
+ports:
+  - 8000
+volumes:
+  - "/data"
+healthcheck:
+  service: "surrealdb"
+  command: "CMD /surreal isready --endpoint http://127.0.0.1:8000"
+  path: "/health"
+  port: 8000

@@ -1,0 +1,63 @@
+app_id: "metabase-postgres--metabase"
+display_name: "Metabase with Postgres - metabase"
+description: "Metabase business intelligence with its own application data kept in a bundled Postgres database instead of the built in file, so dashboards and questions survive upgrades and scale past a single user. Create the admin on first open."
+icon: "chart-bar"
+category: "analytics"
+env_schema:
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled Postgres database. Generated once and reused on every redeploy."
+    default: ""
+    required: true
+    secret: true
+  - key: "MB_DB_TYPE"
+    label: "MB_DB_TYPE"
+    description: ""
+    default: "postgres"
+    required: false
+    secret: false
+  - key: "MB_DB_HOST"
+    label: "MB_DB_HOST"
+    description: ""
+    default: "db"
+    required: false
+    secret: false
+  - key: "MB_DB_PORT"
+    label: "MB_DB_PORT"
+    description: ""
+    default: "5432"
+    required: false
+    secret: false
+  - key: "MB_DB_DBNAME"
+    label: "MB_DB_DBNAME"
+    description: ""
+    default: "metabase"
+    required: false
+    secret: false
+  - key: "MB_DB_USER"
+    label: "MB_DB_USER"
+    description: ""
+    default: "metabase"
+    required: false
+    secret: false
+  - key: "MB_DB_PASS"
+    label: "MB_DB_PASS"
+    description: ""
+    default: "${DB_PASSWORD}"
+    required: false
+    secret: false
+  - key: "JAVA_OPTS"
+    label: "JAVA_OPTS"
+    description: ""
+    default: "-Xmx1g"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  []
+healthcheck:
+  service: "metabase"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:3000/api/health || wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+  path: "/api/health"
+  port: 3000

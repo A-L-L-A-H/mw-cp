@@ -1,0 +1,28 @@
+app_id: "mongodb"
+display_name: "MongoDB"
+description: "The MongoDB document database on the official image, with a persistent volume and a generated root user and password. It is not published on the host, so reach it from other services in this project at mongodb:27017."
+icon: "database"
+category: "databases"
+env_schema:
+  - key: "MONGO_INITDB_ROOT_USERNAME"
+    label: "MONGO_INITDB_ROOT_USERNAME"
+    description: ""
+    default: "$SERVICE_USER_MONGOROOT"
+    required: false
+    secret: false
+  - key: "MONGO_INITDB_ROOT_PASSWORD"
+    label: "MONGO_INITDB_ROOT_PASSWORD"
+    description: ""
+    default: "$SERVICE_PASSWORD_MONGOROOT"
+    required: false
+    secret: false
+ports:
+  - 27017
+volumes:
+  - "/data/db"
+  - "/data/configdb"
+healthcheck:
+  service: "mongodb"
+  command: "CMD-SHELL mongosh --quiet --eval \"db.adminCommand('ping').ok\" | grep -q 1"
+  path: ""
+  port: 27017

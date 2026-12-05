@@ -1,0 +1,21 @@
+app_id: "wikijs"
+display_name: "Wiki.js"
+description: "A modern wiki with Markdown and visual editing, page permissions and full-text search, backed by Postgres."
+icon: "book"
+category: "cms"
+env_schema:
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled Postgres database. Generated once and reused on every redeploy."
+    default: ""
+    required: true
+    secret: true
+ports:
+  - 3000
+volumes:
+  []
+healthcheck:
+  service: "wikijs"
+  command: ""
+  path: "/healthz"
+  port: 3000

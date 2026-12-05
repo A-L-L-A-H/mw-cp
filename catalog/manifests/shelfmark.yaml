@@ -1,0 +1,34 @@
+app_id: "shelfmark"
+display_name: "Shelfmark"
+description: "A web app to search for books and audiobooks and send them to your library folders."
+icon: "books"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for logs and schedules."
+    default: "${TZ}"
+    required: false
+    secret: false
+  - key: "PUID"
+    label: "PUID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+  - key: "PGID"
+    label: "PGID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+ports:
+  - 8084
+volumes:
+  - "/config"
+  - "/books"
+healthcheck:
+  service: "shelfmark"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:8084 || wget -q -O /dev/null http://127.0.0.1:8084"
+  path: "/"
+  port: 8084

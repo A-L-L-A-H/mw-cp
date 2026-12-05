@@ -1,0 +1,33 @@
+app_id: "n8n-mcp"
+display_name: "n8n MCP"
+description: "A Model Context Protocol server that gives AI assistants searchable n8n node documentation. MIT licensed. The bearer token is generated for you."
+icon: "plug"
+category: "ai"
+env_schema:
+  - key: "MCP_MODE"
+    label: "MCP_MODE"
+    description: ""
+    default: "http"
+    required: false
+    secret: false
+  - key: "PORT"
+    label: "PORT"
+    description: ""
+    default: "3000"
+    required: false
+    secret: false
+  - key: "AUTH_TOKEN"
+    label: "AUTH_TOKEN"
+    description: ""
+    default: "$SERVICE_PASSWORD_N8NMCP"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  []
+healthcheck:
+  service: "n8n-mcp"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:3000/health"
+  path: "/"
+  port: 3000

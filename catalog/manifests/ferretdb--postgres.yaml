@@ -1,0 +1,33 @@
+app_id: "ferretdb--postgres"
+display_name: "FerretDB - postgres"
+description: "A MongoDB compatible database that stores documents in PostgreSQL. Runs FerretDB with a bundled PostgreSQL that has the DocumentDB extension, a persistent volume and a generated password. It is not published on the host, so reach it from other services in this project at ferretdb:27017."
+icon: "database"
+category: "databases"
+env_schema:
+  - key: "POSTGRES_USER"
+    label: "POSTGRES_USER"
+    description: ""
+    default: "ferretdb"
+    required: false
+    secret: false
+  - key: "POSTGRES_PASSWORD"
+    label: "POSTGRES_PASSWORD"
+    description: ""
+    default: "$SERVICE_PASSWORD_FERRETDB"
+    required: false
+    secret: false
+  - key: "POSTGRES_DB"
+    label: "POSTGRES_DB"
+    description: ""
+    default: "postgres"
+    required: false
+    secret: false
+ports:
+  - 27017
+volumes:
+  - "/var/lib/postgresql/data"
+healthcheck:
+  service: "postgres"
+  command: "CMD-SHELL pg_isready -U ferretdb -d postgres"
+  path: ""
+  port: 27017

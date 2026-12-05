@@ -1,0 +1,23 @@
+app_id: "orientdb--orientdb"
+display_name: "OrientDB - orientdb"
+description: "A multi model database for graphs and documents with the Studio web console, a generated root password and data volumes. The binary protocol port 2424 stays private."
+icon: "graph"
+category: "databases"
+env_schema:
+  - key: "ORIENTDB_ROOT_PASSWORD"
+    label: "ORIENTDB_ROOT_PASSWORD"
+    description: ""
+    default: "$SERVICE_PASSWORD_ORIENTDB"
+    required: false
+    secret: false
+ports:
+  - 2480
+  - 2424
+volumes:
+  - "/orientdb/databases"
+  - "/orientdb/backup"
+healthcheck:
+  service: "orientdb"
+  command: "CMD-SHELL curl -sf http://127.0.0.1:2480/ > /dev/null || exit 1"
+  path: "/"
+  port: 2480

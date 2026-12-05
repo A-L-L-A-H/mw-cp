@@ -1,0 +1,22 @@
+app_id: "ampache--ampache"
+display_name: "Ampache - ampache"
+description: "A web based audio and video streaming server with a library, playlists, users and a Subsonic compatible API, backed by MariaDB. Finish the install from the first page with the database details shown in the notes."
+icon: "music-notes"
+category: "devtools"
+env_schema:
+  - key: "MYSQL_ROOT_PASSWORD"
+    label: "Database root password"
+    description: "Root password for the bundled MariaDB server, entered in the Ampache installer. Generated once and reused on every redeploy."
+    default: ""
+    required: true
+    secret: true
+ports:
+  - 80
+volumes:
+  - "/var/www/html/config"
+  - "/media"
+healthcheck:
+  service: "ampache"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:80/ || wget -q -O /dev/null http://127.0.0.1:80/"
+  path: "/"
+  port: 80

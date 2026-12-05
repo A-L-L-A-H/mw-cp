@@ -1,0 +1,21 @@
+app_id: "metabase-postgres"
+display_name: "Metabase with Postgres"
+description: "Metabase business intelligence with its own application data kept in a bundled Postgres database instead of the built in file, so dashboards and questions survive upgrades and scale past a single user. Create the admin on first open."
+icon: "chart-bar"
+category: "analytics"
+env_schema:
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled Postgres database. Generated once and reused on every redeploy."
+    default: ""
+    required: true
+    secret: true
+ports:
+  - 3000
+volumes:
+  []
+healthcheck:
+  service: "metabase-postgres"
+  command: ""
+  path: "/api/health"
+  port: 3000

@@ -1,0 +1,22 @@
+app_id: "filebrowser-quantum--filebrowser"
+display_name: "FileBrowser Quantum - filebrowser"
+description: "A web file manager with a fast index, search, sharing links and per-user access. Apache-2.0 fork of FileBrowser. Runs in one container; the admin password is generated and shown in the service environment settings."
+icon: "file"
+category: "devtools"
+env_schema:
+  - key: "FILEBROWSER_ADMIN_PASSWORD"
+    label: "FILEBROWSER_ADMIN_PASSWORD"
+    description: ""
+    default: "${SERVICE_PASSWORD_ADMIN}"
+    required: false
+    secret: false
+ports:
+  - 80
+volumes:
+  - "/home/filebrowser/data"
+  - "/srv"
+healthcheck:
+  service: "filebrowser"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:80/ || exit 1"
+  path: "/"
+  port: 80

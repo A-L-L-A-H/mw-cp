@@ -1,0 +1,21 @@
+app_id: "strapi"
+display_name: "Strapi"
+description: "Headless CMS with a customizable admin panel."
+icon: "box"
+category: "cms"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 1337
+volumes:
+  - "/srv/app/public/uploads"
+healthcheck:
+  service: "strapi"
+  command: ""
+  path: "/"
+  port: 1337

@@ -1,0 +1,39 @@
+app_id: "step-ca--step-ca"
+display_name: "Step CA - step-ca"
+description: "A private certificate authority that issues and renews TLS and SSH certificates over ACME or a CLI. Apache-2.0 licensed. The CA password is generated for you and shown in the deployment variables."
+icon: "shield"
+category: "auth"
+env_schema:
+  - key: "DOCKER_STEPCA_INIT_NAME"
+    label: "DOCKER_STEPCA_INIT_NAME"
+    description: ""
+    default: "Levelrail CA"
+    required: false
+    secret: false
+  - key: "DOCKER_STEPCA_INIT_DNS_NAMES"
+    label: "DOCKER_STEPCA_INIT_DNS_NAMES"
+    description: ""
+    default: "localhost"
+    required: false
+    secret: false
+  - key: "DOCKER_STEPCA_INIT_PASSWORD"
+    label: "DOCKER_STEPCA_INIT_PASSWORD"
+    description: ""
+    default: "$SERVICE_PASSWORD_STEPCA"
+    required: false
+    secret: false
+  - key: "DOCKER_STEPCA_INIT_ACME"
+    label: "DOCKER_STEPCA_INIT_ACME"
+    description: ""
+    default: "true"
+    required: false
+    secret: false
+ports:
+  - 9000
+volumes:
+  - "/home/step"
+healthcheck:
+  service: "step-ca"
+  command: "CMD-SHELL step ca health"
+  path: "/"
+  port: 9000

@@ -1,0 +1,45 @@
+app_id: "romm--db"
+display_name: "RomM - db"
+description: "A self-hosted retro game library manager. It scans your ROM collection, matches metadata and cover art, and lets you browse, search and play games in the browser. Runs with a bundled MariaDB database. On first open, the setup page asks you to create the admin login."
+icon: "gamepad"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for dates and logs."
+    default: "Etc/UTC"
+    required: false
+    secret: false
+  - key: "MARIADB_ROOT_PASSWORD"
+    label: "MARIADB_ROOT_PASSWORD"
+    description: ""
+    default: "$SERVICE_PASSWORD_DBROOT"
+    required: false
+    secret: false
+  - key: "MARIADB_DATABASE"
+    label: "MARIADB_DATABASE"
+    description: ""
+    default: "romm"
+    required: false
+    secret: false
+  - key: "MARIADB_USER"
+    label: "MARIADB_USER"
+    description: ""
+    default: "romm"
+    required: false
+    secret: false
+  - key: "MARIADB_PASSWORD"
+    label: "MARIADB_PASSWORD"
+    description: ""
+    default: "$SERVICE_PASSWORD_DB"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  - "/var/lib/mysql"
+healthcheck:
+  service: "db"
+  command: "CMD healthcheck.sh --connect --innodb_initialized"
+  path: "/api/heartbeat"
+  port: 8080

@@ -1,0 +1,21 @@
+app_id: "adminer"
+display_name: "Adminer"
+description: "Single-file database management UI."
+icon: "box"
+category: "databases"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  []
+healthcheck:
+  service: "adminer"
+  command: ""
+  path: "/"
+  port: 8080

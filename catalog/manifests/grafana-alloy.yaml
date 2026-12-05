@@ -1,0 +1,16 @@
+app_id: "grafana-alloy"
+display_name: "Grafana Alloy"
+description: "A telemetry collector that scrapes metrics and ships them to Prometheus-compatible, Loki or Tempo backends. This starts with a small pipeline that scrapes its own metrics and logs them; edit the config to forward data elsewhere."
+icon: "activity"
+category: "monitoring"
+env_schema:
+  []
+ports:
+  - 12345
+volumes:
+  []
+healthcheck:
+  service: "grafana-alloy"
+  command: ""
+  path: "/-/ready"
+  port: 12345

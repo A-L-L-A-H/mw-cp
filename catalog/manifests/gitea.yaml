@@ -1,0 +1,21 @@
+app_id: "gitea"
+display_name: "Gitea"
+description: "Lightweight self-hosted Git service."
+icon: "box"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  []
+healthcheck:
+  service: "gitea"
+  command: ""
+  path: "/"
+  port: 3000

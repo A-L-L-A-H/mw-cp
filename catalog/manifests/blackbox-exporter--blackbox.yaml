@@ -1,0 +1,16 @@
+app_id: "blackbox-exporter--blackbox"
+display_name: "Blackbox Exporter - blackbox"
+description: "A Prometheus exporter that probes endpoints over HTTP, HTTPS, DNS, TCP and ICMP and reports the results as metrics. It ships with the standard probe modules."
+icon: "radar"
+category: "monitoring"
+env_schema:
+  []
+ports:
+  - 9115
+volumes:
+  []
+healthcheck:
+  service: "blackbox"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:9115/-/healthy"
+  path: "/-/healthy"
+  port: 9115

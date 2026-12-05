@@ -1,0 +1,17 @@
+app_id: "cockroachdb--cockroachdb"
+display_name: "CockroachDB - cockroachdb"
+description: "A distributed SQL database that speaks the Postgres wire protocol, run as one insecure node for development and small workloads. The SQL port is private, the admin console is the web page. Source available license."
+icon: "database"
+category: "databases"
+env_schema:
+  []
+ports:
+  - 8080
+  - 26257
+volumes:
+  - "/cockroach/cockroach-data"
+healthcheck:
+  service: "cockroachdb"
+  command: "CMD-SHELL /cockroach/cockroach sql --insecure -e 'select 1' > /dev/null"
+  path: "/health"
+  port: 8080

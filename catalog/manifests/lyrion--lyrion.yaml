@@ -1,0 +1,29 @@
+app_id: "lyrion--lyrion"
+display_name: "Lyrion Music Server - lyrion"
+description: "The successor to Logitech Media Server, streaming your music to Squeezebox players and apps."
+icon: "music-notes"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for logs and schedules."
+    default: "${TZ}"
+    required: false
+    secret: false
+  - key: "HTTP_PORT"
+    label: "HTTP_PORT"
+    description: ""
+    default: "9000"
+    required: false
+    secret: false
+ports:
+  - 9000
+volumes:
+  - "/config"
+  - "/playlist"
+  - "/music"
+healthcheck:
+  service: "lyrion"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:9000 || wget -q -O /dev/null http://127.0.0.1:9000"
+  path: "/"
+  port: 9000

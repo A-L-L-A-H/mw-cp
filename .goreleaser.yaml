@@ -1,0 +1,75 @@
+version: 2
+
+before:
+  hooks:
+    - go mod tidy
+    - go generate ./...
+
+builds:
+  - id: mw-cp
+    binary: mw-cp
+    main: ./cmd/mw-cp
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w
+      - -X main.version={{.Version}}
+      - -X main.commit={{.Commit}}
+      - -X main.date={{.Date}}
+    flags:
+      - -trimpath
+
+archives:
+  - formats: [tar.gz]
+    name_template: "{{.ProjectName}}_{{.Version}}_{{.Os}}_{{.Arch}}"
+    files:
+      - README.md
+      - LICENSE
+
+checksum:
+  name_template: "{{.ProjectName}}_{{.Version}}_checksums.txt"
+  algorithm: sha256
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+      - "^ci:"
+      - Merge pull request
+      - Merge branch
+
+dockers:
+  - id: mw-cp
+    image_templates:
+      - "ghcr.io/a-l-l-a-h/mw-cp:{{ .Version }}"
+      - "ghcr.io/a-l-l-a-h/mw-cp:latest"
+    dockerfile: Dockerfile
+    build_flag_templates:
+      - "--platform=linux/amd64,linux/arm64"
+    extra_files:
+      - .goreleaser.yaml
+    use: buildx
+
+sboms:
+  - artifacts: archive
+    cmd: syft
+    args:
+      - dir:.
+      - -o
+      - spdx-json={{.ArtifactName}}.spdx.json
+
+release:
+  github:
+    owner: A-L-L-A-H
+    name: mw-cp
+  prerelease: auto
+  draft: false

@@ -1,0 +1,27 @@
+app_id: "spoolman--spoolman"
+display_name: "Spoolman - spoolman"
+description: "A filament spool inventory manager for 3D printers with usage tracking and printer firmware integrations. MIT licensed. On first open, add your filaments and vendors; there is no login, so keep it behind a private network or an auth proxy."
+icon: "database"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for timestamps."
+    default: "${TZ}"
+    required: false
+    secret: false
+  - key: "SPOOLMAN_DB_TYPE"
+    label: "SPOOLMAN_DB_TYPE"
+    description: ""
+    default: "sqlite"
+    required: false
+    secret: false
+ports:
+  - 8000
+volumes:
+  - "/home/app/.local/share/spoolman"
+healthcheck:
+  service: "spoolman"
+  command: "CMD-SHELL python -c \"import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health',timeout=4)\""
+  path: "/api/v1/health"
+  port: 8000

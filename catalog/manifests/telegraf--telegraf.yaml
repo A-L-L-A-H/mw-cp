@@ -1,0 +1,21 @@
+app_id: "telegraf--telegraf"
+display_name: "Telegraf - telegraf"
+description: "Plugin driven agent that collects metrics and exposes them for Prometheus. The install form carries telegraf.conf as an editable file, so it starts with CPU, memory and disk inputs already wired."
+icon: "chart-line"
+category: "monitoring"
+env_schema:
+  - key: "TELEGRAF_CONFIG"
+    label: "telegraf.conf"
+    description: "The full Telegraf configuration, mounted read-only."
+    default: "[agent] interval = \"10s\" flush_interval = \"10s\" omit_hostname = false [[inputs.cpu]] percpu = false totalcpu = true [[inputs.mem]] [[inputs.system]] [[outputs.prometheus_client]] listen = \":9273\""
+    required: false
+    secret: false
+ports:
+  - 9273
+volumes:
+  []
+healthcheck:
+  service: "telegraf"
+  command: "NONE"
+  path: "/metrics"
+  port: 9273

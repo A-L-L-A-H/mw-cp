@@ -1,0 +1,16 @@
+app_id: "openresty--openresty"
+display_name: "OpenResty - openresty"
+description: "The OpenResty web platform, Nginx with LuaJIT, on the Alpine image with a persistent web root. It serves the default page until you add content or configuration."
+icon: "globe"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 80
+volumes:
+  - "/usr/local/openresty/nginx/html"
+healthcheck:
+  service: "openresty"
+  command: "CMD-SHELL wget -q --spider http://127.0.0.1:80/ || exit 1"
+  path: "/"
+  port: 80

@@ -1,0 +1,93 @@
+app_id: "plunk--plunk"
+display_name: "Plunk - plunk"
+description: "An email platform for transactional mail, marketing campaigns and automations that sends through your own AWS SES account."
+icon: "mail"
+category: "devtools"
+env_schema:
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled Postgres database."
+    default: ""
+    required: true
+    secret: true
+  - key: "JWT_SECRET"
+    label: "JWT secret"
+    description: "Signs login tokens. Changing it signs every user out."
+    default: "${JWT_SECRET}"
+    required: true
+    secret: true
+  - key: "AWS_REGION"
+    label: "AWS region"
+    description: "Region of the SES account used for sending, for example us-east-1."
+    default: "${AWS_REGION}"
+    required: true
+    secret: false
+  - key: "AWS_ACCESS_KEY_ID"
+    label: "AWS access key ID"
+    description: "Access key of an IAM user allowed to use SES."
+    default: "${AWS_ACCESS_KEY_ID}"
+    required: true
+    secret: false
+  - key: "AWS_SECRET_ACCESS_KEY"
+    label: "AWS secret access key"
+    description: "Secret for the AWS access key."
+    default: "${AWS_SECRET_ACCESS_KEY}"
+    required: true
+    secret: true
+  - key: "AWS_SES_CONFIGURATION_SET"
+    label: "SES configuration set"
+    description: "Name of the SES configuration set that reports delivery events."
+    default: "${AWS_SES_CONFIGURATION_SET}"
+    required: true
+    secret: false
+  - key: "REDIS_URL"
+    label: "REDIS_URL"
+    description: ""
+    default: "redis://redis:6379"
+    required: false
+    secret: false
+  - key: "DATABASE_URL"
+    label: "DATABASE_URL"
+    description: ""
+    default: "postgresql://plunk:${DB_PASSWORD}@db:5432/plunk?schema=public"
+    required: false
+    secret: false
+  - key: "NEXT_PUBLIC_API_URI"
+    label: "NEXT_PUBLIC_API_URI"
+    description: ""
+    default: "${SERVICE_URL_PLUNK:-http://localhost:3000}/api"
+    required: false
+    secret: false
+  - key: "APP_URI"
+    label: "APP_URI"
+    description: ""
+    default: "${SERVICE_URL_PLUNK:-http://localhost:3000}"
+    required: false
+    secret: false
+  - key: "API_URI"
+    label: "API_URI"
+    description: ""
+    default: "${SERVICE_URL_PLUNK:-http://localhost:3000}/api"
+    required: false
+    secret: false
+  - key: "DISABLE_SIGNUPS"
+    label: "DISABLE_SIGNUPS"
+    description: ""
+    default: "False"
+    required: false
+    secret: false
+  - key: "NODE_OPTIONS"
+    label: "NODE_OPTIONS"
+    description: ""
+    default: "--no-network-family-autoselection"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  []
+healthcheck:
+  service: "plunk"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:3000/api/health || wget -q -O /dev/null http://127.0.0.1:3000/api/health"
+  path: "/api/health"
+  port: 3000

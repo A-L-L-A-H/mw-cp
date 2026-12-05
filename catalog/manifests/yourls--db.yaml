@@ -1,0 +1,51 @@
+app_id: "yourls--db"
+display_name: "YOURLS - db"
+description: "A self-hosted URL shortener with custom keywords, click statistics and a plugin system. Runs with a bundled MariaDB database. The admin login is the user and password you set in the install form."
+icon: "link"
+category: "devtools"
+env_schema:
+  - key: "YOURLS_USER"
+    label: "Admin user"
+    description: "Username for the YOURLS admin login."
+    default: "admin"
+    required: true
+    secret: false
+  - key: "YOURLS_PASS"
+    label: "Admin password"
+    description: "Password for the YOURLS admin login."
+    default: ""
+    required: true
+    secret: true
+  - key: "MARIADB_ROOT_PASSWORD"
+    label: "MARIADB_ROOT_PASSWORD"
+    description: ""
+    default: "$SERVICE_PASSWORD_DBROOT"
+    required: false
+    secret: false
+  - key: "MARIADB_DATABASE"
+    label: "MARIADB_DATABASE"
+    description: ""
+    default: "yourls"
+    required: false
+    secret: false
+  - key: "MARIADB_USER"
+    label: "MARIADB_USER"
+    description: ""
+    default: "yourls"
+    required: false
+    secret: false
+  - key: "MARIADB_PASSWORD"
+    label: "MARIADB_PASSWORD"
+    description: ""
+    default: "$SERVICE_PASSWORD_DB"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  - "/var/lib/mysql"
+healthcheck:
+  service: "db"
+  command: "CMD healthcheck.sh --connect --innodb_initialized"
+  path: "/admin/install.php"
+  port: 8080

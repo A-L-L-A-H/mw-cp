@@ -1,0 +1,27 @@
+app_id: "dbgate"
+display_name: "DbGate"
+description: "A web database client for SQL and NoSQL databases with a generated login and a data volume. Sign in as admin with the generated password, then add connections to other services here."
+icon: "database"
+category: "databases"
+env_schema:
+  - key: "LOGIN"
+    label: "LOGIN"
+    description: ""
+    default: "admin"
+    required: false
+    secret: false
+  - key: "PASSWORD"
+    label: "PASSWORD"
+    description: ""
+    default: "$SERVICE_PASSWORD_DBGATE"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  - "/root/.dbgate"
+healthcheck:
+  service: "dbgate"
+  command: "CMD-SHELL wget -q --spider http://127.0.0.1:3000/ || exit 1"
+  path: "/"
+  port: 3000

@@ -1,0 +1,27 @@
+app_id: "kitchenowl"
+display_name: "KitchenOwl"
+description: "A shared grocery list, recipe and expense app for your household, with web and mobile clients."
+icon: "shopping-cart"
+category: "devtools"
+env_schema:
+  - key: "JWT_SECRET"
+    label: "Session secret"
+    description: "Secret used to sign login tokens."
+    default: ""
+    required: true
+    secret: true
+  - key: "JWT_SECRET_KEY"
+    label: "JWT_SECRET_KEY"
+    description: ""
+    default: "${JWT_SECRET}"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  - "/data"
+healthcheck:
+  service: "kitchenowl"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:8080 || wget -q -O /dev/null http://127.0.0.1:8080"
+  path: "/"
+  port: 8080

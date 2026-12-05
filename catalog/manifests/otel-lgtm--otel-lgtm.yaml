@@ -1,0 +1,35 @@
+app_id: "otel-lgtm--otel-lgtm"
+display_name: "Grafana OTel LGTM - otel-lgtm"
+description: "An all-in-one OpenTelemetry backend with an OTLP collector, Loki logs, Tempo traces, Prometheus metrics and Grafana in one container. The Grafana admin password is generated at install. OTLP ports are not published on the host, so send telemetry from other services in this project to otel-lgtm:4317 (gRPC) or otel-lgtm:4318 (HTTP)."
+icon: "chart-line"
+category: "monitoring"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for dates and logs."
+    default: "${TZ}"
+    required: false
+    secret: false
+  - key: "GF_SECURITY_ADMIN_USER"
+    label: "GF_SECURITY_ADMIN_USER"
+    description: ""
+    default: "admin"
+    required: false
+    secret: false
+  - key: "GF_SECURITY_ADMIN_PASSWORD"
+    label: "GF_SECURITY_ADMIN_PASSWORD"
+    description: ""
+    default: "$SERVICE_PASSWORD_GRAFANAADMIN"
+    required: false
+    secret: false
+ports:
+  - 3000
+  - 4317
+  - 4318
+volumes:
+  - "/data"
+healthcheck:
+  service: "otel-lgtm"
+  command: "CMD-SHELL curl -sf http://127.0.0.1:3000/api/health > /dev/null || exit 1"
+  path: "/api/health"
+  port: 3000

@@ -1,0 +1,27 @@
+app_id: "manyfold--redis"
+display_name: "Manyfold - redis"
+description: "A self-hosted manager for 3D printing model libraries with tags, previews and sharing, backed by Postgres and Redis. Create the first admin on first open."
+icon: "cube"
+category: "devtools"
+env_schema:
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled database. Generated once and reused on every redeploy."
+    default: ""
+    required: true
+    secret: true
+  - key: "SECRET_KEY_BASE"
+    label: "Secret key base"
+    description: "Signs sessions. Changing it signs every user out."
+    default: ""
+    required: true
+    secret: true
+ports:
+  - 3214
+volumes:
+  - "/data"
+healthcheck:
+  service: "redis"
+  command: "CMD redis-cli ping"
+  path: "/"
+  port: 3214

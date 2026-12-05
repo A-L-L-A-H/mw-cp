@@ -1,0 +1,21 @@
+app_id: "portainer"
+display_name: "Portainer"
+description: "Container management UI for Docker and Kubernetes."
+icon: "box"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 9000
+volumes:
+  []
+healthcheck:
+  service: "portainer"
+  command: ""
+  path: "/"
+  port: 9000

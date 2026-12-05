@@ -1,0 +1,17 @@
+app_id: "falkordb--falkordb"
+display_name: "FalkorDB - falkordb"
+description: "Low latency graph database that speaks the Redis protocol and the Cypher query language, with a bundled browser UI. Source available under the SSPL-1.0, which is not an open source license, so check it before offering it as a hosted service."
+icon: "graph"
+category: "databases"
+env_schema:
+  []
+ports:
+  - 3000
+  - 6379
+volumes:
+  - "/var/lib/falkordb/data"
+healthcheck:
+  service: "falkordb"
+  command: "CMD-SHELL redis-cli ping | grep -q PONG"
+  path: "/"
+  port: 3000

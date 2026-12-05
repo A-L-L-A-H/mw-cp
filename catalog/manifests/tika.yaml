@@ -1,0 +1,16 @@
+app_id: "tika"
+display_name: "Apache Tika Server"
+description: "Detects and extracts text and metadata from over a thousand file types over a simple HTTP API. Single container, no storage."
+icon: "file-text"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 9998
+volumes:
+  []
+healthcheck:
+  service: "tika"
+  command: "NONE"
+  path: "/tika"
+  port: 9998

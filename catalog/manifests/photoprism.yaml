@@ -1,0 +1,21 @@
+app_id: "photoprism"
+display_name: "PhotoPrism"
+description: "AI-powered personal photo library."
+icon: "box"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 2342
+volumes:
+  []
+healthcheck:
+  service: "photoprism"
+  command: ""
+  path: "/"
+  port: 2342

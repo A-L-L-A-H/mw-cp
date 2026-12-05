@@ -1,0 +1,18 @@
+app_id: "netbootxyz--netbootxyz"
+display_name: "netboot.xyz - netbootxyz"
+description: "Network boot menu for installers and rescue tools, served by the official container with its web configuration page and asset mirror."
+icon: "hard-drives"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 3000
+  - 8080
+volumes:
+  - "/config"
+  - "/assets"
+healthcheck:
+  service: "netbootxyz"
+  command: "NONE"
+  path: "/"
+  port: 3000

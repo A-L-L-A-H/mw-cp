@@ -1,0 +1,16 @@
+app_id: "mage-ai"
+display_name: "Mage AI"
+description: "A data pipeline tool for building, running and monitoring ETL, streaming and dbt workflows in notebooks and a UI."
+icon: "workflow"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 6789
+volumes:
+  []
+healthcheck:
+  service: "mage-ai"
+  command: ""
+  path: "/"
+  port: 6789

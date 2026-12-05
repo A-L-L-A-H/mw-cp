@@ -1,0 +1,16 @@
+app_id: "wyoming-piper--wyoming-piper"
+display_name: "Wyoming Piper - wyoming-piper"
+description: "Fast local text to speech over the Wyoming protocol, used by Home Assistant voice assistants. Downloads the chosen voice on first start."
+icon: "speaker-high"
+category: "ai"
+env_schema:
+  []
+ports:
+  - 10200
+volumes:
+  - "/data"
+healthcheck:
+  service: "wyoming-piper"
+  command: "NONE"
+  path: ""
+  port: 10200

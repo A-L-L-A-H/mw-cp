@@ -1,0 +1,16 @@
+app_id: "hertzbeat"
+display_name: "HertzBeat"
+description: "A real time monitoring system with agentless collection, alerts and a web console, on the embedded database with a data volume. Change the default login after the first sign in."
+icon: "heartbeat"
+category: "monitoring"
+env_schema:
+  []
+ports:
+  - 1157
+volumes:
+  - "/opt/hertzbeat/data"
+healthcheck:
+  service: "hertzbeat"
+  command: "CMD-SHELL curl -sf http://127.0.0.1:1157/ > /dev/null || exit 1"
+  path: "/"
+  port: 1157

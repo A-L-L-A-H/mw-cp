@@ -1,0 +1,16 @@
+app_id: "traefik"
+display_name: "Traefik"
+description: "A cloud native reverse proxy and load balancer with a built-in dashboard, on the official image. The dashboard has no login, so put it behind an access rule before you give it a public address."
+icon: "network"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 8080
+volumes:
+  []
+healthcheck:
+  service: "traefik"
+  command: "CMD traefik healthcheck --ping"
+  path: "/dashboard/"
+  port: 8080

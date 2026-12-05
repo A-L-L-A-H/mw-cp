@@ -1,0 +1,16 @@
+app_id: "pushgateway"
+display_name: "Pushgateway"
+description: "A Prometheus Pushgateway that holds metrics pushed by short-lived batch jobs so a Prometheus server can scrape them. Pushed groups are kept on a persistent volume."
+icon: "upload"
+category: "monitoring"
+env_schema:
+  []
+ports:
+  - 9091
+volumes:
+  - "/data"
+healthcheck:
+  service: "pushgateway"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:9091/-/healthy"
+  path: "/-/healthy"
+  port: 9091

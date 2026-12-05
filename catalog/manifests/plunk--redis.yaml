@@ -1,0 +1,51 @@
+app_id: "plunk--redis"
+display_name: "Plunk - redis"
+description: "An email platform for transactional mail, marketing campaigns and automations that sends through your own AWS SES account."
+icon: "mail"
+category: "devtools"
+env_schema:
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled Postgres database."
+    default: ""
+    required: true
+    secret: true
+  - key: "JWT_SECRET"
+    label: "JWT secret"
+    description: "Signs login tokens. Changing it signs every user out."
+    default: ""
+    required: true
+    secret: true
+  - key: "AWS_REGION"
+    label: "AWS region"
+    description: "Region of the SES account used for sending, for example us-east-1."
+    default: ""
+    required: true
+    secret: false
+  - key: "AWS_ACCESS_KEY_ID"
+    label: "AWS access key ID"
+    description: "Access key of an IAM user allowed to use SES."
+    default: ""
+    required: true
+    secret: false
+  - key: "AWS_SECRET_ACCESS_KEY"
+    label: "AWS secret access key"
+    description: "Secret for the AWS access key."
+    default: ""
+    required: true
+    secret: true
+  - key: "AWS_SES_CONFIGURATION_SET"
+    label: "SES configuration set"
+    description: "Name of the SES configuration set that reports delivery events."
+    default: ""
+    required: true
+    secret: false
+ports:
+  - 3000
+volumes:
+  - "/data"
+healthcheck:
+  service: "redis"
+  command: "CMD redis-cli ping"
+  path: "/api/health"
+  port: 3000

@@ -1,0 +1,21 @@
+app_id: "tasmoadmin"
+display_name: "TasmoAdmin"
+description: "A web panel to manage and update many Tasmota smart home devices from one place."
+icon: "lightbulb"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for logs and schedules."
+    default: "${TZ}"
+    required: false
+    secret: false
+ports:
+  - 80
+volumes:
+  - "/data"
+healthcheck:
+  service: "tasmoadmin"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:80"
+  path: "/"
+  port: 80

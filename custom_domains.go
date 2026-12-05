@@ -1,7 +1,8 @@
-package main
+package legacy
 
 import (
 	"context"
+	"crypto/subtle"
 	"encoding/json"
 	"fmt"
 	"net"
@@ -152,6 +153,69 @@ func (reg *customDomainRegistry) HandleCaddyAsk() http.HandlerFunc {
 			_ = json.NewEncoder(w).Encode(map[string]string{"error": "domain not allowed"})
 			return
 		}
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_ = json.NewEncoder(w).Encode(map[string]any{"allowed": true, "domain": normalizeDomain(domain)})
+	}
+}
+
+// HandleCaddyAskPathToken implements GET /paas/caddy/ask/{token}?domain=... for Caddy on-demand TLS.
+// Caddy v2 calls this when on_demand_tls.ask uses path-token form: ask http://host/paas/caddy/ask/{$MW_CADDY_ASK_TOKEN}
+func (reg *customDomainRegistry) HandleCaddyAskPathToken(expectedToken string, controlPlaneSubnet string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// Extract token from path: /paas/caddy/ask/{token}
+		pathParts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
+		if len(pathParts) < 4 || pathParts[0] != "paas" || pathParts[1] != "caddy" || pathParts[2] != "ask" {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusBadRequest)
+			_ = json.NewEncoder(w).Encode(map[string]string{"error": "invalid path"})
+			return
+		}
+		token := pathParts[3]
+		if token == "" {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusBadRequest)
+			_ = json.NewEncoder(w).Encode(map[string]string{"error": "missing token"})
+			return
+		}
+
+		// Validate token against MW_CADDY_ASK_TOKEN
+		if subtle.ConstantTimeCompare([]byte(token), []byte(expectedToken)) != 1 {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusForbidden)
+			_ = json.NewEncoder(w).Encode(map[string]string{"error": "invalid token"})
+			return
+		}
+
+		// Check request comes from mw-control subnet (Caddy in mw-control network)
+		if controlPlaneSubnet != "" {
+			clientIP := strings.Split(r.RemoteAddr, ":")[0]
+			_, subnet, err := net.ParseCIDR(controlPlaneSubnet)
+			if err == nil && !subnet.Contains(net.ParseIP(clientIP)) {
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusForbidden)
+				_ = json.NewEncoder(w).Encode(map[string]string{"error": "source not in control plane subnet"})
+				return
+			}
+		}
+
+		// Get domain from query
+		domain := strings.TrimSpace(r.URL.Query().Get("domain"))
+		if domain == "" {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusBadRequest)
+			_ = json.NewEncoder(w).Encode(map[string]string{"error": "missing domain"})
+			return
+		}
+
+		// Check if domain is allowed (verified or paas subdomain)
+		if !reg.IsAllowed(domain) {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusForbidden)
+			_ = json.NewEncoder(w).Encode(map[string]string{"error": "domain not allowed"})
+			return
+		}
+
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
 		_ = json.NewEncoder(w).Encode(map[string]any{"allowed": true, "domain": normalizeDomain(domain)})

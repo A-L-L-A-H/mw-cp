@@ -1,0 +1,17 @@
+app_id: "nsq--nsqlookupd"
+display_name: "NSQ - nsqlookupd"
+description: "A realtime distributed message queue with a lookup daemon, a queue daemon and the nsqadmin web page, run together. Producers and consumers in this project connect to nsqd:4150 and nsqd:4151."
+icon: "server"
+category: "queues"
+env_schema:
+  []
+ports:
+  - 4161
+  - 4171
+volumes:
+  []
+healthcheck:
+  service: "nsqlookupd"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:4161/ping || exit 1"
+  path: "/"
+  port: 4171

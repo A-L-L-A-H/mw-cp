@@ -1,0 +1,17 @@
+app_id: "smtp4dev--smtp4dev"
+display_name: "smtp4dev - smtp4dev"
+description: "Fake SMTP server that catches outgoing mail in a web inbox, for testing apps without sending real email."
+icon: "envelope"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 80
+  - 25
+volumes:
+  - "/smtp4dev"
+healthcheck:
+  service: "smtp4dev"
+  command: "NONE"
+  path: "/"
+  port: 80

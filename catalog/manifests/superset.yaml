@@ -1,0 +1,33 @@
+app_id: "superset"
+display_name: "Apache Superset"
+description: "A business intelligence platform for exploring data and building dashboards, with its metadata kept in SQLite."
+icon: "chart-bar"
+category: "analytics"
+env_schema:
+  - key: "SUPERSET_SECRET_KEY"
+    label: "Secret key"
+    description: "Signs sessions and encrypts stored database credentials. Changing it breaks saved connections."
+    default: "${SUPERSET_SECRET_KEY}"
+    required: true
+    secret: true
+  - key: "ADMIN_USERNAME"
+    label: "Admin user"
+    description: "Name of the first admin account."
+    default: "${ADMIN_USERNAME}"
+    required: false
+    secret: false
+  - key: "ADMIN_PASSWORD"
+    label: "Admin password"
+    description: "Password for the first admin account."
+    default: "${ADMIN_PASSWORD}"
+    required: true
+    secret: true
+ports:
+  - 8088
+volumes:
+  - "/app/superset_home"
+healthcheck:
+  service: "superset"
+  command: "CMD python -c import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/health', timeout=4)"
+  path: "/health"
+  port: 8088

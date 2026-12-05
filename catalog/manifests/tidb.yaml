@@ -1,0 +1,17 @@
+app_id: "tidb"
+display_name: "TiDB"
+description: "A MySQL compatible distributed SQL database, run here as a single node on local storage for development and testing. Apache-2.0 licensed. The root user has no password, so keep it private."
+icon: "database"
+category: "databases"
+env_schema:
+  []
+ports:
+  - 4000
+  - 10080
+volumes:
+  []
+healthcheck:
+  service: "tidb"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:10080/status"
+  path: "/"
+  port: 10080

@@ -1,0 +1,33 @@
+app_id: "grav--grav"
+display_name: "Grav - grav"
+description: "A flat-file CMS that stores pages as Markdown files, so there is no database to run. Edit content in the admin panel or directly on the volume."
+icon: "file-text"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for logs and scheduled jobs."
+    default: "${TZ}"
+    required: false
+    secret: false
+  - key: "PUID"
+    label: "PUID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+  - key: "PGID"
+    label: "PGID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+ports:
+  - 80
+volumes:
+  - "/config"
+healthcheck:
+  service: "grav"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:80/"
+  path: "/"
+  port: 80

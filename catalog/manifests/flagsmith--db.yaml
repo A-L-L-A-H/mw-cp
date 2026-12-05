@@ -1,0 +1,39 @@
+app_id: "flagsmith--db"
+display_name: "Flagsmith - db"
+description: "A feature flag and remote config service with a dashboard, environments, segments and an SDK API. Runs the API and dashboard in one container with a bundled Postgres database. On first open, the sign-up page creates the first organisation and admin."
+icon: "flag"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for dates and logs."
+    default: "Etc/UTC"
+    required: false
+    secret: false
+  - key: "POSTGRES_USER"
+    label: "POSTGRES_USER"
+    description: ""
+    default: "flagsmith"
+    required: false
+    secret: false
+  - key: "POSTGRES_PASSWORD"
+    label: "POSTGRES_PASSWORD"
+    description: ""
+    default: "$SERVICE_PASSWORD_DB"
+    required: false
+    secret: false
+  - key: "POSTGRES_DB"
+    label: "POSTGRES_DB"
+    description: ""
+    default: "flagsmith"
+    required: false
+    secret: false
+ports:
+  - 8000
+volumes:
+  - "/var/lib/postgresql/data"
+healthcheck:
+  service: "db"
+  command: "CMD-SHELL pg_isready -U flagsmith -d flagsmith"
+  path: "/health"
+  port: 8000

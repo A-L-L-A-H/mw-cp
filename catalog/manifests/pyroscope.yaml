@@ -1,0 +1,16 @@
+app_id: "pyroscope"
+display_name: "Pyroscope"
+description: "A continuous profiling database with a web UI and a data volume. The UI has no login, so restrict access before exposing it. Applications push profiles to port 4040."
+icon: "chart"
+category: "monitoring"
+env_schema:
+  []
+ports:
+  - 4040
+volumes:
+  - "/data"
+healthcheck:
+  service: "pyroscope"
+  command: "CMD-SHELL wget -q --spider http://127.0.0.1:4040/ready || exit 1"
+  path: "/ready"
+  port: 4040

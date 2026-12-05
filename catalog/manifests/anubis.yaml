@@ -1,0 +1,63 @@
+app_id: "anubis"
+display_name: "Anubis"
+description: "A reverse proxy that makes clients pass a small proof of work before reaching your site, which blocks most scraper bots. Sits in front of one upstream you choose. The signing key is generated for you."
+icon: "shield"
+category: "auth"
+env_schema:
+  - key: "ANUBIS_TARGET"
+    label: "Upstream URL"
+    description: "The site to protect, reachable from this container, for example http://my-app:8080."
+    default: ""
+    required: true
+    secret: false
+  - key: "ANUBIS_DIFFICULTY"
+    label: "Difficulty"
+    description: "Leading zero hex digits the client must find. Higher is slower for scrapers and for visitors."
+    default: "4"
+    required: false
+    secret: false
+  - key: "ANUBIS_KEY"
+    label: "Signing key"
+    description: "Signs the pass cookie. Keep it stable or every visitor must solve the challenge again."
+    default: ""
+    required: true
+    secret: true
+  - key: "BIND"
+    label: "BIND"
+    description: ""
+    default: ":8923"
+    required: false
+    secret: false
+  - key: "TARGET"
+    label: "TARGET"
+    description: ""
+    default: "${ANUBIS_TARGET}"
+    required: false
+    secret: false
+  - key: "DIFFICULTY"
+    label: "DIFFICULTY"
+    description: ""
+    default: "${ANUBIS_DIFFICULTY}"
+    required: false
+    secret: false
+  - key: "ED25519_PRIVATE_KEY_HEX"
+    label: "ED25519_PRIVATE_KEY_HEX"
+    description: ""
+    default: "${ANUBIS_KEY}"
+    required: false
+    secret: false
+  - key: "METRICS_BIND"
+    label: "METRICS_BIND"
+    description: ""
+    default: ":9090"
+    required: false
+    secret: false
+ports:
+  - 8923
+volumes:
+  []
+healthcheck:
+  service: "anubis"
+  command: "CMD /ko-app/anubis --healthcheck"
+  path: "/metrics"
+  port: 9090

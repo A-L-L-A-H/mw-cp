@@ -1,0 +1,21 @@
+app_id: "kibana"
+display_name: "Kibana"
+description: "Visualization UI for Elasticsearch data."
+icon: "box"
+category: "search"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 5601
+volumes:
+  []
+healthcheck:
+  service: "kibana"
+  command: ""
+  path: "/"
+  port: 5601

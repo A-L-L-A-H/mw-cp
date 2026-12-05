@@ -1,0 +1,57 @@
+app_id: "wikijs--wiki"
+display_name: "Wiki.js - wiki"
+description: "A modern wiki with Markdown and visual editing, page permissions and full-text search, backed by Postgres."
+icon: "book"
+category: "cms"
+env_schema:
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled Postgres database. Generated once and reused on every redeploy."
+    default: ""
+    required: true
+    secret: true
+  - key: "DB_TYPE"
+    label: "DB_TYPE"
+    description: ""
+    default: "postgres"
+    required: false
+    secret: false
+  - key: "DB_HOST"
+    label: "DB_HOST"
+    description: ""
+    default: "db"
+    required: false
+    secret: false
+  - key: "DB_PORT"
+    label: "DB_PORT"
+    description: ""
+    default: "5432"
+    required: false
+    secret: false
+  - key: "DB_USER"
+    label: "DB_USER"
+    description: ""
+    default: "wikijs"
+    required: false
+    secret: false
+  - key: "DB_PASS"
+    label: "DB_PASS"
+    description: ""
+    default: "${DB_PASSWORD}"
+    required: false
+    secret: false
+  - key: "DB_NAME"
+    label: "DB_NAME"
+    description: ""
+    default: "wikijs"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  []
+healthcheck:
+  service: "wiki"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:3000/healthz"
+  path: "/healthz"
+  port: 3000

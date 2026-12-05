@@ -1,0 +1,27 @@
+app_id: "languagetool--languagetool"
+display_name: "LanguageTool - languagetool"
+description: "A multilingual grammar, style and spell checking server with an HTTP API at /v2/check. LGPL-2.1 licensed. Runs the community server image in one container without the optional n-gram data. There is no web login, so keep the address private or put it behind an access rule."
+icon: "pen"
+category: "devtools"
+env_schema:
+  - key: "Java_Xms"
+    label: "Java_Xms"
+    description: ""
+    default: "256m"
+    required: false
+    secret: false
+  - key: "Java_Xmx"
+    label: "Java_Xmx"
+    description: ""
+    default: "1g"
+    required: false
+    secret: false
+ports:
+  - 8010
+volumes:
+  - "/ngrams"
+healthcheck:
+  service: "languagetool"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:8010/v2/languages || exit 1"
+  path: "/v2/languages"
+  port: 8010

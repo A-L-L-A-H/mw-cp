@@ -1,0 +1,81 @@
+app_id: "manyfold--manyfold"
+display_name: "Manyfold - manyfold"
+description: "A self-hosted manager for 3D printing model libraries with tags, previews and sharing, backed by Postgres and Redis. Create the first admin on first open."
+icon: "cube"
+category: "devtools"
+env_schema:
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled database. Generated once and reused on every redeploy."
+    default: ""
+    required: true
+    secret: true
+  - key: "SECRET_KEY_BASE"
+    label: "Secret key base"
+    description: "Signs sessions. Changing it signs every user out."
+    default: "${SECRET_KEY_BASE}"
+    required: true
+    secret: true
+  - key: "PUID"
+    label: "PUID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+  - key: "PGID"
+    label: "PGID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+  - key: "REDIS_URL"
+    label: "REDIS_URL"
+    description: ""
+    default: "redis://redis:6379/1"
+    required: false
+    secret: false
+  - key: "DATABASE_ADAPTER"
+    label: "DATABASE_ADAPTER"
+    description: ""
+    default: "postgresql"
+    required: false
+    secret: false
+  - key: "DATABASE_HOST"
+    label: "DATABASE_HOST"
+    description: ""
+    default: "db"
+    required: false
+    secret: false
+  - key: "DATABASE_PORT"
+    label: "DATABASE_PORT"
+    description: ""
+    default: "5432"
+    required: false
+    secret: false
+  - key: "DATABASE_USER"
+    label: "DATABASE_USER"
+    description: ""
+    default: "manyfold"
+    required: false
+    secret: false
+  - key: "DATABASE_PASSWORD"
+    label: "DATABASE_PASSWORD"
+    description: ""
+    default: "${DB_PASSWORD}"
+    required: false
+    secret: false
+  - key: "DATABASE_NAME"
+    label: "DATABASE_NAME"
+    description: ""
+    default: "manyfold"
+    required: false
+    secret: false
+ports:
+  - 3214
+volumes:
+  - "/libraries"
+healthcheck:
+  service: "manyfold"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:3214/ || wget -q -O /dev/null http://127.0.0.1:3214/"
+  path: "/"
+  port: 3214

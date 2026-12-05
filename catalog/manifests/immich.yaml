@@ -1,0 +1,21 @@
+app_id: "immich"
+display_name: "Immich"
+description: "Self-hosted photo and video backup solution."
+icon: "box"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 2283
+volumes:
+  []
+healthcheck:
+  service: "immich"
+  command: ""
+  path: "/"
+  port: 2283

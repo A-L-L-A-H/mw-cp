@@ -1,0 +1,16 @@
+app_id: "filebrowser-quantum"
+display_name: "FileBrowser Quantum"
+description: "A web file manager with a fast index, search, sharing links and per-user access. Apache-2.0 fork of FileBrowser. Runs in one container; the admin password is generated and shown in the service environment settings."
+icon: "file"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 80
+volumes:
+  []
+healthcheck:
+  service: "filebrowser-quantum"
+  command: ""
+  path: "/"
+  port: 80

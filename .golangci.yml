@@ -1,0 +1,64 @@
+version: "2"
+# golangci-lint configuration for MoonWitness Go projects
+# Place at repo root as .golangci.yml
+
+run:
+  timeout: 5m
+  issues-exit-code: 1
+  tests: false
+
+linters:
+  enable:
+    - govet
+    - staticcheck
+    - errcheck
+    - gosec
+    - bodyclose
+    - noctx
+    - rowserrcheck
+    - sqlclosecheck
+    - copyloopvar
+    - intrange
+    - nilnil
+    - errorlint
+  exclusions:
+    rules:
+      # Legacy packages outside Wave 10 scope: lint debt tracked separately.
+      - path-except: ^internal/compose/
+        linters:
+          - gosec
+          - errcheck
+          - noctx
+          - bodyclose
+          - rowserrcheck
+          - sqlclosecheck
+          - nilnil
+          - errorlint
+          - staticcheck
+          - govet
+          - copyloopvar
+          - intrange
+          - ineffassign
+          - unused
+
+linters-settings:
+  govet:
+    check-shadowing: true
+  staticcheck:
+    checks: ["all", "-ST1000", "-ST1003"]
+  errcheck:
+    check-type-assertions: true
+    check-blank: true
+  gosec:
+    excludes:
+      - G104
+      - G204
+      - G304
+      - G307
+
+issues:
+  exclude-rules:
+    - path: _test\.go
+      linters:
+        - gosec
+        - errcheck

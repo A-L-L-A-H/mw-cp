@@ -1,0 +1,33 @@
+app_id: "gitness"
+display_name: "Gitness"
+description: "Harness Open Source, a Git host with code review, pipelines and an artifact registry in one binary. Apache-2.0 licensed. Uses an embedded SQLite database on the data volume. The first user to register becomes the admin, then turn off sign-ups. Pipelines that run containers need Docker access, which this template does not grant."
+icon: "git-branch"
+category: "devtools"
+env_schema:
+  - key: "URL_BASE"
+    label: "Public URL"
+    description: "Full URL where Gitness is served, used for clone links and callbacks."
+    default: "http://localhost:3000"
+    required: false
+    secret: false
+  - key: "GITNESS_URL_BASE"
+    label: "GITNESS_URL_BASE"
+    description: ""
+    default: "${URL_BASE}"
+    required: false
+    secret: false
+  - key: "GITNESS_USER_SIGNUP_ENABLED"
+    label: "GITNESS_USER_SIGNUP_ENABLED"
+    description: ""
+    default: "true"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  - "/data"
+healthcheck:
+  service: "gitness"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:3000/healthz || curl -fsS -o /dev/null http://127.0.0.1:3000/healthz"
+  path: "/healthz"
+  port: 3000

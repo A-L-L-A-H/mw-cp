@@ -1,0 +1,81 @@
+app_id: "headscale"
+display_name: "Headscale"
+description: "Self-hosted Tailscale control server, configured entirely through environment variables. Embedded DERP and STUN are off (the platform has no UDP), so clients relay through the public Tailscale DERP map over HTTPS. Create users and pre-auth keys with the CLI in the container (headscale users create, headscale preauthkeys create)."
+icon: "network"
+category: "devtools"
+env_schema:
+  - key: "HEADSCALE_SERVER_URL"
+    label: "HEADSCALE_SERVER_URL"
+    description: ""
+    default: "${SERVICE_URL_HEADSCALE:-http://localhost:8080}"
+    required: false
+    secret: false
+  - key: "HEADSCALE_LISTEN_ADDR"
+    label: "HEADSCALE_LISTEN_ADDR"
+    description: ""
+    default: "0.0.0.0:8080"
+    required: false
+    secret: false
+  - key: "HEADSCALE_DNS_BASE_DOMAIN"
+    label: "HEADSCALE_DNS_BASE_DOMAIN"
+    description: ""
+    default: "tailnet.internal"
+    required: false
+    secret: false
+  - key: "HEADSCALE_DNS_OVERRIDE_LOCAL_DNS"
+    label: "HEADSCALE_DNS_OVERRIDE_LOCAL_DNS"
+    description: ""
+    default: "false"
+    required: false
+    secret: false
+  - key: "HEADSCALE_DATABASE_TYPE"
+    label: "HEADSCALE_DATABASE_TYPE"
+    description: ""
+    default: "sqlite"
+    required: false
+    secret: false
+  - key: "HEADSCALE_DATABASE_SQLITE_PATH"
+    label: "HEADSCALE_DATABASE_SQLITE_PATH"
+    description: ""
+    default: "/var/lib/headscale/db.sqlite"
+    required: false
+    secret: false
+  - key: "HEADSCALE_NOISE_PRIVATE_KEY_PATH"
+    label: "HEADSCALE_NOISE_PRIVATE_KEY_PATH"
+    description: ""
+    default: "/var/lib/headscale/noise_private.key"
+    required: false
+    secret: false
+  - key: "HEADSCALE_UNIX_SOCKET"
+    label: "HEADSCALE_UNIX_SOCKET"
+    description: ""
+    default: "/var/run/headscale/headscale.sock"
+    required: false
+    secret: false
+  - key: "HEADSCALE_PREFIXES_V4"
+    label: "HEADSCALE_PREFIXES_V4"
+    description: ""
+    default: "100.64.0.0/10"
+    required: false
+    secret: false
+  - key: "HEADSCALE_PREFIXES_V6"
+    label: "HEADSCALE_PREFIXES_V6"
+    description: ""
+    default: "fd7a:115c:a1e0::/48"
+    required: false
+    secret: false
+  - key: "HEADSCALE_DERP_URLS"
+    label: "HEADSCALE_DERP_URLS"
+    description: ""
+    default: "https://controlplane.tailscale.com/derpmap/default"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  - "/var/lib/headscale"
+healthcheck:
+  service: "headscale"
+  command: "CMD headscale health"
+  path: "/health"
+  port: 8080

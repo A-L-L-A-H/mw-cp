@@ -1,0 +1,39 @@
+app_id: "opensearch"
+display_name: "OpenSearch"
+description: "A single node OpenSearch search and analytics engine with the security plugin on, a persistent volume, a generated admin password and a 512 MB Java heap. The API speaks HTTPS with a self signed certificate and is not published on the host, so reach it from other services in this project at opensearch:9200."
+icon: "database"
+category: "search"
+env_schema:
+  - key: "discovery.type"
+    label: "discovery.type"
+    description: ""
+    default: "single-node"
+    required: false
+    secret: false
+  - key: "OPENSEARCH_INITIAL_ADMIN_PASSWORD"
+    label: "OPENSEARCH_INITIAL_ADMIN_PASSWORD"
+    description: ""
+    default: "$SERVICE_PASSWORD_OPENSEARCH"
+    required: false
+    secret: false
+  - key: "OPENSEARCH_JAVA_OPTS"
+    label: "OPENSEARCH_JAVA_OPTS"
+    description: ""
+    default: "-Xms512m -Xmx512m"
+    required: false
+    secret: false
+  - key: "bootstrap.memory_lock"
+    label: "bootstrap.memory_lock"
+    description: ""
+    default: "false"
+    required: false
+    secret: false
+ports:
+  - 9200
+volumes:
+  - "/usr/share/opensearch/data"
+healthcheck:
+  service: "opensearch"
+  command: "CMD-SHELL s=https; test \"$(curl -sk -u admin:$OPENSEARCH_INITIAL_ADMIN_PASSWORD -o /dev/null -w %{http_code} $s://127.0.0.1:9200/_cluster/health)\" = 200"
+  path: ""
+  port: 9200

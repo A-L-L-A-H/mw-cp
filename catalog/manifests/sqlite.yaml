@@ -1,0 +1,21 @@
+app_id: "sqlite"
+display_name: "SQLite"
+description: "Embedded SQL database engine with a web admin UI."
+icon: "box"
+category: "databases"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  []
+healthcheck:
+  service: "sqlite"
+  command: ""
+  path: "/"
+  port: 8080

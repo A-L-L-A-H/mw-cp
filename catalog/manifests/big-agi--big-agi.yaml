@@ -1,0 +1,16 @@
+app_id: "big-agi--big-agi"
+display_name: "Big-AGI - big-agi"
+description: "A multi-model chat workspace with personas, side by side answers and voice, using your own API keys. MIT licensed. Keys stay in your browser unless you set them on the server."
+icon: "chat"
+category: "ai"
+env_schema:
+  []
+ports:
+  - 3000
+volumes:
+  []
+healthcheck:
+  service: "big-agi"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:3000/"
+  path: "/"
+  port: 3000

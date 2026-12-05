@@ -1,0 +1,21 @@
+app_id: "ackee--mongo"
+display_name: "Ackee - mongo"
+description: "A self-hosted, privacy-friendly web analytics tool that tracks page views without cookies or personal data. MIT licensed. Runs with a MongoDB service. The admin password is generated for you and shown in the deployment variables."
+icon: "chart"
+category: "analytics"
+env_schema:
+  - key: "ACKEE_USERNAME"
+    label: "Admin username"
+    description: "Username for the Ackee dashboard."
+    default: "admin"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  - "/data/db"
+healthcheck:
+  service: "mongo"
+  command: "CMD-SHELL mongosh --quiet --eval 'db.runCommand({ping:1}).ok' | grep -q 1"
+  path: "/"
+  port: 3000

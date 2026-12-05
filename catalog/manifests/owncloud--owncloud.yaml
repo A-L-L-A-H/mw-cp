@@ -1,0 +1,111 @@
+app_id: "owncloud--owncloud"
+display_name: "ownCloud - owncloud"
+description: "The classic self-hosted file sync and share platform, with MariaDB and Redis for metadata and locking."
+icon: "cloud"
+category: "devtools"
+env_schema:
+  - key: "OWNCLOUD_DOMAIN"
+    label: "Public host"
+    description: "Host name ownCloud accepts requests for, without a scheme."
+    default: "${OWNCLOUD_DOMAIN}"
+    required: false
+    secret: false
+  - key: "ADMIN_USERNAME"
+    label: "Admin user"
+    description: "Name of the first admin account."
+    default: "admin"
+    required: false
+    secret: false
+  - key: "ADMIN_PASSWORD"
+    label: "Admin password"
+    description: "Password for the first admin account."
+    default: ""
+    required: true
+    secret: true
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled MariaDB user."
+    default: ""
+    required: true
+    secret: true
+  - key: "DB_ROOT_PASSWORD"
+    label: "Database root password"
+    description: "Root password for the bundled MariaDB."
+    default: ""
+    required: true
+    secret: true
+  - key: "OWNCLOUD_TRUSTED_DOMAINS"
+    label: "OWNCLOUD_TRUSTED_DOMAINS"
+    description: ""
+    default: "${OWNCLOUD_DOMAIN}"
+    required: false
+    secret: false
+  - key: "OWNCLOUD_DB_TYPE"
+    label: "OWNCLOUD_DB_TYPE"
+    description: ""
+    default: "mysql"
+    required: false
+    secret: false
+  - key: "OWNCLOUD_DB_HOST"
+    label: "OWNCLOUD_DB_HOST"
+    description: ""
+    default: "mariadb"
+    required: false
+    secret: false
+  - key: "OWNCLOUD_DB_NAME"
+    label: "OWNCLOUD_DB_NAME"
+    description: ""
+    default: "owncloud"
+    required: false
+    secret: false
+  - key: "OWNCLOUD_DB_USERNAME"
+    label: "OWNCLOUD_DB_USERNAME"
+    description: ""
+    default: "owncloud"
+    required: false
+    secret: false
+  - key: "OWNCLOUD_DB_PASSWORD"
+    label: "OWNCLOUD_DB_PASSWORD"
+    description: ""
+    default: "${DB_PASSWORD}"
+    required: false
+    secret: false
+  - key: "OWNCLOUD_MYSQL_UTF8MB4"
+    label: "OWNCLOUD_MYSQL_UTF8MB4"
+    description: ""
+    default: "true"
+    required: false
+    secret: false
+  - key: "OWNCLOUD_ADMIN_USERNAME"
+    label: "OWNCLOUD_ADMIN_USERNAME"
+    description: ""
+    default: "${ADMIN_USERNAME}"
+    required: false
+    secret: false
+  - key: "OWNCLOUD_ADMIN_PASSWORD"
+    label: "OWNCLOUD_ADMIN_PASSWORD"
+    description: ""
+    default: "${ADMIN_PASSWORD}"
+    required: false
+    secret: false
+  - key: "OWNCLOUD_REDIS_ENABLED"
+    label: "OWNCLOUD_REDIS_ENABLED"
+    description: ""
+    default: "true"
+    required: false
+    secret: false
+  - key: "OWNCLOUD_REDIS_HOST"
+    label: "OWNCLOUD_REDIS_HOST"
+    description: ""
+    default: "redis"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  - "/mnt/data"
+healthcheck:
+  service: "owncloud"
+  command: "CMD /usr/bin/healthcheck"
+  path: "/status.php"
+  port: 8080

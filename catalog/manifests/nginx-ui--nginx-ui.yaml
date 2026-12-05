@@ -1,0 +1,17 @@
+app_id: "nginx-ui--nginx-ui"
+display_name: "Nginx UI - nginx-ui"
+description: "A web interface to edit nginx configuration, certificates and sites. This runs its own nginx inside the container and stores its config in volumes."
+icon: "gear"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 80
+volumes:
+  - "/etc/nginx"
+  - "/etc/nginx-ui"
+healthcheck:
+  service: "nginx-ui"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:80/"
+  path: "/"
+  port: 80

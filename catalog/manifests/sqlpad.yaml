@@ -1,0 +1,45 @@
+app_id: "sqlpad"
+display_name: "SQLPad"
+description: "Web based SQL editor for running queries against many databases, with saved queries, charts and sharing. The admin account is created from the install form."
+icon: "database"
+category: "databases"
+env_schema:
+  - key: "SQLPAD_ADMIN_EMAIL"
+    label: "Admin email"
+    description: "Email address for the first admin account."
+    default: "admin@example.com"
+    required: false
+    secret: false
+  - key: "SQLPAD_ADMIN_PASSWORD"
+    label: "Admin password"
+    description: "Password for the first admin account."
+    default: "${SQLPAD_ADMIN_PASSWORD}"
+    required: true
+    secret: true
+  - key: "SQLPAD_ADMIN"
+    label: "SQLPAD_ADMIN"
+    description: ""
+    default: "${SQLPAD_ADMIN_EMAIL}"
+    required: false
+    secret: false
+  - key: "SQLPAD_DB_PATH"
+    label: "SQLPAD_DB_PATH"
+    description: ""
+    default: "/var/lib/sqlpad"
+    required: false
+    secret: false
+  - key: "SQLPAD_APP_LOG_LEVEL"
+    label: "SQLPAD_APP_LOG_LEVEL"
+    description: ""
+    default: "warn"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  - "/var/lib/sqlpad"
+healthcheck:
+  service: "sqlpad"
+  command: "NONE"
+  path: "/"
+  port: 3000

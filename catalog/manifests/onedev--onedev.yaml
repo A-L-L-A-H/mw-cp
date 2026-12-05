@@ -1,0 +1,16 @@
+app_id: "onedev--onedev"
+display_name: "OneDev - onedev"
+description: "A self-hosted Git server with built-in CI/CD, issue tracking and code search, in one container."
+icon: "git-branch"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 6610
+volumes:
+  - "/opt/onedev"
+healthcheck:
+  service: "onedev"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:6610/ || wget -q -O /dev/null http://127.0.0.1:6610/"
+  path: "/"
+  port: 6610

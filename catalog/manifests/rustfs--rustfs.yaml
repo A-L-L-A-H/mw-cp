@@ -1,0 +1,46 @@
+app_id: "rustfs--rustfs"
+display_name: "RustFS - rustfs"
+description: "An S3-compatible object storage server written in Rust, with a web console. One container serves the S3 API on port 9000 and the console on port 9001. Access and secret keys are generated at install time."
+icon: "hard-drives"
+category: "devtools"
+env_schema:
+  - key: "RUSTFS_ACCESS_KEY"
+    label: "RUSTFS_ACCESS_KEY"
+    description: ""
+    default: "$SERVICE_USER_RUSTFS"
+    required: false
+    secret: false
+  - key: "RUSTFS_SECRET_KEY"
+    label: "RUSTFS_SECRET_KEY"
+    description: ""
+    default: "$SERVICE_PASSWORD_RUSTFS"
+    required: false
+    secret: false
+  - key: "RUSTFS_ADDRESS"
+    label: "RUSTFS_ADDRESS"
+    description: ""
+    default: ":9000"
+    required: false
+    secret: false
+  - key: "RUSTFS_CONSOLE_ADDRESS"
+    label: "RUSTFS_CONSOLE_ADDRESS"
+    description: ""
+    default: ":9001"
+    required: false
+    secret: false
+  - key: "RUSTFS_CONSOLE_ENABLE"
+    label: "RUSTFS_CONSOLE_ENABLE"
+    description: ""
+    default: "true"
+    required: false
+    secret: false
+ports:
+  - 9001
+  - 9000
+volumes:
+  - "/data"
+healthcheck:
+  service: "rustfs"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:9000/health || exit 1"
+  path: "/rustfs/console/index.html"
+  port: 9001
