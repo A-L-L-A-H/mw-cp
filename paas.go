@@ -1,4 +1,4 @@
-package main
+package legacy
 
 import (
 	"context"
@@ -386,20 +386,7 @@ func NewPaasManager(db *sql.DB, dockerBin string, meshMgr *MeshManager, caddyMgr
 func requirePaasAuth(adminToken string, next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		presented := paasCredentialFromRequest(r)
-
-		ok := false
-		if presented != "" {
-			if adminToken != "" && constantTimeEquals(presented, adminToken) {
-				ok = true
-			}
-			if internalSecret := strings.TrimSpace(os.Getenv("MW_INTERNAL_SECRET")); internalSecret != "" {
-				if constantTimeEquals(presented, internalSecret) {
-					ok = true
-				}
-			}
-		}
-
-		if !ok {
+		if adminToken == "" || !constantTimeEquals(presented, adminToken) {
 			writePaasJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
 			return
 		}

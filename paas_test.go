@@ -1,4 +1,4 @@
-package main
+package legacy
 
 import (
 	"bytes"
@@ -174,13 +174,13 @@ func TestPaasAuthEnforcement(t *testing.T) {
 		t.Fatalf("expected 200 with Bearer adminToken, got %d", rec.Code)
 	}
 
-	// Valid X-Control-Plane-Token: <MW_INTERNAL_SECRET> -> 200
+	// Raw MW_INTERNAL_SECRET in X-Control-Plane-Token -> 401
 	req = httptest.NewRequest(http.MethodGet, "/paas/node/metrics", nil)
 	req.Header.Set("X-Control-Plane-Token", "super-internal-secret-xyz")
 	rec = httptest.NewRecorder()
 	mux.ServeHTTP(rec, req)
-	if rec.Code != http.StatusOK {
-		t.Fatalf("expected 200 with X-Control-Plane-Token, got %d", rec.Code)
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("expected 401 with raw MW_INTERNAL_SECRET, got %d", rec.Code)
 	}
 }
 

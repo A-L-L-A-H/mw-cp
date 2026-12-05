@@ -9,18 +9,33 @@ RUN go mod download
 
 COPY . .
 
-RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o control-plane .
+# Build from ./cmd/mw-cp (not root) with CGO_ENABLED=0
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /mw-cp ./cmd/mw-cp
 
-FROM alpine:3.21
+FROM debian:12-slim
 
-RUN apk add --no-cache ca-certificates tzdata
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    tzdata \
+    git \
+    openssh-client \
+    docker.io \
+    docker-compose-plugin \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-COPY --from=builder /app/control-plane ./control-plane
+COPY --from=builder /mw-cp /usr/local/bin/mw-cp
 COPY --from=builder /app/ui ./ui
 
-EXPOSE 3003
+# Symlink mwctl -> mw-cp
+RUN ln -sf /usr/local/bin/mw-cp /usr/local/bin/mwctl
 
-ENTRYPOINT ["./control-plane"]
-CMD ["--help"]
+EXPOSE 4440
+
+HEALTHCHECK --interval=10s --timeout=5s --retries=3 --start-period=10s \
+    CMD curl -fsS http://127.0.0.1:4440/healthz >/dev/null 2>&1 || exit 1
+
+ENTRYPOINT ["/usr/local/bin/mw-cp"]
+CMD ["serve"]

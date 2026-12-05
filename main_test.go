@@ -1,4 +1,4 @@
-package main
+package legacy
 
 import (
 	"bufio"
@@ -744,16 +744,16 @@ func TestControlPlaneRouteMatrix(t *testing.T) {
 		}
 		if route.access == accessPublic {
 			publicCount++
-			if route.pattern != "/health" {
+			if route.pattern != "/health" && route.pattern != "/paas/caddy/ask/" {
 				t.Fatalf("unexpected public route: %s", route.pattern)
 			}
 			if len(route.methods) != 1 || route.methods[0] != http.MethodGet {
-				t.Fatalf("public health must be GET-only, got %v", route.methods)
+				t.Fatalf("public routes must be GET-only, got %v", route.methods)
 			}
 		}
 	}
-	if publicCount != 1 {
-		t.Fatalf("expected exactly one public route, got %d", publicCount)
+	if publicCount != 2 {
+		t.Fatalf("expected exactly two public routes, got %d", publicCount)
 	}
 	for _, tc := range []struct {
 		pattern string

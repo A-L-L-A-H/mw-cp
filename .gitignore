@@ -23,6 +23,7 @@ node_modules/
 *.db
 *.db-shm
 *.db-wal
+.admin-token
 .env
 .env.*
 !.env.example
