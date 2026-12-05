@@ -47,25 +47,29 @@ changelog:
       - Merge pull request
       - Merge branch
 
-dockers:
+dockers_v2:
   - id: mw-cp
-    image_templates:
-      - "ghcr.io/a-l-l-a-h/mw-cp:{{ .Version }}"
-      - "ghcr.io/a-l-l-a-h/mw-cp:latest"
-    dockerfile: Dockerfile
-    build_flag_templates:
-      - "--platform=linux/amd64,linux/arm64"
-    extra_files:
-      - .goreleaser.yaml
-    use: buildx
+    ids:
+      - mw-cp
+    images:
+      - "ghcr.io/a-l-l-a-h/mw-cp"
+    tags:
+      - "{{ .Version }}"
+      - "latest"
+    dockerfile: Dockerfile.goreleaser
+    platforms:
+      - linux/amd64
+      - linux/arm64
 
 sboms:
   - artifacts: archive
     cmd: syft
     args:
-      - dir:.
-      - -o
-      - spdx-json={{.ArtifactName}}.spdx.json
+      - "$artifact"
+      - "--output"
+      - "spdx-json=$document"
+    documents:
+      - "{{ .ArtifactName }}.spdx.json"
 
 release:
   github:
