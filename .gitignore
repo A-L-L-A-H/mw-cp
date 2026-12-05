@@ -16,6 +16,9 @@ internal/buildpack/testdata/
 go.work
 go.work.sum
 
+# GoReleaser output
+dist/
+
 # Node / tooling
 node_modules/
 

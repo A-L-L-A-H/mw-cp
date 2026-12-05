@@ -1,0 +1,31 @@
+# Runtime-only Dockerfile for GoReleaser v2 dockers_v2
+# Build context contains only: Dockerfile, mw-cp binary per platform
+
+FROM debian:12-slim
+
+# Install runtime dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    tzdata \
+    git \
+    openssh-client \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Copy the pre-built binary for the target platform
+# GoReleaser dockers_v2 places binaries in ${TARGETPLATFORM}/mw-cp
+ARG TARGETPLATFORM
+COPY ${TARGETPLATFORM}/mw-cp /usr/local/bin/mw-cp
+
+# Symlink mwctl -> mw-cp
+RUN ln -sf /usr/local/bin/mw-cp /usr/local/bin/mwctl
+
+EXPOSE 4440
+
+HEALTHCHECK --interval=10s --timeout=5s --retries=3 --start-period=10s \
+    CMD curl -fsS http://127.0.0.1:4440/healthz >/dev/null 2>&1 || exit 1
+
+ENTRYPOINT ["/usr/local/bin/mw-cp"]
+CMD ["serve"]
