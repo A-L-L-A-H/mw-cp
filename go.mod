@@ -3,7 +3,7 @@ module moonwitness-control-plane
 go 1.27.4
 
 require (
-	ariga.io/atlas v0.36.2-0.20250730182955-2c6300d0a3e1
+	ariga.io/atlas v1.4.0
 	entgo.io/ent v0.14.6
 	github.com/charmbracelet/huh v0.6.0
 	github.com/google/uuid v1.6.0
