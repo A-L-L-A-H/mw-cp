@@ -51,6 +51,23 @@ jobs:
         with:
           persist-credentials: false
 
+      # The React UI is a build prerequisite: ui/dist is gitignored and embedded
+      # into the binary via go:embed, so it must exist before any go build/test.
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - name: Build UI
+        working-directory: ui
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build
+          test -s dist/index.html
+          test -d dist/assets
+
       - name: Set up Go
         uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
         with:
@@ -135,6 +152,19 @@ jobs:
             --redact \
             --no-banner \
             --exit-code 1
+
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - name: Install dependencies
+        working-directory: ui
+        run: npm ci
+      - name: Audit UI dependencies
+        working-directory: ui
+        run: npm audit --omit=dev --audit-level=moderate
 
       - name: govulncheck
         run: |

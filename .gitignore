@@ -22,6 +22,11 @@ dist/
 # Node / tooling
 node_modules/
 
+# Vite build output (mw-cp/ui). Never commit: the React bundle is built in CI
+# and go:embed'd into the binary. Committing a stale dist would let a broken
+# UI build ship silently, which is exactly the failure this rule prevents.
+/ui/dist/
+
 # Local state & DB
 *.db
 *.db-shm

@@ -247,15 +247,16 @@ func wireActivation(cfg config.Config, database *sql.DB, authenticator auth.Auth
 		opts.SPAHandler = ui.SPAHandler()
 	} else if cfg.LegacyUIFallback {
 		// No embedded SPA: "/" returns 404 unless a legacy HTML fallback is configured.
-		// The legacy HTML is served verbatim from ui/index.html via the embed FS.
+		// The legacy console is the pre-React vanilla console shipped with v1.x
+		// (ui/legacy/index.html), embedded in the same binary for rollback.
 		opts.LegacyFallback = legacyFallbackHandler()
 	}
 
 	return opts, caddyReconciler, nil
 }
 
-// legacyFallbackHandler serves the embedded ui/index.html verbatim as a
-// best-effort fallback when MW_LEGACY_UI_FALLBACK is enabled. It never sets
+// legacyFallbackHandler serves the embedded legacy console verbatim as a
+// best-effort rollback when MW_LEGACY_UI_FALLBACK is enabled. It never sets
 // immutable caching headers.
 func legacyFallbackHandler() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -263,8 +264,8 @@ func legacyFallbackHandler() http.Handler {
 			http.NotFound(w, r)
 			return
 		}
-		body, err := ui.IndexHTML()
-		if err != nil {
+		body := ui.LegacyIndexHTML()
+		if len(body) == 0 {
 			http.NotFound(w, r)
 			return
 		}
