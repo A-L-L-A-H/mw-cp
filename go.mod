@@ -2,6 +2,8 @@ module moonwitness-control-plane
 
 go 1.25.0
 
+toolchain go1.27.4
+
 require (
 	ariga.io/atlas v0.36.2-0.20250730182955-2c6300d0a3e1
 	entgo.io/ent v0.14.6

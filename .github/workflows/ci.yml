@@ -71,7 +71,7 @@ jobs:
           go test -coverprofile=coverage.out ./... >/dev/null
           # Generated Ent ORM code dominates the statement count and is not
           # hand-written; drop those profile blocks before computing the gate.
-          { head -1 coverage.out; grep -v '/ent/' coverage.out; } > coverage_filtered.out
+          grep -v '/ent/' coverage.out > coverage_filtered.out
           total=$(go tool cover -func=coverage_filtered.out | tail -1 | awk '{print $3}' | tr -d '%')
           if [ -z "$total" ]; then echo 'Coverage unavailable'; exit 1; fi
           awk -v v="$total" 'BEGIN{exit !(v>=60)}' || { echo "Coverage $total% < 60%"; exit 1; }
@@ -118,8 +118,6 @@ jobs:
             --exit-code 1
 
       - name: govulncheck
-        env:
-          GOTOOLCHAIN: go1.27.4
         run: |
           go install golang.org/x/vuln/cmd/govulncheck@latest
           "$(go env GOPATH)/bin/govulncheck" ./...
