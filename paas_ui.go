@@ -17,7 +17,7 @@ import (
 	"time"
 )
 
-//go:embed ui/index.html
+//go:embed ui/legacy/index.html
 var paasUIHTML []byte
 
 const (

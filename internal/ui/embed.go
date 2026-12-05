@@ -3,10 +3,14 @@
 package ui
 
 import (
+	"crypto/sha256"
+	"encoding/base64"
 	"io/fs"
 	"net/http"
 	"path"
+	"regexp"
 	"strings"
+	"sync"
 
 	rootui "moonwitness-control-plane/ui"
 )
@@ -26,6 +30,42 @@ func Open(name string) (fs.File, error) {
 	return rootui.Open(name)
 }
 
+// LegacyIndexHTML returns the pre-React vanilla console (ui/legacy/index.html)
+// embedded in the same binary. It is only served via MW_LEGACY_UI_FALLBACK.
+func LegacyIndexHTML() []byte {
+	return rootui.LegacyIndexHTML()
+}
+
+// inlineScriptRe matches only attribute-less <script> elements: the theme-init
+// snippet Vite inlines into <head>. Module scripts carry a src attribute and
+// are covered by 'self'.
+var inlineScriptRe = regexp.MustCompile(`<script>([\s\S]*?)</script>`)
+
+var (
+	cspOnce  sync.Once
+	cspValue string
+)
+
+// contentSecurityPolicy derives the script-src hashes from the exact inline
+// script bytes served in dist/index.html, so the policy cannot drift from the
+// embedded artifact. An unreadable index yields a policy with no inline
+// allowance; the index itself is then unavailable anyway.
+func contentSecurityPolicy() string {
+	cspOnce.Do(func() {
+		directives := "default-src 'self'; script-src 'self'"
+		if body, err := IndexHTML(); err == nil {
+			for _, m := range inlineScriptRe.FindAllSubmatch(body, -1) {
+				sum := sha256.Sum256(m[1])
+				directives += " 'sha256-" + base64.StdEncoding.EncodeToString(sum[:]) + "'"
+			}
+		}
+		cspValue = directives +
+			"; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'" +
+			"; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+	})
+	return cspValue
+}
+
 // SPAHandler serves the embedded Vite build with the cache and fallback
 // semantics required by the v2.1 activation contract (§4). It is only
 // registered when MW_ENABLE_V21_ACTIVATION=on and MW_ENABLE_MWUI_EMBEDDED=on.
@@ -35,6 +75,13 @@ func SPAHandler() http.Handler {
 			http.NotFound(w, r)
 			return
 		}
+
+		// Same hardening as the legacy console in paas_ui.go. The Vite build
+		// loads no remote origin, so nothing outside 'self' is granted.
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("X-Frame-Options", "DENY")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+		w.Header().Set("Content-Security-Policy", contentSecurityPolicy())
 
 		rel := strings.TrimPrefix(path.Clean(r.URL.Path), "/")
 		if rel == "." || rel == "" {

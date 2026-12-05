@@ -1,0 +1,32 @@
+# Git / tooling state
+.git
+.gitignore
+.github
+
+# Prebuilt host artifacts must never leak into the image
+mw-cp
+mw-cp.exe
+dist
+*.exe
+*.test
+*.out
+
+# Local state / secrets
+control-plane.db
+control-plane.db-*
+*.db
+*.db-shm
+*.db-wal
+.env
+.env.*
+
+# UI: node_modules and any host-side dist are excluded so the ui-builder
+# stage is the single source of truth for the embedded React shell.
+ui/node_modules
+ui/dist
+
+# Docs / editor noise
+docs
+*.md
+.vscode
+.idea

@@ -1,3 +1,11 @@
+FROM node:22-alpine AS ui-builder
+WORKDIR /app/ui
+COPY ui/package.json ui/package-lock.json ./
+RUN npm ci
+COPY ui/ .
+RUN npm run typecheck
+RUN npm run build
+
 FROM golang:1.27.4-alpine AS builder
 
 WORKDIR /app
@@ -8,6 +16,9 @@ COPY go.mod go.sum ./
 RUN go mod download
 
 COPY . .
+
+# Copy built UI from ui-builder stage
+COPY --from=ui-builder /app/ui/dist ./ui/dist
 
 # Build from ./cmd/mw-cp (not root) with CGO_ENABLED=0
 RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /mw-cp ./cmd/mw-cp
