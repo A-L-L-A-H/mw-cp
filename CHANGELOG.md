@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.1](https://github.com/A-L-L-A-H/mw-cp/compare/v1.0.0...v1.0.1) (2026-12-05)
+
+
+### Releases
+
+* promote dev to main ([#14](https://github.com/A-L-L-A-H/mw-cp/issues/14)) ([e85e9cb](https://github.com/A-L-L-A-H/mw-cp/commit/e85e9cb529ae06458655dba910e7ad4403e4a53d))
+* promote dev to main ([#16](https://github.com/A-L-L-A-H/mw-cp/issues/16)) ([d1fa0dc](https://github.com/A-L-L-A-H/mw-cp/commit/d1fa0dce392978be0441c66c38c4440fea764934))
+
 ## 1.0.0 (2026-12-05)
 
 
