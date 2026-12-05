@@ -1,0 +1,21 @@
+app_id: "mysql-phpmyadmin"
+display_name: "MySQL with phpMyAdmin"
+description: "A MySQL 8.4 server paired with the phpMyAdmin web console, already wired together. The database is not published on the host, so other services in this project reach it at db:3306. Sign in to phpMyAdmin as root with the generated root password."
+icon: "database"
+category: "databases"
+env_schema:
+  - key: "MYSQL_ROOT_PASSWORD"
+    label: "MySQL root password"
+    description: "Root password for the bundled MySQL server. Generated once and reused on every redeploy."
+    default: ""
+    required: true
+    secret: true
+ports:
+  - 80
+volumes:
+  []
+healthcheck:
+  service: "mysql-phpmyadmin"
+  command: ""
+  path: "/"
+  port: 80

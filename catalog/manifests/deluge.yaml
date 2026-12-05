@@ -1,0 +1,34 @@
+app_id: "deluge"
+display_name: "Deluge"
+description: "A lightweight BitTorrent client with a web interface and plugins. GPL-3.0 licensed. The web UI starts with the default password deluge, so change it on first sign in (Preferences, Interface). Only the web UI is published, so incoming peer connections are limited."
+icon: "download-simple"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for logs and schedules."
+    default: "${TZ}"
+    required: false
+    secret: false
+  - key: "PUID"
+    label: "PUID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+  - key: "PGID"
+    label: "PGID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+ports:
+  - 8112
+volumes:
+  - "/config"
+  - "/downloads"
+healthcheck:
+  service: "deluge"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:8112/"
+  path: "/"
+  port: 8112

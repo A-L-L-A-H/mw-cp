@@ -1,0 +1,34 @@
+app_id: "sabnzbd"
+display_name: "SABnzbd"
+description: "A Usenet binary downloader with a web interface, RSS and post-processing. GPL-2.0 licensed. On first open, run the setup wizard to add your Usenet provider; if you serve it on a domain, add that host name under Config, Special, host_whitelist."
+icon: "cloud"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for logs and the scheduler."
+    default: "${TZ}"
+    required: false
+    secret: false
+  - key: "PUID"
+    label: "PUID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+  - key: "PGID"
+    label: "PGID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  - "/config"
+  - "/downloads"
+healthcheck:
+  service: "sabnzbd"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:8080/"
+  path: "/"
+  port: 8080

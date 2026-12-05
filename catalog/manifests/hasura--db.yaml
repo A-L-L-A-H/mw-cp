@@ -1,0 +1,45 @@
+app_id: "hasura--db"
+display_name: "Hasura - db"
+description: "An instant GraphQL and REST API on top of Postgres with permissions, subscriptions and an admin console."
+icon: "database"
+category: "devtools"
+env_schema:
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled Postgres database."
+    default: ""
+    required: true
+    secret: true
+  - key: "ADMIN_SECRET"
+    label: "Admin secret"
+    description: "Required to open the console and to call the API as admin."
+    default: ""
+    required: true
+    secret: true
+  - key: "POSTGRES_USER"
+    label: "POSTGRES_USER"
+    description: ""
+    default: "hasura"
+    required: false
+    secret: false
+  - key: "POSTGRES_PASSWORD"
+    label: "POSTGRES_PASSWORD"
+    description: ""
+    default: "${DB_PASSWORD}"
+    required: false
+    secret: false
+  - key: "POSTGRES_DB"
+    label: "POSTGRES_DB"
+    description: ""
+    default: "hasura"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  - "/var/lib/postgresql/data"
+healthcheck:
+  service: "db"
+  command: "CMD-SHELL pg_isready -U hasura -d hasura"
+  path: "/healthz"
+  port: 8080

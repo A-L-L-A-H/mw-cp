@@ -1,0 +1,99 @@
+app_id: "kutt"
+display_name: "Kutt"
+description: "A modern URL shortener with custom domains, link analytics and an API, backed by Postgres and Redis."
+icon: "link"
+category: "devtools"
+env_schema:
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled Postgres database."
+    default: "${DB_PASSWORD}"
+    required: true
+    secret: true
+  - key: "JWT_SECRET"
+    label: "JWT secret"
+    description: "Signs login tokens. Changing it signs every user out."
+    default: "${JWT_SECRET}"
+    required: true
+    secret: true
+  - key: "DEFAULT_DOMAIN"
+    label: "Default domain"
+    description: "Host name used in short links, without a scheme."
+    default: "${DEFAULT_DOMAIN}"
+    required: false
+    secret: false
+  - key: "DB_CLIENT"
+    label: "DB_CLIENT"
+    description: ""
+    default: "pg"
+    required: false
+    secret: false
+  - key: "DB_HOST"
+    label: "DB_HOST"
+    description: ""
+    default: "db"
+    required: false
+    secret: false
+  - key: "DB_PORT"
+    label: "DB_PORT"
+    description: ""
+    default: "5432"
+    required: false
+    secret: false
+  - key: "DB_NAME"
+    label: "DB_NAME"
+    description: ""
+    default: "kutt"
+    required: false
+    secret: false
+  - key: "DB_USER"
+    label: "DB_USER"
+    description: ""
+    default: "kutt"
+    required: false
+    secret: false
+  - key: "REDIS_ENABLED"
+    label: "REDIS_ENABLED"
+    description: ""
+    default: "true"
+    required: false
+    secret: false
+  - key: "REDIS_HOST"
+    label: "REDIS_HOST"
+    description: ""
+    default: "redis"
+    required: false
+    secret: false
+  - key: "REDIS_PORT"
+    label: "REDIS_PORT"
+    description: ""
+    default: "6379"
+    required: false
+    secret: false
+  - key: "TRUST_PROXY"
+    label: "TRUST_PROXY"
+    description: ""
+    default: "true"
+    required: false
+    secret: false
+  - key: "DISALLOW_REGISTRATION"
+    label: "DISALLOW_REGISTRATION"
+    description: ""
+    default: "false"
+    required: false
+    secret: false
+  - key: "DISALLOW_ANONYMOUS_LINKS"
+    label: "DISALLOW_ANONYMOUS_LINKS"
+    description: ""
+    default: "true"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  - "/kutt/custom"
+healthcheck:
+  service: "kutt"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:3000/api/v2/health || wget -q -O /dev/null http://127.0.0.1:3000/api/v2/health"
+  path: "/api/v2/health"
+  port: 3000

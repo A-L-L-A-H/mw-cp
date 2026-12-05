@@ -1,0 +1,29 @@
+app_id: "openhab"
+display_name: "openHAB"
+description: "A vendor neutral home automation hub that connects thousands of smart devices and services."
+icon: "house"
+category: "devtools"
+env_schema:
+  - key: "OPENHAB_HTTP_PORT"
+    label: "OPENHAB_HTTP_PORT"
+    description: ""
+    default: "8080"
+    required: false
+    secret: false
+  - key: "CRYPTO_POLICY"
+    label: "CRYPTO_POLICY"
+    description: ""
+    default: "unlimited"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  - "/openhab/conf"
+  - "/openhab/userdata"
+  - "/openhab/addons"
+healthcheck:
+  service: "openhab"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:8080"
+  path: "/"
+  port: 8080

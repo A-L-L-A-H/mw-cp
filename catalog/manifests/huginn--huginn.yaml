@@ -1,0 +1,33 @@
+app_id: "huginn--huginn"
+display_name: "Huginn - huginn"
+description: "A tool that builds agents which watch the web and act for you, such as tracking a page, filtering a feed or sending an email when something changes. This image bundles its own MySQL, so it is one container."
+icon: "robot"
+category: "devtools"
+env_schema:
+  - key: "APP_SECRET_TOKEN"
+    label: "APP_SECRET_TOKEN"
+    description: ""
+    default: "$SERVICE_PASSWORD_64_APPSECRET"
+    required: false
+    secret: false
+  - key: "DOMAIN"
+    label: "DOMAIN"
+    description: ""
+    default: "${SERVICE_FQDN_HUGINN:-localhost}"
+    required: false
+    secret: false
+  - key: "FORCE_SSL"
+    label: "FORCE_SSL"
+    description: ""
+    default: "false"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  - "/var/lib/mysql"
+healthcheck:
+  service: "huginn"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:3000/users/sign_in"
+  path: "/users/sign_in"
+  port: 3000

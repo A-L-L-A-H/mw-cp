@@ -1,0 +1,22 @@
+app_id: "shaarli--shaarli"
+display_name: "Shaarli - shaarli"
+description: "A minimalist personal bookmark manager, link sharer and microblog with no database. zlib licensed. On first open, the install page asks you to create the admin login."
+icon: "link"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for bookmark dates."
+    default: "${TZ}"
+    required: false
+    secret: false
+ports:
+  - 80
+volumes:
+  - "/var/www/shaarli/data"
+  - "/var/www/shaarli/cache"
+healthcheck:
+  service: "shaarli"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:80/tpl/default/img/favicon.png || exit 1"
+  path: "/tpl/default/img/favicon.png"
+  port: 80

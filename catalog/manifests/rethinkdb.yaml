@@ -1,0 +1,17 @@
+app_id: "rethinkdb"
+display_name: "RethinkDB"
+description: "A document database with live query feeds and a web admin console, on the official image with a data volume. The console has no login, so restrict access before exposing it. Client driver port 28015 stays private."
+icon: "database"
+category: "databases"
+env_schema:
+  []
+ports:
+  - 8080
+  - 28015
+volumes:
+  - "/data"
+healthcheck:
+  service: "rethinkdb"
+  command: "CMD-SHELL curl -sf http://127.0.0.1:8080/ > /dev/null || exit 1"
+  path: "/"
+  port: 8080

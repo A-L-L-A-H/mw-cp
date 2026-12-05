@@ -1,0 +1,17 @@
+app_id: "mailhog"
+display_name: "MailHog"
+description: "An SMTP test server that catches outgoing mail from your apps and shows it in a web inbox."
+icon: "envelope"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 8025
+  - 1025
+volumes:
+  []
+healthcheck:
+  service: "mailhog"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:8025/"
+  path: "/"
+  port: 8025

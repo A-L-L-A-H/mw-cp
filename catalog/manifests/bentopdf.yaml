@@ -1,0 +1,16 @@
+app_id: "bentopdf"
+display_name: "BentoPDF"
+description: "A privacy-first PDF toolkit that merges, splits, converts and edits files entirely in the browser, with no uploads."
+icon: "file"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 8080
+volumes:
+  []
+healthcheck:
+  service: "bentopdf"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:8080/ || wget -q -O /dev/null http://127.0.0.1:8080/"
+  path: "/"
+  port: 8080

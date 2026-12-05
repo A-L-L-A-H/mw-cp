@@ -1,0 +1,16 @@
+app_id: "rss-bridge--rss-bridge"
+display_name: "RSS-Bridge - rss-bridge"
+description: "Generates RSS and Atom feeds for websites that do not offer them, using a library of small bridges. Unlicense (public domain). Runs in one container with no database. Public to anyone with the link, so restrict it if you only want private use."
+icon: "rss"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 80
+volumes:
+  - "/config"
+healthcheck:
+  service: "rss-bridge"
+  command: "CMD-SHELL php -r 'exit(@file_get_contents(\"http://127.0.0.1/\") === false ? 1 : 0);'"
+  path: "/"
+  port: 80

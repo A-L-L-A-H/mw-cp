@@ -1,0 +1,17 @@
+app_id: "caddy--caddy"
+display_name: "Caddy - caddy"
+description: "A fast web server with automatic HTTPS and a simple config file, on the official image serving its default page. Mount your own Caddyfile or site files to host real sites."
+icon: "globe"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 80
+volumes:
+  - "/data"
+  - "/config"
+healthcheck:
+  service: "caddy"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:80/ || exit 1"
+  path: "/"
+  port: 80

@@ -1,0 +1,21 @@
+app_id: "wordpress"
+display_name: "WordPress"
+description: "Blog and CMS platform with a large plugin ecosystem."
+icon: "box"
+category: "cms"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  - "/var/www/html"
+healthcheck:
+  service: "wordpress"
+  command: ""
+  path: "/"
+  port: 8080

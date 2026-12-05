@@ -1,0 +1,27 @@
+app_id: "redis"
+display_name: "Redis"
+description: "The Redis in-memory data store on the BSD licensed 7.2 line, with append-only persistence and a generated password. It is not published on the host, so reach it from other services in this project at redis:6379."
+icon: "database"
+category: "caches"
+env_schema:
+  - key: "REDIS_PASSWORD"
+    label: "REDIS_PASSWORD"
+    description: ""
+    default: "$SERVICE_PASSWORD_REDIS"
+    required: false
+    secret: false
+  - key: "REDISCLI_AUTH"
+    label: "REDISCLI_AUTH"
+    description: ""
+    default: "$SERVICE_PASSWORD_REDIS"
+    required: false
+    secret: false
+ports:
+  - 6379
+volumes:
+  - "/data"
+healthcheck:
+  service: "redis"
+  command: "CMD-SHELL redis-cli ping | grep -q PONG"
+  path: ""
+  port: 6379

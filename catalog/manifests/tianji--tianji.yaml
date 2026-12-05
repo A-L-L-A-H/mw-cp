@@ -1,0 +1,45 @@
+app_id: "tianji--tianji"
+display_name: "Tianji - tianji"
+description: "An all-in-one insight hub that combines website analytics, uptime monitoring and server status in one dashboard."
+icon: "chart"
+category: "analytics"
+env_schema:
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled Postgres database."
+    default: ""
+    required: true
+    secret: true
+  - key: "JWT_SECRET"
+    label: "JWT secret"
+    description: "Signs login tokens. Changing it signs every user out."
+    default: "${JWT_SECRET}"
+    required: true
+    secret: true
+  - key: "DATABASE_URL"
+    label: "DATABASE_URL"
+    description: ""
+    default: "postgresql://tianji:${DB_PASSWORD}@db:5432/tianji"
+    required: false
+    secret: false
+  - key: "ALLOW_REGISTER"
+    label: "ALLOW_REGISTER"
+    description: ""
+    default: "false"
+    required: false
+    secret: false
+  - key: "ALLOW_OPENAPI"
+    label: "ALLOW_OPENAPI"
+    description: ""
+    default: "true"
+    required: false
+    secret: false
+ports:
+  - 12345
+volumes:
+  []
+healthcheck:
+  service: "tianji"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:12345/ || wget -q -O /dev/null http://127.0.0.1:12345/"
+  path: "/"
+  port: 12345

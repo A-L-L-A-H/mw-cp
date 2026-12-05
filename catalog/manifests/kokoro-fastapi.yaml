@@ -1,0 +1,21 @@
+app_id: "kokoro-fastapi"
+display_name: "Kokoro TTS"
+description: "A CPU text-to-speech server with an OpenAI-compatible /v1/audio/speech API, built on the Kokoro model. Apache-2.0 licensed. The image is about 3 GB and there is no login, so keep it on a private network or behind an auth proxy."
+icon: "speaker-high"
+category: "ai"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for log timestamps."
+    default: "Etc/UTC"
+    required: false
+    secret: false
+ports:
+  - 8880
+volumes:
+  []
+healthcheck:
+  service: "kokoro-fastapi"
+  command: ""
+  path: "/health"
+  port: 8880

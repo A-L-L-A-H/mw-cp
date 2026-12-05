@@ -1,0 +1,16 @@
+app_id: "wiremock"
+display_name: "WireMock"
+description: "An HTTP mock server that stubs and records API responses for development and tests. Stubs are managed through its admin API, so restrict who can reach it."
+icon: "plug"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 8080
+volumes:
+  - "/home/wiremock"
+healthcheck:
+  service: "wiremock"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:8080/__admin/health"
+  path: "/__admin/health"
+  port: 8080

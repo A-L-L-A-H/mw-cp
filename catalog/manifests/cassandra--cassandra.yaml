@@ -1,0 +1,33 @@
+app_id: "cassandra--cassandra"
+display_name: "Apache Cassandra - cassandra"
+description: "A single node Apache Cassandra wide-column database on the official image, with a persistent volume. It is not published on the host and starts without authentication, so reach it only from other services in this project at cassandra:9042. A node needs about 2 GB of memory."
+icon: "database"
+category: "databases"
+env_schema:
+  - key: "CASSANDRA_CLUSTER_NAME"
+    label: "Cluster name"
+    description: "Name of the Cassandra cluster."
+    default: "${CASSANDRA_CLUSTER_NAME}"
+    required: false
+    secret: false
+  - key: "MAX_HEAP_SIZE"
+    label: "Maximum heap"
+    description: "JVM maximum heap, for example 1G. Set it together with the young generation size below."
+    default: "${MAX_HEAP_SIZE}"
+    required: false
+    secret: false
+  - key: "HEAP_NEWSIZE"
+    label: "Young generation size"
+    description: "JVM young generation size, for example 256M."
+    default: "${HEAP_NEWSIZE}"
+    required: false
+    secret: false
+ports:
+  - 9042
+volumes:
+  - "/var/lib/cassandra"
+healthcheck:
+  service: "cassandra"
+  command: "CMD-SHELL nodetool status 2>/dev/null | grep -q '^UN'"
+  path: ""
+  port: 9042

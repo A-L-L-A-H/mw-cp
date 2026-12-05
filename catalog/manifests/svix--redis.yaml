@@ -1,0 +1,27 @@
+app_id: "svix--redis"
+display_name: "Svix - redis"
+description: "A webhooks sending service with retries, signatures, a message log and an HTTP API, backed by Postgres and Redis. Create applications and send events through the API with a token signed by your JWT secret."
+icon: "webhook"
+category: "devtools"
+env_schema:
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled Postgres database. Generated once and reused on every redeploy."
+    default: ""
+    required: true
+    secret: true
+  - key: "JWT_SECRET"
+    label: "JWT secret"
+    description: "Signs the API tokens. Changing it invalidates every issued token."
+    default: ""
+    required: true
+    secret: true
+ports:
+  - 8071
+volumes:
+  - "/data"
+healthcheck:
+  service: "redis"
+  command: "CMD redis-cli ping"
+  path: "/api/v1/health/"
+  port: 8071

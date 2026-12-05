@@ -1,0 +1,21 @@
+app_id: "nextcloud"
+display_name: "Nextcloud"
+description: "File sync and share platform with collaboration apps."
+icon: "box"
+category: "cms"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  []
+healthcheck:
+  service: "nextcloud"
+  command: ""
+  path: "/"
+  port: 8080

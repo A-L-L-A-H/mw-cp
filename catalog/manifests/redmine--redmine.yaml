@@ -1,0 +1,57 @@
+app_id: "redmine--redmine"
+display_name: "Redmine - redmine"
+description: "A mature project management and issue tracker with Gantt charts, wikis and time tracking, backed by Postgres."
+icon: "ticket"
+category: "devtools"
+env_schema:
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled Postgres database."
+    default: ""
+    required: true
+    secret: true
+  - key: "SECRET_KEY_BASE"
+    label: "Session signing key"
+    description: "Signs Redmine's session cookies. Changing it signs every user out."
+    default: "${SECRET_KEY_BASE}"
+    required: true
+    secret: true
+  - key: "REDMINE_DB_POSTGRES"
+    label: "REDMINE_DB_POSTGRES"
+    description: ""
+    default: "db"
+    required: false
+    secret: false
+  - key: "REDMINE_DB_PORT"
+    label: "REDMINE_DB_PORT"
+    description: ""
+    default: "5432"
+    required: false
+    secret: false
+  - key: "REDMINE_DB_USERNAME"
+    label: "REDMINE_DB_USERNAME"
+    description: ""
+    default: "redmine"
+    required: false
+    secret: false
+  - key: "REDMINE_DB_PASSWORD"
+    label: "REDMINE_DB_PASSWORD"
+    description: ""
+    default: "${DB_PASSWORD}"
+    required: false
+    secret: false
+  - key: "REDMINE_DB_DATABASE"
+    label: "REDMINE_DB_DATABASE"
+    description: ""
+    default: "redmine"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  - "/usr/src/redmine/files"
+healthcheck:
+  service: "redmine"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:3000/"
+  path: "/"
+  port: 3000

@@ -1,0 +1,33 @@
+app_id: "kellnr"
+display_name: "Kellnr"
+description: "Self-hosted registry for private Rust crates with a web UI and docs hosting. Runs a single container with data on a volume."
+icon: "package"
+category: "devtools"
+env_schema:
+  - key: "KELLNR_HOSTNAME"
+    label: "Hostname"
+    description: "Host name clients use to reach this registry."
+    default: "localhost"
+    required: false
+    secret: false
+  - key: "KELLNR_ORIGIN__HOSTNAME"
+    label: "KELLNR_ORIGIN__HOSTNAME"
+    description: ""
+    default: "${KELLNR_HOSTNAME}"
+    required: false
+    secret: false
+  - key: "KELLNR_REGISTRY__DATA_DIR"
+    label: "KELLNR_REGISTRY__DATA_DIR"
+    description: ""
+    default: "/opt/kdata"
+    required: false
+    secret: false
+ports:
+  - 8000
+volumes:
+  - "/opt/kdata"
+healthcheck:
+  service: "kellnr"
+  command: "NONE"
+  path: "/"
+  port: 8000

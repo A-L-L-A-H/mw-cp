@@ -1,0 +1,45 @@
+app_id: "redash--redash"
+display_name: "Redash - redash"
+description: "Connect data sources, write SQL and build shareable dashboards. Runs the Redash web server, a query worker and a scheduler with a bundled PostgreSQL and Redis, persistent volumes and generated secrets. Create the first admin account on first visit."
+icon: "chart-bar"
+category: "analytics"
+env_schema:
+  - key: "REDASH_DATABASE_URL"
+    label: "REDASH_DATABASE_URL"
+    description: ""
+    default: "postgresql://redash:$SERVICE_PASSWORD_REDASHDB@postgres:5432/redash"
+    required: false
+    secret: false
+  - key: "REDASH_REDIS_URL"
+    label: "REDASH_REDIS_URL"
+    description: ""
+    default: "redis://redis:6379/0"
+    required: false
+    secret: false
+  - key: "REDASH_COOKIE_SECRET"
+    label: "REDASH_COOKIE_SECRET"
+    description: ""
+    default: "$SERVICE_PASSWORD_64_COOKIE"
+    required: false
+    secret: false
+  - key: "REDASH_SECRET_KEY"
+    label: "REDASH_SECRET_KEY"
+    description: ""
+    default: "$SERVICE_PASSWORD_64_SECRET"
+    required: false
+    secret: false
+  - key: "REDASH_WEB_WORKERS"
+    label: "REDASH_WEB_WORKERS"
+    description: ""
+    default: "2"
+    required: false
+    secret: false
+ports:
+  - 5000
+volumes:
+  []
+healthcheck:
+  service: "redash"
+  command: "CMD-SHELL python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:5000/ping').status == 200 else 1)\""
+  path: "/ping"
+  port: 5000

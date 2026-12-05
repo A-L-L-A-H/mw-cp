@@ -1,0 +1,16 @@
+app_id: "fenrus"
+display_name: "Fenrus"
+description: "Self-hosted dashboard that groups your apps as tiles with live status widgets, themes and per user pages."
+icon: "squares-four"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 3000
+volumes:
+  - "/app/data"
+healthcheck:
+  service: "fenrus"
+  command: "NONE"
+  path: "/"
+  port: 3000

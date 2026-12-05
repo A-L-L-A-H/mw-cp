@@ -1,0 +1,21 @@
+app_id: "zot"
+display_name: "Zot Registry"
+description: "OCI native container image registry with a web UI, search and optional sync. The install form carries config.json as an editable file and images are stored on a volume."
+icon: "package"
+category: "devtools"
+env_schema:
+  - key: "ZOT_CONFIG"
+    label: "config.json"
+    description: "The full zot configuration, mounted read-only."
+    default: "{ \"distSpecVersion\": \"1.1.0\", \"storage\": { \"rootDirectory\": \"/var/lib/registry\" }, \"http\": { \"address\": \"0.0.0.0\", \"port\": \"5000\" }, \"log\": { \"level\": \"info\" }, \"extensions\": { \"search\": { \"enable\": t"
+    required: false
+    secret: false
+ports:
+  - 5000
+volumes:
+  - "/var/lib/registry"
+healthcheck:
+  service: "zot"
+  command: "NONE"
+  path: "/v2/"
+  port: 5000

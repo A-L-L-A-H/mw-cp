@@ -1,0 +1,16 @@
+app_id: "hollama"
+display_name: "Hollama"
+description: "A minimal web chat client for Ollama and OpenAI compatible servers. MIT licensed. Add the address of your model server in settings."
+icon: "chat"
+category: "ai"
+env_schema:
+  []
+ports:
+  - 4173
+volumes:
+  []
+healthcheck:
+  service: "hollama"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:4173/"
+  path: "/"
+  port: 4173

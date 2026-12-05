@@ -1,0 +1,21 @@
+app_id: "homeassistant"
+display_name: "Home Assistant"
+description: "Open-source home automation platform."
+icon: "box"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 8123
+volumes:
+  []
+healthcheck:
+  service: "homeassistant"
+  command: ""
+  path: "/"
+  port: 8123

@@ -1,0 +1,16 @@
+app_id: "isso--isso"
+display_name: "Isso - isso"
+description: "A lightweight self-hosted comment server for static sites with a small JavaScript embed. Comments live in a SQLite file on a volume."
+icon: "chat-circle"
+category: "auth"
+env_schema:
+  []
+ports:
+  - 8080
+volumes:
+  - "/db"
+healthcheck:
+  service: "isso"
+  command: "CMD python3 -c import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/info').status < 400 else 1)"
+  path: "/info"
+  port: 8080

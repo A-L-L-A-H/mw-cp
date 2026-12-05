@@ -1,0 +1,82 @@
+app_id: "open-notebook--open-notebook"
+display_name: "Open Notebook - open_notebook"
+description: "An open source, self-hosted alternative to NotebookLM for researching with your own sources, with podcasts and chat. Add model provider keys in the app after install."
+icon: "book"
+category: "ai"
+env_schema:
+  - key: "ENCRYPTION_KEY"
+    label: "Encryption key"
+    description: "Encrypts provider API keys stored in the database. Losing it makes stored keys unreadable."
+    default: ""
+    required: true
+    secret: true
+  - key: "APP_PASSWORD"
+    label: "App password"
+    description: "Password for the web UI and REST API."
+    default: ""
+    required: true
+    secret: true
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled SurrealDB."
+    default: ""
+    required: true
+    secret: true
+  - key: "API_URL"
+    label: "API_URL"
+    description: ""
+    default: "${SERVICE_URL_OPEN_NOTEBOOK:-http://localhost:8502}"
+    required: false
+    secret: false
+  - key: "OPEN_NOTEBOOK_ENCRYPTION_KEY"
+    label: "OPEN_NOTEBOOK_ENCRYPTION_KEY"
+    description: ""
+    default: "${ENCRYPTION_KEY}"
+    required: false
+    secret: false
+  - key: "OPEN_NOTEBOOK_PASSWORD"
+    label: "OPEN_NOTEBOOK_PASSWORD"
+    description: ""
+    default: "${APP_PASSWORD}"
+    required: false
+    secret: false
+  - key: "SURREAL_URL"
+    label: "SURREAL_URL"
+    description: ""
+    default: "ws://surrealdb:8000/rpc"
+    required: false
+    secret: false
+  - key: "SURREAL_USER"
+    label: "SURREAL_USER"
+    description: ""
+    default: "root"
+    required: false
+    secret: false
+  - key: "SURREAL_PASSWORD"
+    label: "SURREAL_PASSWORD"
+    description: ""
+    default: "${DB_PASSWORD}"
+    required: false
+    secret: false
+  - key: "SURREAL_NAMESPACE"
+    label: "SURREAL_NAMESPACE"
+    description: ""
+    default: "open_notebook"
+    required: false
+    secret: false
+  - key: "SURREAL_DATABASE"
+    label: "SURREAL_DATABASE"
+    description: ""
+    default: "open_notebook"
+    required: false
+    secret: false
+ports:
+  - 8502
+  - 5055
+volumes:
+  - "/app/data"
+healthcheck:
+  service: "open_notebook"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:5055/health"
+  path: "/health"
+  port: 5055

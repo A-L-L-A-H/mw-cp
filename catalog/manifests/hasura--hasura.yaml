@@ -1,0 +1,63 @@
+app_id: "hasura--hasura"
+display_name: "Hasura - hasura"
+description: "An instant GraphQL and REST API on top of Postgres with permissions, subscriptions and an admin console."
+icon: "database"
+category: "devtools"
+env_schema:
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled Postgres database."
+    default: ""
+    required: true
+    secret: true
+  - key: "ADMIN_SECRET"
+    label: "Admin secret"
+    description: "Required to open the console and to call the API as admin."
+    default: ""
+    required: true
+    secret: true
+  - key: "HASURA_GRAPHQL_METADATA_DATABASE_URL"
+    label: "HASURA_GRAPHQL_METADATA_DATABASE_URL"
+    description: ""
+    default: "postgres://hasura:${DB_PASSWORD}@db:5432/hasura"
+    required: false
+    secret: false
+  - key: "PG_DATABASE_URL"
+    label: "PG_DATABASE_URL"
+    description: ""
+    default: "postgres://hasura:${DB_PASSWORD}@db:5432/hasura"
+    required: false
+    secret: false
+  - key: "HASURA_GRAPHQL_ADMIN_SECRET"
+    label: "HASURA_GRAPHQL_ADMIN_SECRET"
+    description: ""
+    default: "${ADMIN_SECRET}"
+    required: false
+    secret: false
+  - key: "HASURA_GRAPHQL_ENABLE_CONSOLE"
+    label: "HASURA_GRAPHQL_ENABLE_CONSOLE"
+    description: ""
+    default: "true"
+    required: false
+    secret: false
+  - key: "HASURA_GRAPHQL_DEV_MODE"
+    label: "HASURA_GRAPHQL_DEV_MODE"
+    description: ""
+    default: "false"
+    required: false
+    secret: false
+  - key: "HASURA_GRAPHQL_ENABLED_LOG_TYPES"
+    label: "HASURA_GRAPHQL_ENABLED_LOG_TYPES"
+    description: ""
+    default: "startup, http-log, webhook-log, websocket-log, query-log"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  []
+healthcheck:
+  service: "hasura"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:8080/healthz || wget -q -O /dev/null http://127.0.0.1:8080/healthz"
+  path: "/healthz"
+  port: 8080

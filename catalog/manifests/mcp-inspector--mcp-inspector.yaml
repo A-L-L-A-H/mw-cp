@@ -1,0 +1,21 @@
+app_id: "mcp-inspector--mcp-inspector"
+display_name: "MCP Inspector - mcp-inspector"
+description: "The official visual tester for Model Context Protocol servers: connect, list tools and resources and call them from the browser. MIT licensed. Open the logs to copy the session token."
+icon: "plug"
+category: "devtools"
+env_schema:
+  - key: "HOST"
+    label: "HOST"
+    description: ""
+    default: "0.0.0.0"
+    required: false
+    secret: false
+ports:
+  - 6274
+volumes:
+  []
+healthcheck:
+  service: "mcp-inspector"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:6274/"
+  path: "/"
+  port: 6274

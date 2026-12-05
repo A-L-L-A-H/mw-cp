@@ -1,0 +1,33 @@
+app_id: "opengist--opengist"
+display_name: "Opengist - opengist"
+description: "A self-hosted pastebin powered by Git, for sharing snippets and gists with revisions, topics and search. AGPL-3.0 licensed. Uses SQLite in one container. SSH Git access is off, so clone and push over HTTPS. The first account you register becomes the admin."
+icon: "code"
+category: "devtools"
+env_schema:
+  - key: "OG_EXTERNAL_URL"
+    label: "OG_EXTERNAL_URL"
+    description: ""
+    default: "${SERVICE_URL_OPENGIST:-http://localhost:6157}"
+    required: false
+    secret: false
+  - key: "OG_SSH_GIT_ENABLED"
+    label: "OG_SSH_GIT_ENABLED"
+    description: ""
+    default: "false"
+    required: false
+    secret: false
+  - key: "OG_LOG_LEVEL"
+    label: "OG_LOG_LEVEL"
+    description: ""
+    default: "warn"
+    required: false
+    secret: false
+ports:
+  - 6157
+volumes:
+  - "/opengist"
+healthcheck:
+  service: "opengist"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:6157/ || exit 1"
+  path: "/"
+  port: 6157

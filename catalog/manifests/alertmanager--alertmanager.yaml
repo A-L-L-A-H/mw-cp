@@ -1,0 +1,16 @@
+app_id: "alertmanager--alertmanager"
+display_name: "Alertmanager - alertmanager"
+description: "Prometheus Alertmanager: groups, deduplicates and routes alerts to email, Slack, webhooks and on-call tools."
+icon: "bell"
+category: "monitoring"
+env_schema:
+  []
+ports:
+  - 9093
+volumes:
+  - "/alertmanager"
+healthcheck:
+  service: "alertmanager"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:9093/-/healthy"
+  path: "/-/healthy"
+  port: 9093

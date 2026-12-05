@@ -1,0 +1,39 @@
+app_id: "mysql--mysql"
+display_name: "MySQL - mysql"
+description: "The MySQL Community database server on the official image, with a persistent volume, generated root and user passwords, and an application database. It is not published on the host, so reach it from other services in this project at mysql:3306."
+icon: "database"
+category: "databases"
+env_schema:
+  - key: "MYSQL_DATABASE"
+    label: "Database name"
+    description: "Database created on first start."
+    default: "${MYSQL_DATABASE}"
+    required: false
+    secret: false
+  - key: "MYSQL_USER"
+    label: "Database user"
+    description: "Application user with full rights on that database."
+    default: "${MYSQL_USER}"
+    required: false
+    secret: false
+  - key: "MYSQL_ROOT_PASSWORD"
+    label: "MYSQL_ROOT_PASSWORD"
+    description: ""
+    default: "$SERVICE_PASSWORD_MYSQLROOT"
+    required: false
+    secret: false
+  - key: "MYSQL_PASSWORD"
+    label: "MYSQL_PASSWORD"
+    description: ""
+    default: "$SERVICE_PASSWORD_MYSQL"
+    required: false
+    secret: false
+ports:
+  - 3306
+volumes:
+  - "/var/lib/mysql"
+healthcheck:
+  service: "mysql"
+  command: "CMD-SHELL mysqladmin ping -h 127.0.0.1 -uroot -p\"$MYSQL_ROOT_PASSWORD\" --silent"
+  path: ""
+  port: 3306

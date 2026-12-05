@@ -1,0 +1,75 @@
+app_id: "monica"
+display_name: "Monica"
+description: "A personal CRM that remembers the people in your life, with notes, reminders, activities and relationships."
+icon: "users"
+category: "devtools"
+env_schema:
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled MariaDB database."
+    default: "${DB_PASSWORD}"
+    required: true
+    secret: true
+  - key: "DB_ROOT_PASSWORD"
+    label: "Database root password"
+    description: "Root password for the bundled MariaDB server."
+    default: ""
+    required: true
+    secret: true
+  - key: "APP_KEY"
+    label: "Application key"
+    description: "Encrypts sessions and stored data. Changing it invalidates both."
+    default: "${APP_KEY}"
+    required: true
+    secret: true
+  - key: "APP_ENV"
+    label: "APP_ENV"
+    description: ""
+    default: "production"
+    required: false
+    secret: false
+  - key: "APP_URL"
+    label: "APP_URL"
+    description: ""
+    default: "${SERVICE_URL_MONICA:-http://localhost}"
+    required: false
+    secret: false
+  - key: "DB_CONNECTION"
+    label: "DB_CONNECTION"
+    description: ""
+    default: "mysql"
+    required: false
+    secret: false
+  - key: "DB_HOST"
+    label: "DB_HOST"
+    description: ""
+    default: "mariadb"
+    required: false
+    secret: false
+  - key: "DB_PORT"
+    label: "DB_PORT"
+    description: ""
+    default: "3306"
+    required: false
+    secret: false
+  - key: "DB_DATABASE"
+    label: "DB_DATABASE"
+    description: ""
+    default: "monica"
+    required: false
+    secret: false
+  - key: "DB_USERNAME"
+    label: "DB_USERNAME"
+    description: ""
+    default: "monica"
+    required: false
+    secret: false
+ports:
+  - 80
+volumes:
+  - "/var/www/html/storage"
+healthcheck:
+  service: "monica"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:80/ || wget -q -O /dev/null http://127.0.0.1:80/"
+  path: "/"
+  port: 80

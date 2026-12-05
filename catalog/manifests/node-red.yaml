@@ -1,0 +1,21 @@
+app_id: "node-red"
+display_name: "Node-RED"
+description: "Flow-based programming for IoT and automation."
+icon: "box"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 1880
+volumes:
+  []
+healthcheck:
+  service: "node-red"
+  command: ""
+  path: "/"
+  port: 1880

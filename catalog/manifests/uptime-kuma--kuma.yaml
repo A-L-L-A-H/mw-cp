@@ -1,0 +1,16 @@
+app_id: "uptime-kuma--kuma"
+display_name: "Uptime Kuma - kuma"
+description: "A self-hosted uptime monitor with a clean dashboard for HTTP, TCP, DNS, and ping checks."
+icon: "monitor"
+category: "monitoring"
+env_schema:
+  []
+ports:
+  - 3001
+volumes:
+  - "/app/data"
+healthcheck:
+  service: "kuma"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:3001/"
+  path: "/"
+  port: 3001

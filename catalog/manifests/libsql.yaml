@@ -1,0 +1,27 @@
+app_id: "libsql"
+display_name: "libSQL Server"
+description: "Server for libSQL, the open contribution fork of SQLite, speaking the Hrana protocol over HTTP. Runs as a single primary node with data on a volume."
+icon: "database"
+category: "databases"
+env_schema:
+  - key: "SQLD_NODE"
+    label: "SQLD_NODE"
+    description: ""
+    default: "primary"
+    required: false
+    secret: false
+  - key: "SQLD_HTTP_LISTEN_ADDR"
+    label: "SQLD_HTTP_LISTEN_ADDR"
+    description: ""
+    default: "0.0.0.0:8080"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  - "/var/lib/sqld"
+healthcheck:
+  service: "libsql"
+  command: "NONE"
+  path: "/health"
+  port: 8080

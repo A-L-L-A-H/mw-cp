@@ -1,0 +1,21 @@
+app_id: "pingvin"
+display_name: "Pingvin Share"
+description: "Self-hosted file sharing service."
+icon: "box"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  []
+healthcheck:
+  service: "pingvin"
+  command: ""
+  path: "/"
+  port: 3000

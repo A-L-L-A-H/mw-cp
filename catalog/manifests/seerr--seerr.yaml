@@ -1,0 +1,33 @@
+app_id: "seerr--seerr"
+display_name: "Seerr - seerr"
+description: "A media request manager for Jellyfin, Plex and Emby with Sonarr and Radarr hand-off, the merged successor of Overseerr and Jellyseerr. MIT licensed. On first open, sign in with your media server account to become the admin."
+icon: "ticket"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for logs and scheduled jobs."
+    default: "${TZ}"
+    required: false
+    secret: false
+  - key: "LOG_LEVEL"
+    label: "LOG_LEVEL"
+    description: ""
+    default: "info"
+    required: false
+    secret: false
+  - key: "PORT"
+    label: "PORT"
+    description: ""
+    default: "5055"
+    required: false
+    secret: false
+ports:
+  - 5055
+volumes:
+  - "/app/config"
+healthcheck:
+  service: "seerr"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:5055/api/v1/status || exit 1"
+  path: "/api/v1/status"
+  port: 5055

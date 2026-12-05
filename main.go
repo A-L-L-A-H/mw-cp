@@ -1,4 +1,4 @@
-package main
+package legacy
 
 import (
 	"bufio"
@@ -14,6 +14,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"flag"
 	"fmt"
 	"io"
 	"log"
@@ -89,9 +90,11 @@ var controlPlaneRouteMatrix = []controlPlaneRoute{
 	{pattern: "/paas/system/update/apply", family: "paas-ops", access: accessPrivileged, methods: []string{http.MethodPost}},
 	{pattern: "/paas/templates", family: "paas-coolify", access: accessAuthenticated, methods: []string{http.MethodGet}},
 	{pattern: "/paas/templates/deploy", family: "paas-commercial", access: accessPrivileged, methods: []string{http.MethodPost}},
+	{pattern: "/paas/quotas/apply", family: "paas-commercial", access: accessPrivileged, methods: []string{http.MethodPost}},
 	{pattern: "/paas/quotas/", family: "paas-commercial", access: accessAuthenticated, methods: []string{http.MethodGet}},
 	{pattern: "/paas/usage/", family: "paas-commercial", access: accessAuthenticated, methods: []string{http.MethodGet}},
 	{pattern: "/paas/caddy/ask", family: "paas-commercial", access: accessAuthenticated, methods: []string{http.MethodGet}},
+	{pattern: "/paas/caddy/ask/", family: "paas-commercial", access: accessPublic, methods: []string{http.MethodGet}},
 	{pattern: "/paas/apps", family: "paas-apps", access: accessAuthenticated},
 	{pattern: "/paas/apps/deploy", family: "paas-apps", access: accessPrivileged, methods: []string{http.MethodPost}},
 	{pattern: "/paas/apps/deploy-compose", family: "paas-coolify", access: accessPrivileged, methods: []string{http.MethodPost}},
@@ -150,16 +153,17 @@ type containerMeta struct {
 }
 
 // registry maps service name -> manifest for the control plane.
+// Passwords and secrets are injected via environment variables at runtime.
 var registry = map[string]containerMeta{
 	"moonwitness-postgres": {
 		Image:   "postgres:16-alpine",
-		Env:     []string{"POSTGRES_USER=postgres", "POSTGRES_PASSWORD=postgres", "POSTGRES_DB=moonwitness_db"},
+		Env:     []string{"POSTGRES_USER=${POSTGRES_USER:-moonwitness}", "POSTGRES_PASSWORD=${POSTGRES_PASSWORD}", "POSTGRES_DB=${POSTGRES_DB:-moonwitness}"},
 		Ports:   []string{"127.0.0.1:5432:5432"},
 		Restart: "unless-stopped",
 	},
 	"moonwitness-gowa": {
 		Image:   "aldinokemal2104/go-whatsapp-web-multidevice:v9.6.0",
-		Command: []string{"rest", "--basic-auth=moonwitness:moonwitness", "--port=3000"},
+		Command: []string{"rest", "--basic-auth=${GOWA_BASIC_AUTH}", "--port=3000"},
 		Ports:   []string{"127.0.0.1:3001:3000"},
 		Restart: "unless-stopped",
 		Volumes: []string{"gowa_data:/app/storages"},
@@ -167,7 +171,7 @@ var registry = map[string]containerMeta{
 	"moonwitness-isp": {
 		Image:   "mw-xv-isp:latest",
 		Ports:   []string{"1812:1812/udp", "1813:1813/udp", "3002:3000"},
-		Env:     []string{"MW_ISP_DB_PATH=/data/isp.db", "MW_ISP_RADIUS_SECRET=testing123", "MW_ISP_ADMIN_TOKEN=moonwitness-isp-admin", "RUST_LOG=info"},
+		Env:     []string{"MW_ISP_DB_PATH=/data/isp.db", "MW_ISP_RADIUS_SECRET=${MW_ISP_RADIUS_SECRET}", "MW_ISP_ADMIN_TOKEN=${MW_ISP_ADMIN_TOKEN}", "RUST_LOG=info"},
 		Restart: "unless-stopped",
 		Volumes: []string{"isp_data:/data"},
 	},
@@ -184,7 +188,18 @@ func isStatelessAgentMode() bool {
 	return strings.EqualFold(strings.TrimSpace(os.Getenv("MW_CONTROL_PLANE_STATELESS")), "true")
 }
 
-func main() {
+// Serve runs the full legacy control plane (all existing handlers, UI and
+// middleware). It is the bridge used by cmd/mw-cp `serve` while v2.1 internals
+// are extracted; keeping this exported avoids duplicating behavior.
+func Serve() {
+	// Parse flags first so --help exits before any server initialization
+	showHelp := flag.Bool("help", false, "Show usage and exit")
+	flag.Parse()
+	if *showHelp {
+		flag.Usage()
+		os.Exit(0)
+	}
+
 	cfg := config{
 		listenAddr: env("MW_CONTROL_PLANE_ADDR", defaultListenAddr),
 		dockerBin:  env("DOCKER_BIN", "docker"),
@@ -358,7 +373,10 @@ func buildMux(db *sql.DB, dockerBin, adminToken string) http.Handler {
 		ispcontrol.NewSimulatorAdapter(ispcontrol.ResourceProfile, ispcontrol.OperationInspect, ispcontrol.OperationPlan),
 	)
 	ispHandler := ispcontrol.NewHandler(ispRouter, 5*time.Second)
-	commercial := newPaasCommercialHandler("", "", newCLIDockerDriver(dockerBin, os.Getenv("DOCKER_HOST")), nil)
+	// Custom domain registry for Caddy on-demand TLS
+	baseDomain := env("MW_PAAS_BASE_DOMAIN", "moonwitness.app")
+	domains := newCustomDomainRegistry(baseDomain, nil)
+	commercial := newPaasCommercialHandler("", "", newCLIDockerDriver(dockerBin, os.Getenv("DOCKER_HOST")), domains)
 
 	raw := map[string]http.HandlerFunc{
 		"/health":                   handleHealth(db, dockerBin),
@@ -379,9 +397,11 @@ func buildMux(db *sql.DB, dockerBin, adminToken string) http.Handler {
 		"/paas/system/update/apply": updater.handleApply(),
 		"/paas/templates":           paasMgr.handleTemplates(),
 		"/paas/templates/deploy":    commercial.handleTemplateDeploy(),
+		"/paas/quotas/apply":        commercial.handleApplyQuotas(),
 		"/paas/quotas/":             commercial.handleTenantQuotas(),
 		"/paas/usage/":              commercial.handleTenantUsage(),
 		"/paas/caddy/ask":           commercial.domains.HandleCaddyAsk(),
+		"/paas/caddy/ask/":          commercial.domains.HandleCaddyAskPathToken(env("MW_CADDY_ASK_TOKEN", ""), env("MW_CONTROL_SUBNET", "172.18.0.0/16")),
 		"/paas/apps":                paasMgr.handleApps(),
 		"/paas/apps/deploy":         paasMgr.handleDeploy(),
 		"/paas/apps/deploy-compose": paasMgr.handleComposeDeploy(),
@@ -407,7 +427,7 @@ func buildMux(db *sql.DB, dockerBin, adminToken string) http.Handler {
 		"/isp/readiness":            ispHandler.HandleReadiness,
 		"/isp/operations/inspect":   ispHandler.HandleOperation,
 		"/isp/operations/plan":      ispHandler.HandleOperation,
-		"/isp/admin/reload":         ispHandler.HandleOperation,
+		"/isp/admin/reload":         ispHandler.HandleReload,
 		"/a2a/delegate":             a2aMgr.HandleDelegate(),
 	}
 
@@ -440,6 +460,12 @@ func buildMux(db *sql.DB, dockerBin, adminToken string) http.Handler {
 		}
 		mux.HandleFunc(route.pattern, handler)
 	}
+
+	// Bundle the embedded PaaS console on the same listener as the API.
+	// Matrix routes above are more specific and take precedence; the UI mux
+	// owns /, /healthz, /api/auth/* and /api/paas/* and returns a bounded
+	// JSON 404 for anything else.
+	mux.Handle("/", NewPaasUIHandler(paasMgr, adminToken))
 	return mux
 }
 

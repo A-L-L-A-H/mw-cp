@@ -1,0 +1,51 @@
+app_id: "reactive-resume--db"
+display_name: "Reactive Resume - db"
+description: "A free resume builder with live preview, templates and PDF export, backed by Postgres. MIT licensed. Register an account on first open, uploads are stored on a local volume."
+icon: "file-text"
+category: "devtools"
+env_schema:
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled Postgres database."
+    default: ""
+    required: true
+    secret: true
+  - key: "AUTH_SECRET"
+    label: "Auth secret"
+    description: "Signs login sessions. Changing it signs every user out."
+    default: ""
+    required: true
+    secret: true
+  - key: "APP_URL"
+    label: "Public URL"
+    description: "Full URL where Reactive Resume is served, used for sign-in callbacks and links."
+    default: "http://localhost:3000"
+    required: false
+    secret: false
+  - key: "POSTGRES_USER"
+    label: "POSTGRES_USER"
+    description: ""
+    default: "resume"
+    required: false
+    secret: false
+  - key: "POSTGRES_PASSWORD"
+    label: "POSTGRES_PASSWORD"
+    description: ""
+    default: "${DB_PASSWORD}"
+    required: false
+    secret: false
+  - key: "POSTGRES_DB"
+    label: "POSTGRES_DB"
+    description: ""
+    default: "resume"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  - "/var/lib/postgresql/data"
+healthcheck:
+  service: "db"
+  command: "CMD-SHELL pg_isready -U resume -d resume"
+  path: "/api/health"
+  port: 3000

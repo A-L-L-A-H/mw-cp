@@ -1,0 +1,21 @@
+app_id: "elasticsearch"
+display_name: "Elasticsearch"
+description: "Distributed search and analytics engine."
+icon: "box"
+category: "search"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 9200
+volumes:
+  []
+healthcheck:
+  service: "elasticsearch"
+  command: ""
+  path: "/"
+  port: 9200

@@ -1,0 +1,57 @@
+app_id: "inngest"
+display_name: "Inngest"
+description: "A durable workflow engine for background jobs, queues, cron and event-driven functions, backed by Postgres and Redis."
+icon: "workflow"
+category: "devtools"
+env_schema:
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled Postgres database."
+    default: ""
+    required: true
+    secret: true
+  - key: "EVENT_KEY"
+    label: "Event key"
+    description: "Authenticates apps that send events. Must be an even-length hex string."
+    default: ""
+    required: true
+    secret: true
+  - key: "SIGNING_KEY"
+    label: "Signing key"
+    description: "Authenticates calls from the server to your functions. Must be an even-length hex string."
+    default: ""
+    required: true
+    secret: true
+  - key: "INNGEST_EVENT_KEY"
+    label: "INNGEST_EVENT_KEY"
+    description: ""
+    default: "${EVENT_KEY}"
+    required: false
+    secret: false
+  - key: "INNGEST_SIGNING_KEY"
+    label: "INNGEST_SIGNING_KEY"
+    description: ""
+    default: "${SIGNING_KEY}"
+    required: false
+    secret: false
+  - key: "INNGEST_POSTGRES_URI"
+    label: "INNGEST_POSTGRES_URI"
+    description: ""
+    default: "postgres://inngest:${DB_PASSWORD}@db:5432/inngest"
+    required: false
+    secret: false
+  - key: "INNGEST_REDIS_URI"
+    label: "INNGEST_REDIS_URI"
+    description: ""
+    default: "redis://redis:6379"
+    required: false
+    secret: false
+ports:
+  - 8288
+volumes:
+  []
+healthcheck:
+  service: "inngest"
+  command: "CMD inngest alpha doctor healthcheck"
+  path: "/"
+  port: 8288

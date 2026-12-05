@@ -1,0 +1,27 @@
+app_id: "dex--dex"
+display_name: "Dex - dex"
+description: "OpenID Connect identity provider that fronts other identity sources. The install form carries config.yaml as an editable file, so it starts with a local database and the issuer address you choose."
+icon: "key"
+category: "auth"
+env_schema:
+  - key: "DEX_ISSUER"
+    label: "Issuer URL"
+    description: "The public address clients use to reach Dex, ending in /dex."
+    default: "http://127.0.0.1:5556/dex"
+    required: false
+    secret: false
+  - key: "DEX_CONFIG"
+    label: "config.yaml"
+    description: "The full Dex configuration, mounted read-only."
+    default: "issuer: ${DEX_ISSUER} storage: type: sqlite3 config: file: /var/dex/dex.db web: http: 0.0.0.0:5556 enablePasswordDB: true"
+    required: false
+    secret: false
+ports:
+  - 5556
+volumes:
+  - "/var/dex"
+healthcheck:
+  service: "dex"
+  command: "NONE"
+  path: "/dex/.well-known/openid-configuration"
+  port: 5556

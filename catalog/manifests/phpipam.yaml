@@ -1,0 +1,57 @@
+app_id: "phpipam"
+display_name: "phpIPAM"
+description: "An open source IP address management app for tracking subnets, addresses, VLANs and devices, backed by MariaDB. Finish the database install from the first page with the generated root password."
+icon: "network"
+category: "devtools"
+env_schema:
+  - key: "MYSQL_ROOT_PASSWORD"
+    label: "Database root password"
+    description: "Root password for the bundled MariaDB server, used by the installer on first run. Generated once and reused on every redeploy."
+    default: ""
+    required: true
+    secret: true
+  - key: "IPAM_DATABASE_PASS"
+    label: "Database app password"
+    description: "Password of the phpipam database user that the installer creates."
+    default: "${IPAM_DATABASE_PASS}"
+    required: true
+    secret: true
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for scans and the interface."
+    default: "${TZ}"
+    required: false
+    secret: false
+  - key: "IPAM_DATABASE_HOST"
+    label: "IPAM_DATABASE_HOST"
+    description: ""
+    default: "db"
+    required: false
+    secret: false
+  - key: "IPAM_DATABASE_USER"
+    label: "IPAM_DATABASE_USER"
+    description: ""
+    default: "phpipam"
+    required: false
+    secret: false
+  - key: "IPAM_DATABASE_NAME"
+    label: "IPAM_DATABASE_NAME"
+    description: ""
+    default: "phpipam"
+    required: false
+    secret: false
+  - key: "IPAM_DATABASE_WEBHOST"
+    label: "IPAM_DATABASE_WEBHOST"
+    description: ""
+    default: "%"
+    required: false
+    secret: false
+ports:
+  - 80
+volumes:
+  []
+healthcheck:
+  service: "phpipam"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:80/ || wget -q -O /dev/null http://127.0.0.1:80/"
+  path: "/"
+  port: 80

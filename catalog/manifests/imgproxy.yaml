@@ -1,0 +1,45 @@
+app_id: "imgproxy"
+display_name: "imgproxy"
+description: "A fast image processing server that resizes, crops and converts images on the fly from signed URLs. Apache-2.0 licensed. A signing key and salt are generated for you, so only URLs signed with them are served."
+icon: "image"
+category: "devtools"
+env_schema:
+  - key: "IMGPROXY_BIND"
+    label: "IMGPROXY_BIND"
+    description: ""
+    default: ":8080"
+    required: false
+    secret: false
+  - key: "IMGPROXY_KEY"
+    label: "IMGPROXY_KEY"
+    description: ""
+    default: "$SERVICE_HEX_64_KEY"
+    required: false
+    secret: false
+  - key: "IMGPROXY_SALT"
+    label: "IMGPROXY_SALT"
+    description: ""
+    default: "$SERVICE_HEX_64_SALT"
+    required: false
+    secret: false
+  - key: "IMGPROXY_USE_ETAG"
+    label: "IMGPROXY_USE_ETAG"
+    description: ""
+    default: "true"
+    required: false
+    secret: false
+  - key: "IMGPROXY_ENABLE_DEBUG_HEADERS"
+    label: "IMGPROXY_ENABLE_DEBUG_HEADERS"
+    description: ""
+    default: "false"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  []
+healthcheck:
+  service: "imgproxy"
+  command: "CMD imgproxy health"
+  path: "/health"
+  port: 8080

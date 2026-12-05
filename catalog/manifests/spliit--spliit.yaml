@@ -1,0 +1,33 @@
+app_id: "spliit--spliit"
+display_name: "Spliit - spliit"
+description: "A free way to split expenses with friends and groups, no accounts needed. Share a group link and everyone adds expenses. MIT licensed, backed by Postgres."
+icon: "wallet"
+category: "ecommerce"
+env_schema:
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled Postgres database."
+    default: ""
+    required: true
+    secret: true
+  - key: "POSTGRES_PRISMA_URL"
+    label: "POSTGRES_PRISMA_URL"
+    description: ""
+    default: "postgresql://spliit:${DB_PASSWORD}@db:5432/spliit"
+    required: false
+    secret: false
+  - key: "POSTGRES_URL_NON_POOLING"
+    label: "POSTGRES_URL_NON_POOLING"
+    description: ""
+    default: "postgresql://spliit:${DB_PASSWORD}@db:5432/spliit"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  []
+healthcheck:
+  service: "spliit"
+  command: "CMD node -e fetch('http://127.0.0.1:3000/').then((r) => { if (!r.ok) process.exit(1); }).catch(() => process.exit(1));"
+  path: "/"
+  port: 3000

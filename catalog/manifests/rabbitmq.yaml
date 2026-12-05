@@ -1,0 +1,21 @@
+app_id: "rabbitmq"
+display_name: "RabbitMQ"
+description: "AMQP message broker with management UI."
+icon: "box"
+category: "queues"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 15672
+volumes:
+  []
+healthcheck:
+  service: "rabbitmq"
+  command: ""
+  path: "/"
+  port: 15672

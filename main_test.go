@@ -1,4 +1,4 @@
-package main
+package legacy
 
 import (
 	"bufio"
@@ -744,16 +744,16 @@ func TestControlPlaneRouteMatrix(t *testing.T) {
 		}
 		if route.access == accessPublic {
 			publicCount++
-			if route.pattern != "/health" {
+			if route.pattern != "/health" && route.pattern != "/paas/caddy/ask/" {
 				t.Fatalf("unexpected public route: %s", route.pattern)
 			}
 			if len(route.methods) != 1 || route.methods[0] != http.MethodGet {
-				t.Fatalf("public health must be GET-only, got %v", route.methods)
+				t.Fatalf("public routes must be GET-only, got %v", route.methods)
 			}
 		}
 	}
-	if publicCount != 1 {
-		t.Fatalf("expected exactly one public route, got %d", publicCount)
+	if publicCount != 2 {
+		t.Fatalf("expected exactly two public routes, got %d", publicCount)
 	}
 	for _, tc := range []struct {
 		pattern string
@@ -882,6 +882,68 @@ func TestIssuerConsumerAgreementAndRotation(t *testing.T) {
 	}
 }
 
+// TestHealthEndpoint pins the public health contract: exact JSON key set,
+// bounded status values, and no leaked operational detail.
+func TestHealthEndpoint(t *testing.T) {
+	dockerBin := writeDockerMock(t)
+	handler, _ := newTestServer(t, dockerBin)
+
+	req := httptest.NewRequest(http.MethodGet, "/health", nil)
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET /health: expected 200, got %d: %s", rec.Code, rec.Body.String())
+	}
+
+	var payload map[string]json.RawMessage
+	if err := json.Unmarshal(rec.Body.Bytes(), &payload); err != nil {
+		t.Fatalf("decode health payload: %v", err)
+	}
+	if len(payload) != 3 {
+		t.Fatalf("expected exactly 3 top-level keys, got %d: %v", len(payload), payload)
+	}
+	for _, key := range []string{"status", "database", "docker"} {
+		if _, ok := payload[key]; !ok {
+			t.Fatalf("health payload missing %q key: %s", key, rec.Body.String())
+		}
+	}
+
+	var database map[string]json.RawMessage
+	if err := json.Unmarshal(payload["database"], &database); err != nil {
+		t.Fatalf("decode database status: %v", err)
+	}
+	if len(database) != 1 {
+		t.Fatalf("expected exactly 1 database key, got %d: %v", len(database), database)
+	}
+	if _, ok := database["status"]; !ok {
+		t.Fatalf("database status missing status key: %s", rec.Body.String())
+	}
+
+	decodeString := func(raw json.RawMessage) string {
+		var value string
+		if err := json.Unmarshal(raw, &value); err != nil {
+			t.Fatalf("decode string field: %v", err)
+		}
+		return value
+	}
+	if status := decodeString(payload["status"]); status != "ok" && status != "degraded" {
+		t.Fatalf("unbounded health status: %q", status)
+	}
+	if status := decodeString(database["status"]); status != "ok" && status != "error" {
+		t.Fatalf("unbounded database status: %q", status)
+	}
+	if dockerStatus := decodeString(payload["docker"]); dockerStatus != "ok" && dockerStatus != "unknown" {
+		t.Fatalf("unbounded docker status: %q", dockerStatus)
+	}
+
+	lowered := strings.ToLower(rec.Body.String())
+	for _, forbidden := range []string{"sqlite", "password", "token", "127.0.0.1", "3003", "version"} {
+		if strings.Contains(lowered, forbidden) {
+			t.Fatalf("health leaked %q: %s", forbidden, rec.Body.String())
+		}
+	}
+}
+
 func TestHealthPayloadIsBoundedAndMethodGated(t *testing.T) {
 	dockerBin := writeDockerMock(t)
 	handler, _ := newTestServer(t, dockerBin)
@@ -925,6 +987,41 @@ func TestHealthPayloadIsBoundedAndMethodGated(t *testing.T) {
 	if strings.Contains(strings.ToLower(rec.Body.String()), "sqlite") ||
 		strings.Contains(strings.ToLower(rec.Body.String()), "password") {
 		t.Fatalf("health leaked operational detail: %s", rec.Body.String())
+	}
+}
+
+func TestEmbeddedUIServedOnControlPlaneListener(t *testing.T) {
+	dockerBin := writeDockerMock(t)
+	handler, _ := newTestServer(t, dockerBin)
+
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET / expected 200, got %d", rec.Code)
+	}
+	if !strings.Contains(rec.Body.String(), "MoonWitness PaaS Console") {
+		t.Fatal("GET / did not serve the embedded console")
+	}
+	if ctype := rec.Header().Get("Content-Type"); !strings.HasPrefix(ctype, "text/html") {
+		t.Fatalf("GET / content type = %q, want text/html", ctype)
+	}
+
+	statusReq := httptest.NewRequest(http.MethodGet, "/api/auth/status", nil)
+	statusRec := httptest.NewRecorder()
+	handler.ServeHTTP(statusRec, statusReq)
+	if statusRec.Code != http.StatusOK {
+		t.Fatalf("GET /api/auth/status expected 200, got %d: %s", statusRec.Code, statusRec.Body.String())
+	}
+
+	healthReq := httptest.NewRequest(http.MethodGet, "/health", nil)
+	healthRec := httptest.NewRecorder()
+	handler.ServeHTTP(healthRec, healthReq)
+	if healthRec.Code != http.StatusOK {
+		t.Fatalf("GET /health expected 200 after UI mount, got %d", healthRec.Code)
+	}
+	if strings.Contains(healthRec.Body.String(), "setupRequired") {
+		t.Fatal("GET /health was captured by the UI mux")
 	}
 }
 

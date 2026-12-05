@@ -1,0 +1,50 @@
+app_id: "stash"
+display_name: "Stash"
+description: "A self hosted organiser and player for your personal video library, with tags and scraping."
+icon: "film-strip"
+category: "devtools"
+env_schema:
+  - key: "STASH_STASH"
+    label: "STASH_STASH"
+    description: ""
+    default: "/data/"
+    required: false
+    secret: false
+  - key: "STASH_GENERATED"
+    label: "STASH_GENERATED"
+    description: ""
+    default: "/generated/"
+    required: false
+    secret: false
+  - key: "STASH_METADATA"
+    label: "STASH_METADATA"
+    description: ""
+    default: "/metadata/"
+    required: false
+    secret: false
+  - key: "STASH_CACHE"
+    label: "STASH_CACHE"
+    description: ""
+    default: "/cache/"
+    required: false
+    secret: false
+  - key: "STASH_PORT"
+    label: "STASH_PORT"
+    description: ""
+    default: "9999"
+    required: false
+    secret: false
+ports:
+  - 9999
+volumes:
+  - "/root/.stash"
+  - "/data"
+  - "/generated"
+  - "/metadata"
+  - "/cache"
+  - "/blobs"
+healthcheck:
+  service: "stash"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:9999/healthz"
+  path: "/healthz"
+  port: 9999

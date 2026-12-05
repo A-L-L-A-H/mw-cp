@@ -1,0 +1,23 @@
+app_id: "jaeger"
+display_name: "Jaeger"
+description: "Distributed tracing with an OTLP collector and query UI in one container, storing traces in memory."
+icon: "chart-line"
+category: "monitoring"
+env_schema:
+  - key: "COLLECTOR_OTLP_ENABLED"
+    label: "COLLECTOR_OTLP_ENABLED"
+    description: ""
+    default: "true"
+    required: false
+    secret: false
+ports:
+  - 16686
+  - 4317
+  - 4318
+volumes:
+  []
+healthcheck:
+  service: "jaeger"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:14269/"
+  path: "/"
+  port: 16686

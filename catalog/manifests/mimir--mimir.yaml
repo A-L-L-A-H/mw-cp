@@ -1,0 +1,21 @@
+app_id: "mimir--mimir"
+display_name: "Grafana Mimir - mimir"
+description: "Horizontally scalable long term storage for Prometheus metrics, run here as one process on local disk. The install form carries mimir.yaml as an editable file."
+icon: "chart-line"
+category: "monitoring"
+env_schema:
+  - key: "MIMIR_CONFIG"
+    label: "mimir.yaml"
+    description: "The full Mimir configuration, mounted read-only."
+    default: "target: all multitenancy_enabled: false server: http_listen_port: 9009 grpc_listen_port: 9095 common: storage: backend: filesystem filesystem: dir: /data/common blocks_storage: storage_prefix: blocks "
+    required: false
+    secret: false
+ports:
+  - 9009
+volumes:
+  - "/data"
+healthcheck:
+  service: "mimir"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:9009/ready || exit 1"
+  path: "/ready"
+  port: 9009

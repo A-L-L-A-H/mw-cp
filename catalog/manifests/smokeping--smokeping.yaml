@@ -1,0 +1,34 @@
+app_id: "smokeping--smokeping"
+display_name: "SmokePing - smokeping"
+description: "A latency and packet loss monitor that pings your targets and graphs jitter over time. GPL-2.0 licensed. Targets live in the Targets file under the config volume. There is no login, so keep it private or behind an auth proxy."
+icon: "chart-line"
+category: "monitoring"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for graphs and logs."
+    default: "${TZ}"
+    required: false
+    secret: false
+  - key: "PUID"
+    label: "PUID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+  - key: "PGID"
+    label: "PGID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+ports:
+  - 80
+volumes:
+  - "/config"
+  - "/data"
+healthcheck:
+  service: "smokeping"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:80/"
+  path: "/"
+  port: 80

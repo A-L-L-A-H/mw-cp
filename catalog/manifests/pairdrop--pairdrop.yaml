@@ -1,0 +1,39 @@
+app_id: "pairdrop--pairdrop"
+display_name: "PairDrop - pairdrop"
+description: "An AirDrop-style app for sending files and messages between devices on the same network, from any browser."
+icon: "share"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for the server's logs."
+    default: "${TZ}"
+    required: false
+    secret: false
+  - key: "RATE_LIMIT"
+    label: "Rate limit"
+    description: "Set to true when the app sits behind a proxy that should throttle clients."
+    default: "${RATE_LIMIT}"
+    required: false
+    secret: false
+  - key: "PUID"
+    label: "PUID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+  - key: "PGID"
+    label: "PGID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  []
+healthcheck:
+  service: "pairdrop"
+  command: "CMD curl -f http://127.0.0.1:3000"
+  path: "/"
+  port: 3000

@@ -1,4 +1,4 @@
-package main
+package legacy
 
 import (
 	"bytes"
@@ -543,8 +543,8 @@ func TestProbeHTTPSURLRejectsDNSRebindingAndMixedIPs(t *testing.T) {
 		err   error
 	}{
 		{
-			name:  "lookup error",
-			err:   errors.New("dns failure"),
+			name: "lookup error",
+			err:  errors.New("dns failure"),
 		},
 		{
 			name:  "empty addrs",

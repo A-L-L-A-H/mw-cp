@@ -1,4 +1,4 @@
-package main
+package legacy
 
 import (
 	"crypto/hmac"
@@ -235,6 +235,9 @@ func NewPaasUIHandler(paasMgr *PaasManager, adminToken string) http.Handler {
 		paasAPI.HandleFunc("/paas/cluster/nodes", paasMgr.handleClusterNodes())
 		paasAPI.HandleFunc("/paas/cluster/nodes/join", paasMgr.handleClusterJoin())
 		paasAPI.HandleFunc("/paas/cluster/ha/status", paasMgr.handleHAStatus())
+		updater := newSelfUpdaterFromEnv(paasMgr.dockerBin)
+		paasAPI.HandleFunc("/paas/system/update", updater.handleStatus())
+		paasAPI.HandleFunc("/paas/system/update/apply", updater.handleApply())
 	}
 
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {

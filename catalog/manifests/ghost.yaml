@@ -1,0 +1,21 @@
+app_id: "ghost"
+display_name: "Ghost"
+description: "Publisher CMS focused on newsletters and memberships."
+icon: "box"
+category: "cms"
+env_schema:
+  - key: "TZ"
+    label: "Timezone"
+    description: "Container timezone."
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 2368
+volumes:
+  - "/var/lib/ghost/content"
+healthcheck:
+  service: "ghost"
+  command: ""
+  path: "/"
+  port: 2368

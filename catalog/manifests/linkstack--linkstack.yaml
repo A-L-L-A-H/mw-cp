@@ -1,0 +1,16 @@
+app_id: "linkstack--linkstack"
+display_name: "LinkStack - linkstack"
+description: "A self hosted link in bio page builder with a web setup wizard and a data volume. Finish the setup on first visit, because the first visitor creates the admin account."
+icon: "link"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 80
+volumes:
+  - "/htdocs"
+healthcheck:
+  service: "linkstack"
+  command: "CMD-SHELL wget -q --spider http://127.0.0.1:80/ || exit 1"
+  path: "/"
+  port: 80

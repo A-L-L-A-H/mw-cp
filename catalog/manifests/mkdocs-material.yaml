@@ -1,0 +1,16 @@
+app_id: "mkdocs-material"
+display_name: "Material for MkDocs"
+description: "A documentation site generator with a searchable Material theme. This serves your Markdown files live; put them in the docs volume and edit the generated config to set the site name and navigation."
+icon: "book"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 8000
+volumes:
+  - "/docs/docs"
+healthcheck:
+  service: "mkdocs-material"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:8000/"
+  path: "/"
+  port: 8000

@@ -1,0 +1,57 @@
+app_id: "openclaw--openclaw-gateway"
+display_name: "OpenClaw - openclaw-gateway"
+description: "A self-hosted personal AI agent gateway that connects chat apps and tools to the model provider you choose. Recommended container limit is 2 GiB. Measured use is 0.9 to 1.3 GiB, so a Levelrail VM needs at least 4096 MiB. The gateway trusts the ingress proxy through gateway.trustedProxies, written once to openclaw.json in the data volume."
+icon: "plug"
+category: "ai"
+env_schema:
+  - key: "TRUSTED_PROXY_CIDR"
+    label: "Trusted proxy network"
+    description: "Network the ingress proxy connects from, written to gateway.trustedProxies on first start. Keep it equal to APP_NETWORK_POOL (172.30.0.0/15 in the desktop VM, 10.88.0.0/14 on a default server). Never use 0.0.0.0/0."
+    default: "172.30.0.0/15"
+    required: false
+    secret: false
+  - key: "OPENCLAW_GATEWAY_TOKEN"
+    label: "OPENCLAW_GATEWAY_TOKEN"
+    description: ""
+    default: "$SERVICE_HEX_32_GATEWAYTOKEN"
+    required: false
+    secret: false
+  - key: "OPENCLAW_GATEWAY_PORT"
+    label: "OPENCLAW_GATEWAY_PORT"
+    description: ""
+    default: "18789"
+    required: false
+    secret: false
+  - key: "OPENCLAW_STATE_DIR"
+    label: "OPENCLAW_STATE_DIR"
+    description: ""
+    default: "/home/node/.openclaw"
+    required: false
+    secret: false
+  - key: "OPENCLAW_CONFIG_DIR"
+    label: "OPENCLAW_CONFIG_DIR"
+    description: ""
+    default: "/home/node/.openclaw"
+    required: false
+    secret: false
+  - key: "OPENCLAW_WORKSPACE_DIR"
+    label: "OPENCLAW_WORKSPACE_DIR"
+    description: ""
+    default: "/home/node/.openclaw/workspace"
+    required: false
+    secret: false
+  - key: "TZ"
+    label: "TZ"
+    description: ""
+    default: "UTC"
+    required: false
+    secret: false
+ports:
+  - 18789
+volumes:
+  - "/home/node/.openclaw"
+healthcheck:
+  service: "openclaw-gateway"
+  command: "CMD node dist/docker-healthcheck.js"
+  path: ""
+  port: 18789

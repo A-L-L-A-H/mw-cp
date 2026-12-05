@@ -1,0 +1,21 @@
+app_id: "ttyd--ttyd"
+display_name: "ttyd - ttyd"
+description: "Shares a terminal over the web. Starts a shell inside its own container behind a generated password, handy for demos and short lived admin tasks."
+icon: "terminal-window"
+category: "devtools"
+env_schema:
+  - key: "TTYD_PASSWORD"
+    label: "Password"
+    description: "Password for the admin user."
+    default: "${TTYD_PASSWORD}"
+    required: true
+    secret: true
+ports:
+  - 7681
+volumes:
+  []
+healthcheck:
+  service: "ttyd"
+  command: "NONE"
+  path: "/"
+  port: 7681

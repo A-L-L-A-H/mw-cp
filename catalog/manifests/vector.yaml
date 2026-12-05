@@ -1,0 +1,22 @@
+app_id: "vector"
+display_name: "Vector"
+description: "High performance observability data pipeline for logs and metrics. The install form carries vector.yaml as an editable file, so it starts with an HTTP source and a console sink."
+icon: "funnel"
+category: "monitoring"
+env_schema:
+  - key: "VECTOR_CONFIG"
+    label: "vector.yaml"
+    description: "The full Vector configuration, mounted read-only."
+    default: "data_dir: /var/lib/vector api: enabled: true address: 0.0.0.0:8686 sources: http_in: type: http_server address: 0.0.0.0:8080 decoding: codec: json sinks: console_out: type: console inputs: [http_in] e"
+    required: false
+    secret: false
+ports:
+  - 8686
+  - 8080
+volumes:
+  - "/var/lib/vector"
+healthcheck:
+  service: "vector"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:8686/health || exit 1"
+  path: "/health"
+  port: 8686

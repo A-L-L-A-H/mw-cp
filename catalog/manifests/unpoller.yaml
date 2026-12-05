@@ -1,0 +1,39 @@
+app_id: "unpoller"
+display_name: "UnPoller"
+description: "Polls a UniFi controller and exposes network, client and device statistics as Prometheus metrics. The install form carries up.conf as an editable file and asks for a read-only controller login."
+icon: "wifi-high"
+category: "monitoring"
+env_schema:
+  - key: "UNIFI_URL"
+    label: "UniFi controller URL"
+    description: "Address of your controller, for example https://192.168.1.1."
+    default: ""
+    required: true
+    secret: false
+  - key: "UNIFI_USER"
+    label: "UniFi username"
+    description: "A local read-only user on the controller."
+    default: ""
+    required: true
+    secret: false
+  - key: "UNIFI_PASSWORD"
+    label: "UniFi password"
+    description: "Password of that user."
+    default: ""
+    required: true
+    secret: true
+  - key: "UNPOLLER_CONFIG"
+    label: "up.conf"
+    description: "The full UnPoller configuration, mounted read-only."
+    default: "[poller] debug = false [prometheus] http_listen = \"0.0.0.0:9130\" [influxdb] disable = true [unifi.defaults] url = \"${UNIFI_URL}\" user = \"${UNIFI_USER}\" pass = \"${UNIFI_PASSWORD}\" verify_ssl = false"
+    required: true
+    secret: true
+ports:
+  - 9130
+volumes:
+  []
+healthcheck:
+  service: "unpoller"
+  command: "CMD /usr/bin/unpoller --health"
+  path: "/metrics"
+  port: 9130

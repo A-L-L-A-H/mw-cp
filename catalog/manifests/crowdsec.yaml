@@ -1,0 +1,28 @@
+app_id: "crowdsec"
+display_name: "CrowdSec Local API"
+description: "Collaborative security engine run here as the local API that other agents and bouncers register with. The log reading agent and the online API are switched off."
+icon: "shield"
+category: "auth"
+env_schema:
+  - key: "DISABLE_AGENT"
+    label: "DISABLE_AGENT"
+    description: ""
+    default: "True"
+    required: false
+    secret: false
+  - key: "DISABLE_ONLINE_API"
+    label: "DISABLE_ONLINE_API"
+    description: ""
+    default: "True"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  - "/etc/crowdsec"
+  - "/var/lib/crowdsec/data"
+healthcheck:
+  service: "crowdsec"
+  command: "NONE"
+  path: "/health"
+  port: 8080

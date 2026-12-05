@@ -1,0 +1,28 @@
+app_id: "neo4j--neo4j"
+display_name: "Neo4j - neo4j"
+description: "A graph database with the Cypher query language, Community Edition, including the browser console."
+icon: "graph"
+category: "databases"
+env_schema:
+  - key: "NEO4J_PASSWORD"
+    label: "Neo4j password"
+    description: "Password for the neo4j user. Bolt clients connect on port 7687."
+    default: ""
+    required: true
+    secret: true
+  - key: "NEO4J_AUTH"
+    label: "NEO4J_AUTH"
+    description: ""
+    default: "neo4j/${NEO4J_PASSWORD}"
+    required: false
+    secret: false
+ports:
+  - 7474
+  - 7687
+volumes:
+  - "/data"
+healthcheck:
+  service: "neo4j"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:7474/"
+  path: "/"
+  port: 7474

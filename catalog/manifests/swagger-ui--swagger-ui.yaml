@@ -1,0 +1,21 @@
+app_id: "swagger-ui--swagger-ui"
+display_name: "Swagger UI - swagger-ui"
+description: "Renders an OpenAPI description as interactive API documentation you can try from the browser. It is static, has no login and no database."
+icon: "book"
+category: "devtools"
+env_schema:
+  - key: "URL"
+    label: "URL"
+    description: ""
+    default: "https://petstore3.swagger.io/api/v3/openapi.json"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  []
+healthcheck:
+  service: "swagger-ui"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:8080/"
+  path: "/"
+  port: 8080

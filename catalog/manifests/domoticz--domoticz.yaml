@@ -1,0 +1,21 @@
+app_id: "domoticz--domoticz"
+display_name: "Domoticz - domoticz"
+description: "A home automation system with a web UI that links sensors, switches and many device protocols."
+icon: "house"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for logs and schedules."
+    default: "${TZ}"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  - "/opt/domoticz/userdata"
+healthcheck:
+  service: "domoticz"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:8080"
+  path: "/"
+  port: 8080

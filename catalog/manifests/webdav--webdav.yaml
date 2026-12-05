@@ -1,0 +1,27 @@
+app_id: "webdav--webdav"
+display_name: "WebDAV Server - webdav"
+description: "Small standalone WebDAV server with per user permissions. The install form carries config.yml as an editable file and a generated admin password."
+icon: "folder-open"
+category: "devtools"
+env_schema:
+  - key: "WEBDAV_PASSWORD"
+    label: "Admin password"
+    description: "Password for the admin user."
+    default: ""
+    required: true
+    secret: true
+  - key: "WEBDAV_CONFIG"
+    label: "config.yml"
+    description: "The full WebDAV server configuration, mounted read-only. Credentials are in it, so treat it as secret."
+    default: "address: 0.0.0.0 port: 6060 directory: /data permissions: CRUD users: - username: admin password: \"${WEBDAV_PASSWORD}\""
+    required: true
+    secret: true
+ports:
+  - 6060
+volumes:
+  - "/data"
+healthcheck:
+  service: "webdav"
+  command: "NONE"
+  path: "/"
+  port: 6060

@@ -1,0 +1,39 @@
+app_id: "coder"
+display_name: "Coder"
+description: "A self-hosted platform for cloud development environments, backed by Postgres. This runs the Coder server only, with no Docker socket, so add workspace templates that use remote infrastructure. Create the first admin on first open."
+icon: "code"
+category: "devtools"
+env_schema:
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled database. Generated once and reused on every redeploy."
+    default: ""
+    required: true
+    secret: true
+  - key: "CODER_PG_CONNECTION_URL"
+    label: "CODER_PG_CONNECTION_URL"
+    description: ""
+    default: "postgresql://coder:${DB_PASSWORD}@db:5432/coder?sslmode=disable"
+    required: false
+    secret: false
+  - key: "CODER_HTTP_ADDRESS"
+    label: "CODER_HTTP_ADDRESS"
+    description: ""
+    default: "0.0.0.0:7080"
+    required: false
+    secret: false
+  - key: "CODER_ACCESS_URL"
+    label: "CODER_ACCESS_URL"
+    description: ""
+    default: "${SERVICE_URL_CODER:-http://localhost:7080}"
+    required: false
+    secret: false
+ports:
+  - 7080
+volumes:
+  []
+healthcheck:
+  service: "coder"
+  command: ""
+  path: "/healthz"
+  port: 7080

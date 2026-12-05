@@ -1,0 +1,69 @@
+app_id: "nextcloud-postgres--nextcloud"
+display_name: "Nextcloud with Postgres and Redis - nextcloud"
+description: "Nextcloud file sync, sharing and collaboration on the official image with a bundled Postgres database and a Redis cache for file locking. The admin account is created on first start with the generated password."
+icon: "cloud"
+category: "caches"
+env_schema:
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled database. Generated once and reused on every redeploy."
+    default: ""
+    required: true
+    secret: true
+  - key: "ADMIN_PASSWORD"
+    label: "Admin password"
+    description: "Password of the admin user created on first start."
+    default: ""
+    required: true
+    secret: true
+  - key: "POSTGRES_HOST"
+    label: "POSTGRES_HOST"
+    description: ""
+    default: "db"
+    required: false
+    secret: false
+  - key: "POSTGRES_DB"
+    label: "POSTGRES_DB"
+    description: ""
+    default: "nextcloud"
+    required: false
+    secret: false
+  - key: "POSTGRES_USER"
+    label: "POSTGRES_USER"
+    description: ""
+    default: "nextcloud"
+    required: false
+    secret: false
+  - key: "POSTGRES_PASSWORD"
+    label: "POSTGRES_PASSWORD"
+    description: ""
+    default: "${DB_PASSWORD}"
+    required: false
+    secret: false
+  - key: "REDIS_HOST"
+    label: "REDIS_HOST"
+    description: ""
+    default: "redis"
+    required: false
+    secret: false
+  - key: "NEXTCLOUD_ADMIN_USER"
+    label: "NEXTCLOUD_ADMIN_USER"
+    description: ""
+    default: "admin"
+    required: false
+    secret: false
+  - key: "NEXTCLOUD_ADMIN_PASSWORD"
+    label: "NEXTCLOUD_ADMIN_PASSWORD"
+    description: ""
+    default: "${ADMIN_PASSWORD}"
+    required: false
+    secret: false
+ports:
+  - 80
+volumes:
+  - "/var/www/html"
+healthcheck:
+  service: "nextcloud"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:80/status.php || wget -q -O /dev/null http://127.0.0.1:80/status.php"
+  path: "/status.php"
+  port: 80

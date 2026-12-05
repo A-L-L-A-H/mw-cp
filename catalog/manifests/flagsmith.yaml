@@ -1,0 +1,63 @@
+app_id: "flagsmith"
+display_name: "Flagsmith"
+description: "A feature flag and remote config service with a dashboard, environments, segments and an SDK API. Runs the API and dashboard in one container with a bundled Postgres database. On first open, the sign-up page creates the first organisation and admin."
+icon: "flag"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for dates and logs."
+    default: "${TZ}"
+    required: false
+    secret: false
+  - key: "DATABASE_URL"
+    label: "DATABASE_URL"
+    description: ""
+    default: "postgresql://flagsmith:$SERVICE_PASSWORD_DB@db:5432/flagsmith"
+    required: false
+    secret: false
+  - key: "DJANGO_SECRET_KEY"
+    label: "DJANGO_SECRET_KEY"
+    description: ""
+    default: "$SERVICE_PASSWORD_64_DJANGOKEY"
+    required: false
+    secret: false
+  - key: "DJANGO_ALLOWED_HOSTS"
+    label: "DJANGO_ALLOWED_HOSTS"
+    description: ""
+    default: "${SERVICE_FQDN_FLAGSMITH:-*}"
+    required: false
+    secret: false
+  - key: "FLAGSMITH_DOMAIN"
+    label: "FLAGSMITH_DOMAIN"
+    description: ""
+    default: "${SERVICE_FQDN_FLAGSMITH:-localhost:8000}"
+    required: false
+    secret: false
+  - key: "USE_X_FORWARDED_HOST"
+    label: "USE_X_FORWARDED_HOST"
+    description: ""
+    default: "true"
+    required: false
+    secret: false
+  - key: "DISABLE_INFLUXDB_FEATURES"
+    label: "DISABLE_INFLUXDB_FEATURES"
+    description: ""
+    default: "True"
+    required: false
+    secret: false
+  - key: "ENABLE_ADMIN_ACCESS_USER_PASS"
+    label: "ENABLE_ADMIN_ACCESS_USER_PASS"
+    description: ""
+    default: "true"
+    required: false
+    secret: false
+ports:
+  - 8000
+volumes:
+  []
+healthcheck:
+  service: "flagsmith"
+  command: "CMD-SHELL python -c \"import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/health')\""
+  path: "/health"
+  port: 8000

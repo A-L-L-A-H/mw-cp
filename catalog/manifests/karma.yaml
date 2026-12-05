@@ -1,0 +1,27 @@
+app_id: "karma"
+display_name: "Karma"
+description: "Alert dashboard that merges and filters alerts from one or more Alertmanager instances into a single view."
+icon: "bell"
+category: "monitoring"
+env_schema:
+  - key: "KARMA_ALERTMANAGER"
+    label: "Alertmanager address"
+    description: "Address of the Alertmanager to read alerts from."
+    default: "http://alertmanager:9093"
+    required: false
+    secret: false
+  - key: "ALERTMANAGER_URI"
+    label: "ALERTMANAGER_URI"
+    description: ""
+    default: "${KARMA_ALERTMANAGER}"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  []
+healthcheck:
+  service: "karma"
+  command: "NONE"
+  path: "/health"
+  port: 8080

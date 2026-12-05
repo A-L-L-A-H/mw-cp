@@ -1,0 +1,69 @@
+app_id: "owncloud--mariadb"
+display_name: "ownCloud - mariadb"
+description: "The classic self-hosted file sync and share platform, with MariaDB and Redis for metadata and locking."
+icon: "cloud"
+category: "devtools"
+env_schema:
+  - key: "OWNCLOUD_DOMAIN"
+    label: "Public host"
+    description: "Host name ownCloud accepts requests for, without a scheme."
+    default: "localhost"
+    required: false
+    secret: false
+  - key: "ADMIN_USERNAME"
+    label: "Admin user"
+    description: "Name of the first admin account."
+    default: "admin"
+    required: false
+    secret: false
+  - key: "ADMIN_PASSWORD"
+    label: "Admin password"
+    description: "Password for the first admin account."
+    default: ""
+    required: true
+    secret: true
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled MariaDB user."
+    default: ""
+    required: true
+    secret: true
+  - key: "DB_ROOT_PASSWORD"
+    label: "Database root password"
+    description: "Root password for the bundled MariaDB."
+    default: ""
+    required: true
+    secret: true
+  - key: "MYSQL_ROOT_PASSWORD"
+    label: "MYSQL_ROOT_PASSWORD"
+    description: ""
+    default: "${DB_ROOT_PASSWORD}"
+    required: false
+    secret: false
+  - key: "MYSQL_DATABASE"
+    label: "MYSQL_DATABASE"
+    description: ""
+    default: "owncloud"
+    required: false
+    secret: false
+  - key: "MYSQL_USER"
+    label: "MYSQL_USER"
+    description: ""
+    default: "owncloud"
+    required: false
+    secret: false
+  - key: "MYSQL_PASSWORD"
+    label: "MYSQL_PASSWORD"
+    description: ""
+    default: "${DB_PASSWORD}"
+    required: false
+    secret: false
+ports:
+  - 8080
+volumes:
+  - "/var/lib/mysql"
+healthcheck:
+  service: "mariadb"
+  command: "CMD healthcheck.sh --connect --innodb_initialized"
+  path: "/status.php"
+  port: 8080

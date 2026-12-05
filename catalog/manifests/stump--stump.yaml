@@ -1,0 +1,22 @@
+app_id: "stump--stump"
+display_name: "Stump - stump"
+description: "A comics, manga and digital book server with a web reader and OPDS support."
+icon: "book-open"
+category: "devtools"
+env_schema:
+  - key: "STUMP_CONFIG_DIR"
+    label: "STUMP_CONFIG_DIR"
+    description: ""
+    default: "/config"
+    required: false
+    secret: false
+ports:
+  - 10801
+volumes:
+  - "/config"
+  - "/data"
+healthcheck:
+  service: "stump"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:10801 || wget -q -O /dev/null http://127.0.0.1:10801"
+  path: "/"
+  port: 10801

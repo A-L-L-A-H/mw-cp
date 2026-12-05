@@ -1,0 +1,21 @@
+app_id: "zipkin"
+display_name: "Zipkin"
+description: "A distributed tracing system that collects timing data from your services and shows request traces. This uses in-memory storage, so traces reset when the container restarts."
+icon: "git-branch"
+category: "monitoring"
+env_schema:
+  - key: "JAVA_OPTS"
+    label: "JAVA_OPTS"
+    description: ""
+    default: "-Xms128m -Xmx384m"
+    required: false
+    secret: false
+ports:
+  - 9411
+volumes:
+  []
+healthcheck:
+  service: "zipkin"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:9411/health || curl -fsS -o /dev/null http://127.0.0.1:9411/health"
+  path: "/health"
+  port: 9411

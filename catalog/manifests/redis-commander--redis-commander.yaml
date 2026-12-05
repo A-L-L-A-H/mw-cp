@@ -1,0 +1,33 @@
+app_id: "redis-commander--redis-commander"
+display_name: "Redis Commander - redis-commander"
+description: "A web interface to browse and edit Redis keys. It comes with its own Redis service, and both the Redis password and the web login password are generated for you and shown in the deployment variables."
+icon: "database"
+category: "caches"
+env_schema:
+  - key: "REDIS_HOSTS"
+    label: "REDIS_HOSTS"
+    description: ""
+    default: "local:redis:6379:0:$SERVICE_PASSWORD_REDISCOMMANDER"
+    required: false
+    secret: false
+  - key: "HTTP_USER"
+    label: "HTTP_USER"
+    description: ""
+    default: "admin"
+    required: false
+    secret: false
+  - key: "HTTP_PASSWORD"
+    label: "HTTP_PASSWORD"
+    description: ""
+    default: "$SERVICE_PASSWORD_REDISCOMMANDERUI"
+    required: false
+    secret: false
+ports:
+  - 8081
+volumes:
+  []
+healthcheck:
+  service: "redis-commander"
+  command: "CMD node -e require('http').get({host:'127.0.0.1',port:8081,path:'/',auth:'admin:'+process.env.HTTP_PASSWORD},r=>process.exit(r.statusCode<400?0:1)).on('error',()=>process.exit(1))"
+  path: "/"
+  port: 8081

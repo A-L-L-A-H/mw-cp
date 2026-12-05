@@ -1,0 +1,51 @@
+app_id: "svix--svix"
+display_name: "Svix - svix"
+description: "A webhooks sending service with retries, signatures, a message log and an HTTP API, backed by Postgres and Redis. Create applications and send events through the API with a token signed by your JWT secret."
+icon: "webhook"
+category: "devtools"
+env_schema:
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled Postgres database. Generated once and reused on every redeploy."
+    default: ""
+    required: true
+    secret: true
+  - key: "JWT_SECRET"
+    label: "JWT secret"
+    description: "Signs the API tokens. Changing it invalidates every issued token."
+    default: ""
+    required: true
+    secret: true
+  - key: "WAIT_FOR"
+    label: "WAIT_FOR"
+    description: ""
+    default: "true"
+    required: false
+    secret: false
+  - key: "SVIX_DB_DSN"
+    label: "SVIX_DB_DSN"
+    description: ""
+    default: "postgresql://svix:${DB_PASSWORD}@db:5432/svix"
+    required: false
+    secret: false
+  - key: "SVIX_REDIS_DSN"
+    label: "SVIX_REDIS_DSN"
+    description: ""
+    default: "redis://redis:6379"
+    required: false
+    secret: false
+  - key: "SVIX_JWT_SECRET"
+    label: "SVIX_JWT_SECRET"
+    description: ""
+    default: "${JWT_SECRET}"
+    required: false
+    secret: false
+ports:
+  - 8071
+volumes:
+  []
+healthcheck:
+  service: "svix"
+  command: "CMD-SHELL svix-server healthcheck http://localhost:8071"
+  path: "/api/v1/health/"
+  port: 8071

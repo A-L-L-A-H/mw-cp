@@ -1,0 +1,34 @@
+app_id: "rclone--rclone"
+display_name: "rclone - rclone"
+description: "The rclone remote control web GUI for managing and syncing files across dozens of cloud storage providers."
+icon: "cloud-arrow-up"
+category: "devtools"
+env_schema:
+  - key: "ADMIN_PASSWORD"
+    label: "Web password"
+    description: "Password for the admin user of the web GUI."
+    default: ""
+    required: true
+    secret: true
+  - key: "RCLONE_RC_USER"
+    label: "RCLONE_RC_USER"
+    description: ""
+    default: "admin"
+    required: false
+    secret: false
+  - key: "RCLONE_RC_PASS"
+    label: "RCLONE_RC_PASS"
+    description: ""
+    default: "${ADMIN_PASSWORD}"
+    required: false
+    secret: false
+ports:
+  - 5572
+volumes:
+  - "/config/rclone"
+  - "/data"
+healthcheck:
+  service: "rclone"
+  command: "CMD-SHELL nc -z 127.0.0.1 5572"
+  path: "/"
+  port: 5572

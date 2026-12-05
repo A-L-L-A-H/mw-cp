@@ -1,0 +1,27 @@
+app_id: "matterbridge--matterbridge"
+display_name: "Matterbridge - matterbridge"
+description: "Bridges chat between platforms. The install form carries matterbridge.toml as an editable file with a local API gateway, so you add your own accounts there."
+icon: "chat"
+category: "devtools"
+env_schema:
+  - key: "MATTERBRIDGE_TOKEN"
+    label: "API token"
+    description: "Bearer token for the local API."
+    default: ""
+    required: true
+    secret: true
+  - key: "MATTERBRIDGE_CONFIG"
+    label: "matterbridge.toml"
+    description: "The full Matterbridge configuration, mounted read-only. It holds the API token and chat credentials, so treat it as secret."
+    default: "[api.local] BindAddress = \"0.0.0.0:4242\" Token = \"${MATTERBRIDGE_TOKEN}\" Buffer = 1000 [[gateway]] name = \"local\" enable = true [[gateway.inout]] account = \"api.local\" channel = \"api\""
+    required: true
+    secret: true
+ports:
+  - 4242
+volumes:
+  []
+healthcheck:
+  service: "matterbridge"
+  command: "NONE"
+  path: ""
+  port: 4242

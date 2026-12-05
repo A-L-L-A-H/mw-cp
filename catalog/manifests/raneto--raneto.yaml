@@ -1,0 +1,33 @@
+app_id: "raneto--raneto"
+display_name: "Raneto - raneto"
+description: "A flat file knowledge base that renders a folder of Markdown files as a searchable wiki, packaged by the community maintainers. MIT licensed. Edit pages from the file volume or the built-in editor."
+icon: "book"
+category: "cms"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for logs and schedules."
+    default: "${TZ}"
+    required: false
+    secret: false
+  - key: "PUID"
+    label: "PUID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+  - key: "PGID"
+    label: "PGID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  - "/config"
+healthcheck:
+  service: "raneto"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:3000/"
+  path: "/"
+  port: 3000

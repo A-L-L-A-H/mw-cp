@@ -1,0 +1,28 @@
+app_id: "coredns--coredns"
+display_name: "CoreDNS - coredns"
+description: "Plugin based DNS server on the official image. The install form carries the Corefile as an editable file, so it starts as a caching forwarder with health and readiness endpoints."
+icon: "globe"
+category: "devtools"
+env_schema:
+  - key: "COREDNS_UPSTREAM"
+    label: "Upstream resolvers"
+    description: "Space separated resolvers the forwarder asks."
+    default: "1.1.1.1 9.9.9.9"
+    required: false
+    secret: false
+  - key: "COREDNS_COREFILE"
+    label: "Corefile"
+    description: "The full CoreDNS configuration, mounted read-only."
+    default: ".:1053 { errors health :8080 ready :8181 cache 30 forward . ${COREDNS_UPSTREAM} }"
+    required: false
+    secret: false
+ports:
+  - 8080
+  - 1053
+volumes:
+  []
+healthcheck:
+  service: "coredns"
+  command: "NONE"
+  path: "/health"
+  port: 8080

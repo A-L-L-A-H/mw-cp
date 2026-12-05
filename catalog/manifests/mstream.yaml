@@ -1,0 +1,34 @@
+app_id: "mstream"
+display_name: "mStream"
+description: "A lightweight personal music streaming server with a web player and mobile apps."
+icon: "music-notes"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for logs and schedules."
+    default: "${TZ}"
+    required: false
+    secret: false
+  - key: "PUID"
+    label: "PUID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+  - key: "PGID"
+    label: "PGID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  - "/config"
+  - "/music"
+healthcheck:
+  service: "mstream"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:3000"
+  path: "/"
+  port: 3000

@@ -6,7 +6,45 @@
 
 Provides deployment orchestration, Git builds, Caddy routing, A2A/mesh coordination, ISP controls, and an embedded UI.
 
-## Quick start
+## Quick Start: Minimal VPS Install (PaaS MVP)
+
+> Deploy a production-ready, Coolify-like PaaS on a fresh Linux VPS in ~2 minutes.
+
+### Prerequisites
+
+- Fresh Ubuntu 22.04+/Debian 12+ VPS with root/sudo access
+- Domain name with DNS pointed to the VPS:
+  ```
+  A     @          → <VPS_PUBLIC_IP>
+  CNAME *          → @
+  ```
+
+### One-Command Install
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/A-L-L-A-H/mw-stack/main/scripts/ops/deploy-paas-mvp.sh | \
+  bash -s -- --domain apps.example.com --email ops@example.com
+```
+
+Replace `apps.example.com` with your base domain and `ops@example.com` with your ACME email.
+
+### What Gets Installed
+
+| Service | Purpose |
+|---------|---------|
+| `mw-cp` | Control Plane + Web Console (port 4440) |
+| `mw-rid` | Sovereign OIDC Identity Provider (port 4480) |
+| `postgres` | PostgreSQL 16 (port 5432) |
+| `caddy` | Automatic HTTPS reverse proxy (ports 80/443) |
+| `docker-socket-proxy` | Hardened Docker socket access |
+
+### Post-Install
+
+1. **Open:** `https://paas.apps.example.com` (first visit → create owner account)
+2. **Deploy apps:** Docker image, Git repo, Compose stack, or one-click Templates
+3. **Manage:** `mwctl status`, `mwctl backup-all`, `mwctl rotate-keys`
+
+### Manual Install (Development)
 
 ```bash
 # Via npm wrappers (recommended)
@@ -28,8 +66,8 @@ CGO_ENABLED=0 go test -count=1 ./...
 
 ## Configuration
 
-- **Port:** 3003
-- **Key configuration:** MW_CONTROL_PLANE_ADDR
+- **Port:** 3003 (standalone) / 4440 (in mw-stack)
+- **Key configuration:** `MW_CONTROL_PLANE_ADDR`
 
 ```bash
 docker build -t ghcr.io/a-l-l-a-h/mw-cp:latest .

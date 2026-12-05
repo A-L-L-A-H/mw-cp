@@ -1,0 +1,39 @@
+app_id: "oauth2-proxy"
+display_name: "OAuth2 Proxy"
+description: "Reverse proxy that puts an OAuth2 or OIDC login in front of any upstream. The install form carries oauth2-proxy.cfg as an editable file with a generated cookie secret, so it starts without extra flags."
+icon: "shield-check"
+category: "auth"
+env_schema:
+  - key: "OAUTH2_COOKIE_SECRET"
+    label: "Cookie secret"
+    description: "Key that signs the session cookie, 32 characters."
+    default: ""
+    required: true
+    secret: true
+  - key: "OAUTH2_CLIENT_ID"
+    label: "Client id"
+    description: "OAuth client id from your identity provider."
+    default: "replace-with-client-id"
+    required: false
+    secret: false
+  - key: "OAUTH2_CLIENT_SECRET"
+    label: "Client secret"
+    description: "OAuth client secret from your identity provider, replace the generated value."
+    default: ""
+    required: true
+    secret: true
+  - key: "OAUTH2_PROXY_CONFIG"
+    label: "oauth2-proxy.cfg"
+    description: "The full OAuth2 Proxy configuration, mounted read-only."
+    default: "http_address = \"0.0.0.0:4180\" provider = \"github\" client_id = \"${OAUTH2_CLIENT_ID}\" client_secret = \"${OAUTH2_CLIENT_SECRET}\" cookie_secret = \"${OAUTH2_COOKIE_SECRET}\" cookie_secure = false email_doma"
+    required: true
+    secret: true
+ports:
+  - 4180
+volumes:
+  []
+healthcheck:
+  service: "oauth2-proxy"
+  command: "NONE"
+  path: "/ping"
+  port: 4180

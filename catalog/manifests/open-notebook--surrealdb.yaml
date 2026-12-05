@@ -1,0 +1,45 @@
+app_id: "open-notebook--surrealdb"
+display_name: "Open Notebook - surrealdb"
+description: "An open source, self-hosted alternative to NotebookLM for researching with your own sources, with podcasts and chat. Add model provider keys in the app after install."
+icon: "book"
+category: "ai"
+env_schema:
+  - key: "ENCRYPTION_KEY"
+    label: "Encryption key"
+    description: "Encrypts provider API keys stored in the database. Losing it makes stored keys unreadable."
+    default: ""
+    required: true
+    secret: true
+  - key: "APP_PASSWORD"
+    label: "App password"
+    description: "Password for the web UI and REST API."
+    default: ""
+    required: true
+    secret: true
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled SurrealDB."
+    default: ""
+    required: true
+    secret: true
+  - key: "SURREAL_USER"
+    label: "SURREAL_USER"
+    description: ""
+    default: "root"
+    required: false
+    secret: false
+  - key: "SURREAL_PASS"
+    label: "SURREAL_PASS"
+    description: ""
+    default: "${DB_PASSWORD}"
+    required: false
+    secret: false
+ports:
+  - 8502
+volumes:
+  - "/home/nonroot"
+healthcheck:
+  service: "surrealdb"
+  command: "CMD /surreal isready --endpoint http://127.0.0.1:8000"
+  path: "/health"
+  port: 5055

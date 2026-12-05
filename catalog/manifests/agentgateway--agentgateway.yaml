@@ -1,0 +1,21 @@
+app_id: "agentgateway--agentgateway"
+display_name: "Agentgateway - agentgateway"
+description: "Proxy built for agent traffic that routes MCP, A2A and LLM requests. The install form carries config.yaml as an editable file, so it starts with a listener that answers on port 3000."
+icon: "shuffle"
+category: "ai"
+env_schema:
+  - key: "AGENTGATEWAY_CONFIG"
+    label: "config.yaml"
+    description: "The full Agentgateway configuration, mounted read-only."
+    default: "binds: - port: 3000 listeners: - routes: - policies: directResponse: status: 200 body: agentgateway is up"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  []
+healthcheck:
+  service: "agentgateway"
+  command: "NONE"
+  path: "/"
+  port: 3000

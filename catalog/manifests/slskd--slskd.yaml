@@ -1,0 +1,63 @@
+app_id: "slskd--slskd"
+display_name: "slskd - slskd"
+description: "A modern web client and server for the Soulseek peer to peer network, with a REST API."
+icon: "share-network"
+category: "devtools"
+env_schema:
+  - key: "SLSK_USERNAME"
+    label: "Soulseek username"
+    description: "Your account name on the Soulseek network."
+    default: ""
+    required: true
+    secret: false
+  - key: "SLSK_PASSWORD"
+    label: "Soulseek password"
+    description: "Your password on the Soulseek network."
+    default: ""
+    required: true
+    secret: true
+  - key: "ADMIN_PASSWORD"
+    label: "Web password"
+    description: "Password for the admin user of the web interface."
+    default: ""
+    required: true
+    secret: true
+  - key: "SLSKD_USERNAME"
+    label: "SLSKD_USERNAME"
+    description: ""
+    default: "admin"
+    required: false
+    secret: false
+  - key: "SLSKD_PASSWORD"
+    label: "SLSKD_PASSWORD"
+    description: ""
+    default: "${ADMIN_PASSWORD}"
+    required: false
+    secret: false
+  - key: "SLSKD_SLSK_USERNAME"
+    label: "SLSKD_SLSK_USERNAME"
+    description: ""
+    default: "${SLSK_USERNAME}"
+    required: false
+    secret: false
+  - key: "SLSKD_SLSK_PASSWORD"
+    label: "SLSKD_SLSK_PASSWORD"
+    description: ""
+    default: "${SLSK_PASSWORD}"
+    required: false
+    secret: false
+  - key: "SLSKD_REMOTE_CONFIGURATION"
+    label: "SLSKD_REMOTE_CONFIGURATION"
+    description: ""
+    default: "true"
+    required: false
+    secret: false
+ports:
+  - 5030
+volumes:
+  - "/app"
+healthcheck:
+  service: "slskd"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:5030/health"
+  path: "/health"
+  port: 5030

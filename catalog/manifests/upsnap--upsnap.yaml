@@ -1,0 +1,16 @@
+app_id: "upsnap--upsnap"
+display_name: "UpSnap - upsnap"
+description: "Web dashboard to wake, shut down and ping devices on your network, with scheduled wake ups and per device ports."
+icon: "power"
+category: "devtools"
+env_schema:
+  []
+ports:
+  - 8090
+volumes:
+  - "/app/pb_data"
+healthcheck:
+  service: "upsnap"
+  command: "NONE"
+  path: "/"
+  port: 8090

@@ -1,0 +1,21 @@
+app_id: "paperless-ai"
+display_name: "Paperless-AI"
+description: "Adds automatic tagging, titles and document chat to a Paperless-ngx server using your choice of AI provider. MIT licensed. A setup wizard collects the Paperless address and token."
+icon: "file-text"
+category: "ai"
+env_schema:
+  - key: "PAPERLESS_AI_PORT"
+    label: "PAPERLESS_AI_PORT"
+    description: ""
+    default: "3000"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  - "/app/data"
+healthcheck:
+  service: "paperless-ai"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:3000/health"
+  path: "/"
+  port: 3000

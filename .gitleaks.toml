@@ -1,0 +1,46 @@
+title = "Gitleaks configuration for MoonWitness Control Plane"
+
+[allowlist]
+description = "Allowlist for gitleaks"
+paths = [
+    "internal/buildpack/testdata/",
+    "testdata/",
+    "fixtures/",
+]
+
+[[rules]]
+id = "slack-token"
+description = "Slack Token"
+regex = '''(xox[baprs]-[0-9]{12}-[0-9]{12}-[0-9]{12}-[a-z0-9]{32})'''
+tags = ["slack", "token"]
+
+[[rules]]
+id = "github-pat"
+description = "GitHub Personal Access Token"
+regex = '''(gh[pousr]_[A-Za-z0-9_]{36,255})'''
+tags = ["github", "token"]
+
+[[rules]]
+id = "aws-access-key"
+description = "AWS Access Key ID"
+regex = '''(A3T[A-Z0-9]|AKIA|AGPA|AIDA|AROA|AIPA|ANPA|ANVA|ASIA)[A-Z0-9]{16}'''
+tags = ["aws", "key"]
+
+[[rules]]
+id = "aws-secret-key"
+description = "AWS Secret Access Key"
+regex = '''(?i)aws[_-]?secret[_-]?access[_-]?key[\\s:=]+["']?[A-Za-z0-9/+=]{40}["']?'''
+tags = ["aws", "secret"]
+
+[[rules]]
+id = "generic-api-key"
+description = "Generic High Entropy API Key (40+ chars)"
+regex = '''(?i)(?:api[_-]?key|apikey)[\\s:=]+["']?[a-zA-Z0-9\\-_]{40,}["']?'''
+tags = ["key", "API"]
+entropy = 4.5
+
+[[rules]]
+id = "private-key"
+description = "Private Key"
+regex = '''-----BEGIN (RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----'''
+tags = ["private-key"]

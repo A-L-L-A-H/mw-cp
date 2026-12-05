@@ -1,0 +1,222 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://mw-cp.io/schemas/v1/addon.json",
+  "title": "MoonWitness Addon Manifest v1",
+  "description": "JSON Schema specification for mw-cp v1 declarative addons",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata"
+  ],
+  "properties": {
+    "apiVersion": {
+      "type": "string",
+      "enum": ["mw-cp.io/v1"]
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["Addon"]
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["id", "name", "version"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-_]*[a-z0-9]$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        },
+        "homepage": {
+          "type": "string",
+          "format": "uri"
+        },
+        "category": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "price": {
+      "type": "number",
+      "minimum": 0
+    },
+    "billing_dimension": {
+      "type": "string",
+      "description": "Billing dimension such as per_month, per_user, flat, or usage"
+    },
+    "requires_plan": {
+      "type": "string",
+      "description": "Minimum required tier plan e.g. starter, pro, business, enterprise"
+    },
+    "revenue_share": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Partner revenue share fraction e.g. 0.70 for 70%"
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "target_port"],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "target_port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          },
+          "strip_prefix": {
+            "type": "boolean"
+          },
+          "auth_class": {
+            "type": "string",
+            "enum": ["public", "authenticated", "privileged", "rid_tenant", "web_session"]
+          }
+        }
+      }
+    },
+    "env": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "default": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "secret": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "migrations": {
+      "type": "object",
+      "required": ["engine", "path"],
+      "properties": {
+        "engine": {
+          "type": "string",
+          "enum": ["atlas", "sql", "custom"]
+        },
+        "path": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "scripts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "health_checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["http", "tcp", "exec"]
+          },
+          "path": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          },
+          "command": {
+            "type": "string"
+          },
+          "interval": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "string"
+          },
+          "retries": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "ui_panel": {
+      "type": "object",
+      "required": ["title", "route", "entrypoint"],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "entrypoint": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "route": {
+          "type": "string"
+        },
+        "role_required": {
+          "type": "string"
+        }
+      }
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "signature": {
+      "type": "string"
+    },
+    "public_key": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+app_id: "couchdb--couchdb"
+display_name: "CouchDB - couchdb"
+description: "A document database with an HTTP API, built-in replication and the Fauxton admin console."
+icon: "database"
+category: "databases"
+env_schema:
+  - key: "COUCHDB_USER"
+    label: "Admin user"
+    description: "Name of the CouchDB admin account."
+    default: "${COUCHDB_USER}"
+    required: false
+    secret: false
+  - key: "COUCHDB_PASSWORD"
+    label: "Admin password"
+    description: "Password for the admin account. Fauxton is served at /_utils."
+    default: "${COUCHDB_PASSWORD}"
+    required: true
+    secret: true
+ports:
+  - 5984
+volumes:
+  - "/opt/couchdb/data"
+healthcheck:
+  service: "couchdb"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:5984/_up"
+  path: "/_up"
+  port: 5984

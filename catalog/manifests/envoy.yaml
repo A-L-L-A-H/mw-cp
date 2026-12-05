@@ -1,0 +1,28 @@
+app_id: "envoy"
+display_name: "Envoy Proxy"
+description: "Cloud native edge and service proxy on the official image. The install form carries envoy.yaml as an editable file, so it starts with a working listener instead of exiting on a missing config."
+icon: "shuffle"
+category: "devtools"
+env_schema:
+  - key: "ENVOY_GREETING"
+    label: "Greeting"
+    description: "Text the starter config answers with."
+    default: "envoy is up"
+    required: false
+    secret: false
+  - key: "ENVOY_CONFIG"
+    label: "envoy.yaml"
+    description: "The full Envoy bootstrap configuration, mounted read-only."
+    default: "admin: address: socket_address: address: 0.0.0.0 port_value: 9901 static_resources: listeners: - name: main address: socket_address: address: 0.0.0.0 port_value: 10000 filter_chains: - filters: - name"
+    required: false
+    secret: false
+ports:
+  - 10000
+  - 9901
+volumes:
+  []
+healthcheck:
+  service: "envoy"
+  command: "NONE"
+  path: "/"
+  port: 10000

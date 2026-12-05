@@ -1,0 +1,21 @@
+app_id: "snappymail--snappymail"
+display_name: "SnappyMail - snappymail"
+description: "A fast, light webmail client that connects to your IMAP and SMTP servers."
+icon: "envelope"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for logs and schedules."
+    default: "${TZ}"
+    required: false
+    secret: false
+ports:
+  - 8888
+volumes:
+  - "/snappymail/data"
+healthcheck:
+  service: "snappymail"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:8888"
+  path: "/"
+  port: 8888

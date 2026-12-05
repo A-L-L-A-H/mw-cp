@@ -1,0 +1,39 @@
+app_id: "cleanuparr--cleanuparr"
+display_name: "Cleanuparr - cleanuparr"
+description: "A companion for Sonarr, Radarr and your download client that removes stalled, failed and malicious downloads and cleans up leftovers. GPL-3.0 licensed. Open the web UI and add your arr apps and download client under Settings."
+icon: "broom"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for logs and schedules."
+    default: "${TZ}"
+    required: false
+    secret: false
+  - key: "PORT"
+    label: "PORT"
+    description: ""
+    default: "11011"
+    required: false
+    secret: false
+  - key: "PUID"
+    label: "PUID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+  - key: "PGID"
+    label: "PGID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+ports:
+  - 11011
+volumes:
+  - "/config"
+healthcheck:
+  service: "cleanuparr"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:11011/health"
+  path: "/health"
+  port: 11011

@@ -1,0 +1,69 @@
+app_id: "linkace--linkace"
+display_name: "LinkAce - linkace"
+description: "A self-hosted bookmark archive with tags, lists, link checks and a REST API. GPL-3.0 licensed. Runs on SQLite in one container. On first open, register the admin account; the public address you assign is used as the app URL, so assign the domain before the first visit."
+icon: "link"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for timestamps and scheduled link checks."
+    default: "Etc/UTC"
+    required: false
+    secret: false
+  - key: "APP_KEY"
+    label: "APP_KEY"
+    description: ""
+    default: "base64:$SERVICE_BASE64BYTES_32_APPKEY"
+    required: false
+    secret: false
+  - key: "APP_URL"
+    label: "APP_URL"
+    description: ""
+    default: "${SERVICE_URL_LINKACE:-http://localhost}"
+    required: false
+    secret: false
+  - key: "TRUSTED_PROXIES"
+    label: "TRUSTED_PROXIES"
+    description: ""
+    default: "*"
+    required: false
+    secret: false
+  - key: "TRUSTED_HOSTS"
+    label: "TRUSTED_HOSTS"
+    description: ""
+    default: ".*"
+    required: false
+    secret: false
+  - key: "APP_TIMEZONE"
+    label: "APP_TIMEZONE"
+    description: ""
+    default: "${TZ}"
+    required: false
+    secret: false
+  - key: "DB_CONNECTION"
+    label: "DB_CONNECTION"
+    description: ""
+    default: "sqlite"
+    required: false
+    secret: false
+  - key: "DB_DATABASE"
+    label: "DB_DATABASE"
+    description: ""
+    default: "/app/storage/app/linkace.sqlite"
+    required: false
+    secret: false
+  - key: "LOG_CHANNEL"
+    label: "LOG_CHANNEL"
+    description: ""
+    default: "stderr"
+    required: false
+    secret: false
+ports:
+  - 80
+volumes:
+  - "/app/storage"
+healthcheck:
+  service: "linkace"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:80/ || wget -q -O /dev/null http://127.0.0.1:80/"
+  path: "/"
+  port: 80

@@ -1,0 +1,45 @@
+app_id: "voidauth--voidauth"
+display_name: "VoidAuth - voidauth"
+description: "A self-hosted single sign-on and identity provider with OIDC, passkeys, user invitations and self-service profiles, backed by Postgres. Create the first admin from the invitation link printed in the container log."
+icon: "shield"
+category: "auth"
+env_schema:
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled Postgres database. Generated once and reused on every redeploy."
+    default: "${DB_PASSWORD}"
+    required: true
+    secret: true
+  - key: "STORAGE_KEY"
+    label: "Storage key"
+    description: "Encrypts secrets stored in the database. Changing it makes stored secrets unreadable."
+    default: "${STORAGE_KEY}"
+    required: true
+    secret: true
+  - key: "APP_URL"
+    label: "APP_URL"
+    description: ""
+    default: "${SERVICE_URL_VOIDAUTH:-http://localhost:3000}"
+    required: false
+    secret: false
+  - key: "DB_ADAPTER"
+    label: "DB_ADAPTER"
+    description: ""
+    default: "postgres"
+    required: false
+    secret: false
+  - key: "DB_HOST"
+    label: "DB_HOST"
+    description: ""
+    default: "db"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  - "/app/config"
+healthcheck:
+  service: "voidauth"
+  command: "CMD-SHELL wget -q -O /dev/null http://127.0.0.1:3000/ || curl -fsS -o /dev/null http://127.0.0.1:3000/"
+  path: "/"
+  port: 3000

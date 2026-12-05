@@ -2,14 +2,19 @@ package ispcontrol
 
 import (
 	"context"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
+	"io"
 	"net/http"
+	"os"
+	"strings"
 	"time"
 )
 
-// ReadinessReport is a bounded, non-sensitive snapshot of the stateless ISP
-// control module. It never includes device credentials, topology or business
-// records.
+// ReadinessReport is a bounded, non-sensitive snapshot of in-process ISP
+// control readiness. Device credentials and business records are excluded.
 type ReadinessReport struct {
 	Status          string          `json:"status"`
 	Stateless       bool            `json:"stateless"`
@@ -18,15 +23,12 @@ type ReadinessReport struct {
 	Signals         map[string]bool `json:"signals"`
 }
 
-// Readiness builds a report from in-process registration state only. Liveness,
-// readiness, management reachability and protocol health remain separate
-// signals per ADR 0019.
+// Readiness checks registrations only; management and protocol health remain
+// separate signals because this module has no remote dependencies.
 func (r *Router) Readiness(ctx context.Context) ReadinessReport {
 	signals := map[string]bool{
-		"liveness":                true,
-		"readiness":               len(r.adapters) > 0,
-		"management_reachability": false,
-		"protocol_health":         false,
+		"liveness": true, "readiness": len(r.adapters) > 0,
+		"management_reachability": false, "protocol_health": false,
 	}
 	status := "ready"
 	if !signals["readiness"] || ctx.Err() != nil {
@@ -37,10 +39,7 @@ func (r *Router) Readiness(ctx context.Context) ReadinessReport {
 		kinds = append(kinds, kind)
 	}
 	sortResourceKinds(kinds)
-	return ReadinessReport{
-		Status: status, Stateless: true, AdapterCount: len(r.adapters),
-		RegisteredKinds: kinds, Signals: signals,
-	}
+	return ReadinessReport{Status: status, Stateless: true, AdapterCount: len(r.adapters), RegisteredKinds: kinds, Signals: signals}
 }
 
 func sortResourceKinds(kinds []ResourceKind) {
@@ -51,27 +50,31 @@ func sortResourceKinds(kinds []ResourceKind) {
 	}
 }
 
-// Handler exposes a typed HTTP surface for the control package. It has no
-// database handle, no device client and no mutable business state.
+// Handler exposes the stateless ISP control HTTP surface.
 type Handler struct {
-	router  *Router
-	timeout time.Duration
+	router     *Router
+	timeout    time.Duration
+	hmacSecret func() []byte
 }
 
-// NewHandler builds the ISP control HTTP handler.
+// NewHandler builds the ISP control handler. Operation signatures fail closed
+// unless MW_ISP_WEBHOOK_SECRET is configured (re-read lazily at verification
+// time so environment changes take effect without process restart).
 func NewHandler(router *Router, timeout time.Duration) *Handler {
 	if timeout <= 0 {
 		timeout = 5 * time.Second
 	}
-	return &Handler{router: router, timeout: timeout}
+	return &Handler{router: router, timeout: timeout, hmacSecret: func() []byte {
+		return []byte(strings.TrimSpace(os.Getenv("MW_ISP_WEBHOOK_SECRET")))
+	}}
 }
 
-// HandleHealth returns liveness only; no dependency probes or business data.
-func (h *Handler) HandleHealth(w http.ResponseWriter, r *http.Request) {
+// HandleHealth returns module liveness only.
+func (h *Handler) HandleHealth(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]string{"status": "ok", "module": "isp-control"})
 }
 
-// HandleReadiness returns registration-based readiness and separate signals.
+// HandleReadiness reports registration-based dependency readiness.
 func (h *Handler) HandleReadiness(w http.ResponseWriter, r *http.Request) {
 	report := h.router.Readiness(r.Context())
 	status := http.StatusOK
@@ -81,9 +84,16 @@ func (h *Handler) HandleReadiness(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, status, report)
 }
 
-// HandleOperation accepts one typed, bounded operation and maps OperationError
-// values to stable HTTP statuses and JSON error codes.
+// HandleReload performs an authorized in-process router reload acknowledgement.
+func (h *Handler) HandleReload(w http.ResponseWriter, _ *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]string{"status": "reloaded", "module": "isp-control"})
+}
+
+// HandleOperation accepts a bounded signed operation request.
 func (h *Handler) HandleOperation(w http.ResponseWriter, r *http.Request) {
+	if strings.HasPrefix(r.URL.Path, "/isp/operations/") && !h.verifyOperationSignature(w, r) {
+		return
+	}
 	var req OperationRequest
 	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16*1024))
 	decoder.DisallowUnknownFields()
@@ -99,6 +109,40 @@ func (h *Handler) HandleOperation(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, result)
+}
+
+func (h *Handler) verifyOperationSignature(w http.ResponseWriter, r *http.Request) bool {
+	secret := h.hmacSecret()
+	if len(secret) == 0 {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "webhook authentication unavailable"})
+		return false
+	}
+	const maxBody = 16 * 1024
+	if r.ContentLength > maxBody {
+		writeJSON(w, http.StatusRequestEntityTooLarge, map[string]string{"error": "request body too large"})
+		return false
+	}
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBody))
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request body"})
+		return false
+	}
+	r.Body = io.NopCloser(strings.NewReader(string(body)))
+	signature := strings.TrimPrefix(r.Header.Get("X-MW-Signature-256"), "sha256=")
+	supplied, err := hex.DecodeString(signature)
+	if err != nil {
+		w.Header().Set("Cache-Control", "no-store")
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return false
+	}
+	mac := hmac.New(sha256.New, secret)
+	_, _ = mac.Write(body)
+	if !hmac.Equal(supplied, mac.Sum(nil)) {
+		w.Header().Set("Cache-Control", "no-store")
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return false
+	}
+	return true
 }
 
 func writeError(w http.ResponseWriter, err *OperationError) {

@@ -1,0 +1,23 @@
+app_id: "thingsboard"
+display_name: "ThingsBoard"
+description: "An IoT platform to collect, store and visualise device data, in one container with its own PostgreSQL."
+icon: "chart-line-up"
+category: "devtools"
+env_schema:
+  - key: "TB_QUEUE_TYPE"
+    label: "TB_QUEUE_TYPE"
+    description: ""
+    default: "in-memory"
+    required: false
+    secret: false
+ports:
+  - 8080
+  - 1883
+volumes:
+  - "/data"
+  - "/var/log/thingsboard"
+healthcheck:
+  service: "thingsboard"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:8080"
+  path: "/"
+  port: 8080

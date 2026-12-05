@@ -1,0 +1,63 @@
+app_id: "jellystat"
+display_name: "Jellystat"
+description: "A statistics and history dashboard for Jellyfin with watch time, library and user insights, backed by Postgres. MIT licensed. Create the admin user on first open, then add your Jellyfin URL and an API key."
+icon: "chart-bar"
+category: "monitoring"
+env_schema:
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled Postgres database."
+    default: ""
+    required: true
+    secret: true
+  - key: "JWT_SECRET"
+    label: "JWT secret"
+    description: "Signs login tokens. Changing it signs every user out."
+    default: "${JWT_SECRET}"
+    required: true
+    secret: true
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for statistics and schedules."
+    default: "${TZ}"
+    required: false
+    secret: false
+  - key: "POSTGRES_USER"
+    label: "POSTGRES_USER"
+    description: ""
+    default: "jellystat"
+    required: false
+    secret: false
+  - key: "POSTGRES_PASSWORD"
+    label: "POSTGRES_PASSWORD"
+    description: ""
+    default: "${DB_PASSWORD}"
+    required: false
+    secret: false
+  - key: "POSTGRES_IP"
+    label: "POSTGRES_IP"
+    description: ""
+    default: "db"
+    required: false
+    secret: false
+  - key: "POSTGRES_PORT"
+    label: "POSTGRES_PORT"
+    description: ""
+    default: "5432"
+    required: false
+    secret: false
+  - key: "POSTGRES_DB"
+    label: "POSTGRES_DB"
+    description: ""
+    default: "jellystat"
+    required: false
+    secret: false
+ports:
+  - 3000
+volumes:
+  - "/app/backend/backup-data"
+healthcheck:
+  service: "jellystat"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:3000/auth/isConfigured || wget -q -O /dev/null http://127.0.0.1:3000/auth/isConfigured"
+  path: "/auth/isConfigured"
+  port: 3000

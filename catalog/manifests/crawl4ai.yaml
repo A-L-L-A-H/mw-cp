@@ -1,0 +1,27 @@
+app_id: "crawl4ai"
+display_name: "Crawl4AI"
+description: "An open source web crawler API that turns pages into clean Markdown and structured data for LLM pipelines, with a built-in playground and MCP endpoint. API calls need the generated token as a Bearer header."
+icon: "spider"
+category: "ai"
+env_schema:
+  - key: "API_TOKEN"
+    label: "API token"
+    description: "Send it as a Bearer token on every API call except /health."
+    default: ""
+    required: true
+    secret: true
+  - key: "CRAWL4AI_API_TOKEN"
+    label: "CRAWL4AI_API_TOKEN"
+    description: ""
+    default: "${API_TOKEN}"
+    required: false
+    secret: false
+ports:
+  - 11235
+volumes:
+  []
+healthcheck:
+  service: "crawl4ai"
+  command: "CMD curl -f http://localhost:11235/health"
+  path: "/health"
+  port: 11235

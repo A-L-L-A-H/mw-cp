@@ -1,0 +1,33 @@
+app_id: "open-notebook"
+display_name: "Open Notebook"
+description: "An open source, self-hosted alternative to NotebookLM for researching with your own sources, with podcasts and chat. Add model provider keys in the app after install."
+icon: "book"
+category: "ai"
+env_schema:
+  - key: "ENCRYPTION_KEY"
+    label: "Encryption key"
+    description: "Encrypts provider API keys stored in the database. Losing it makes stored keys unreadable."
+    default: ""
+    required: true
+    secret: true
+  - key: "APP_PASSWORD"
+    label: "App password"
+    description: "Password for the web UI and REST API."
+    default: ""
+    required: true
+    secret: true
+  - key: "DB_PASSWORD"
+    label: "Database password"
+    description: "Password for the bundled SurrealDB."
+    default: ""
+    required: true
+    secret: true
+ports:
+  - 8502
+volumes:
+  []
+healthcheck:
+  service: "open-notebook"
+  command: ""
+  path: "/health"
+  port: 5055

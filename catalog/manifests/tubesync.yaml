@@ -1,0 +1,52 @@
+app_id: "tubesync"
+display_name: "TubeSync"
+description: "Syncs chosen video channels and playlists to local storage on a schedule and keeps media library files tidy."
+icon: "download-simple"
+category: "devtools"
+env_schema:
+  - key: "TZ"
+    label: "Time zone"
+    description: "IANA time zone for logs and schedules."
+    default: "${TZ}"
+    required: false
+    secret: false
+  - key: "ADMIN_PASSWORD"
+    label: "Web password"
+    description: "Password for the admin user of the web interface."
+    default: ""
+    required: true
+    secret: true
+  - key: "PUID"
+    label: "PUID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+  - key: "PGID"
+    label: "PGID"
+    description: ""
+    default: "1000"
+    required: false
+    secret: false
+  - key: "HTTP_USER"
+    label: "HTTP_USER"
+    description: ""
+    default: "admin"
+    required: false
+    secret: false
+  - key: "HTTP_PASS"
+    label: "HTTP_PASS"
+    description: ""
+    default: "${ADMIN_PASSWORD}"
+    required: false
+    secret: false
+ports:
+  - 4848
+volumes:
+  - "/config"
+  - "/downloads"
+healthcheck:
+  service: "tubesync"
+  command: "CMD-SHELL curl -fsS -o /dev/null http://127.0.0.1:4848/healthcheck"
+  path: "/healthcheck"
+  port: 4848
