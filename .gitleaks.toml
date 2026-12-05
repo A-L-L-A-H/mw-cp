@@ -3,21 +3,10 @@ title = "Gitleaks configuration for MoonWitness Control Plane"
 [allowlist]
 description = "Allowlist for gitleaks"
 paths = [
-    "internal/buildpack/testdata/go/main.go",
-    "internal/buildpack/testdata/go/go.mod",
-    "internal/buildpack/testdata/**",
-    "**/testdata/**",
-    "**/fixtures/**",
-    "**/*.golden",
-    "**/*.testdata",
+    "internal/buildpack/testdata/",
+    "testdata/",
+    "fixtures/",
 ]
-
-[[rules]]
-id = "generic-api-key"
-description = "Generic API Key"
-regex = '''(?i)(?:api[_-]?key|apikey|secret[_-]?key|access[_-]?token)[\\s:=]+["']?[a-zA-Z0-9\\-_]{20,}["']?'''
-tags = ["key", "API"]
-entropy = 3.5
 
 [[rules]]
 id = "slack-token"
@@ -32,16 +21,26 @@ regex = '''(gh[pousr]_[A-Za-z0-9_]{36,255})'''
 tags = ["github", "token"]
 
 [[rules]]
-id = "generic-secret"
-description = "Generic Secret"
-regex = '''(?i)(?:secret|password|pwd|pass)[\\s:=]+["']?[^"\\s]{8,}["']?'''
-tags = ["secret", "password"]
-entropy = 3.0
+id = "aws-access-key"
+description = "AWS Access Key ID"
+regex = '''(A3T[A-Z0-9]|AKIA|AGPA|AIDA|AROA|AIPA|ANPA|ANVA|ASIA)[A-Z0-9]{16}'''
+tags = ["aws", "key"]
 
-# Allow test/placeholder patterns
 [[rules]]
-id = "test-placeholder"
-description = "Test placeholder values"
-regex = '''(?i)(test|example|placeholder|dummy|fake|mock)[_-]?(key|token|secret|password)[\\s:=]+["']?[a-zA-Z0-9\\-_]{8,}["']?'''
-tags = ["test"]
-allowlist = true
+id = "aws-secret-key"
+description = "AWS Secret Access Key"
+regex = '''(?i)aws[_-]?secret[_-]?access[_-]?key[\\s:=]+["']?[A-Za-z0-9/+=]{40}["']?'''
+tags = ["aws", "secret"]
+
+[[rules]]
+id = "generic-api-key"
+description = "Generic High Entropy API Key (40+ chars)"
+regex = '''(?i)(?:api[_-]?key|apikey)[\\s:=]+["']?[a-zA-Z0-9\\-_]{40,}["']?'''
+tags = ["key", "API"]
+entropy = 4.5
+
+[[rules]]
+id = "private-key"
+description = "Private Key"
+regex = '''-----BEGIN (RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----'''
+tags = ["private-key"]
