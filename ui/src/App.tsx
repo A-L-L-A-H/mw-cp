@@ -56,6 +56,13 @@ function ViewContent() {
     setView(getCurrentView());
   }, []);
 
+  // First run: no owner yet — send the user straight to the setup form.
+  useEffect(() => {
+    if (!isLoading && authStatus?.setupRequired && getCurrentView() !== "setup") {
+      navigateTo("setup");
+    }
+  }, [isLoading, authStatus?.setupRequired]);
+
   // Guard protected views
   const isAuthenticated = !!viewer && viewer.authClass === "web_session";
   const protectedViews: View[] = ["status", "deploy", "domains", "health", "rollback"];
