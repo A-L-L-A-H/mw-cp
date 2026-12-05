@@ -1,4 +1,4 @@
-FROM node:22-alpine AS ui-builder
+FROM node:26-alpine AS ui-builder
 WORKDIR /app/ui
 COPY ui/package.json ui/package-lock.json ./
 RUN npm ci
@@ -25,14 +25,27 @@ RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /mw-cp ./cmd
 
 FROM debian:12-slim
 
+# Install docker.io + docker-compose-plugin from Docker's official apt repo
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates \
-    tzdata \
-    git \
-    openssh-client \
-    docker.io \
-    docker-compose-plugin \
-    curl \
+        ca-certificates \
+        curl \
+        gnupg \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN install -m 0755 -d /etc/apt/keyrings \
+    && curl -fsSL https://download.docker.com/linux/debian/gpg -o /tmp/docker.gpg \
+    && gpg --batch --yes --dearmor -o /etc/apt/keyrings/docker.gpg /tmp/docker.gpg \
+    && rm /tmp/docker.gpg \
+    && chmod 0644 /etc/apt/keyrings/docker.gpg \
+    && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian bookworm stable" > /etc/apt/sources.list.d/docker.list \
+    && apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        tzdata \
+        git \
+        openssh-client \
+        docker.io \
+        docker-compose-plugin \
+        curl \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
