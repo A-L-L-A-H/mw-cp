@@ -89,6 +89,19 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      # The security job MUST use the same Go toolchain as the module. govulncheck
+      # probes the `go` command with GO111MODULE=off (see x/tools internal/gocommand
+      # version.go), which bypasses the Go 1.21+ `toolchain` directive. Without this
+      # step the probe reports the runner's default Go (1.25.x) while `go list`
+      # switches to go1.27.4, so the go1.27.4 stdlib is type-checked at language
+      # level go1.25 and fails with "requires go1.27 or later".
+      - name: Set up Go
+        uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
+        with:
+          go-version-file: go.mod
+          check-latest: true
+          cache: true
+
       - name: Install pinned gitleaks CLI
         shell: bash
         run: |
@@ -119,6 +132,7 @@ jobs:
 
       - name: govulncheck
         run: |
+          go version
           go install golang.org/x/vuln/cmd/govulncheck@latest
           "$(go env GOPATH)/bin/govulncheck" ./...
 
