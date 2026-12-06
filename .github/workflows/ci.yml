@@ -31,7 +31,7 @@ jobs:
           cache-dependency-path: go.sum
 
       - name: Fix replace directive for CI
-        run: go mod edit -replace github.com/moonwitness/rid-sdk-go=../mw-rid-go
+        run: go mod edit -replace github.com/moonwitness/rid-sdk-go=./mw-rid-go
 
       - name: Download dependencies
         run: go mod download
@@ -52,6 +52,24 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           path: mw-stack
       - name: Verify stack
-        run: ./scripts/verify-stack.sh .env.example
+        run: |
+          cd mw-stack
+          # Ensure required env vars for verification
+          export MW_AI_RUNTIME_TOKEN="test-runtime-token"
+          export MW_DOMAIN="mw.test"
+          export MW_API_SECRET="x"
+          export MW_JWT_SECRET="x"
+          export MW_ENCRYPTION_KEY="x"
+          export MW_SESSION_SECRET="x"
+          export RID_BOOTSTRAP_SECRET="x"
+          export POSTGRES_DB="mw_platform"
+          export POSTGRES_USER="moonwitness"
+          export POSTGRES_PASSWORD="x"
+          export MW_DB_CP_PASSWORD="x"
+          export MW_DB_RID_PASSWORD="x"
+          export MW_DB_AI_PASSWORD="x"
+          export MW_IMAGE_TAG="1.0.0"
+          export MW_IMAGE_REGISTRY="localhost:5000"
+          ./scripts/verify-stack.sh .env.example
         working-directory: mw-stack
 
