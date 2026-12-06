@@ -18,6 +18,29 @@ const validCatalogJSON = `{
   "keys": {"openai": "OPENAI_API_KEY", "openrouter": "OPENROUTER_API_KEY"}
 }`
 
+// A provider name the engine has no adapter for must fail at load time in
+// both CP and the runtime, not on the first request that happens to use it.
+func TestParseCatalogRejectsUnsupportedProvider(t *testing.T) {
+	raw := strings.Replace(validCatalogJSON, `"provider": "openai"`, `"provider": "not-a-bifrost-provider"`, 1)
+	_, err := ParseCatalog([]byte(raw))
+	if err == nil {
+		t.Fatal("expected an error for an unsupported provider")
+	}
+	if !strings.Contains(err.Error(), "not-a-bifrost-provider") {
+		t.Fatalf("error should name the provider, got %v", err)
+	}
+
+	// The same rule applies to a credential declaration with no deployment.
+	// This is the mistake that silently leaves a provider unconfigured.
+	raw = strings.Replace(validCatalogJSON,
+		`"keys": {"openai": "OPENAI_API_KEY"`,
+		`"keys": {"imaginary": "IMAGINARY_API_KEY", "openai": "OPENAI_API_KEY"`, 1)
+	_, err = ParseCatalog([]byte(raw))
+	if err == nil || !strings.Contains(err.Error(), "imaginary") {
+		t.Fatalf("expected the unknown key provider to be rejected, got %v", err)
+	}
+}
+
 func TestParseCatalogAcceptsValidDocument(t *testing.T) {
 	catalog, err := ParseCatalog([]byte(validCatalogJSON))
 	if err != nil {

@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"github.com/maximhq/bifrost/core/schemas"
 )
 
 // The MW AI runtime is a thin execution layer over Bifrost (Apache-2.0, Go).
@@ -110,6 +112,25 @@ func (c *Catalog) Validate() error {
 			return fmt.Errorf("deployments[%d] (%s) has no model", i, deployment.Alias)
 		}
 	}
+	// A provider name the engine has no adapter for is a configuration error,
+	// not a runtime surprise. Validate here so both CP and the runtime reject
+	// the same catalog before any request is served.
+	for i, deployment := range c.Deployments {
+		if !IsKnownProvider(deployment.Provider) {
+			return fmt.Errorf("deployments[%d] (%s): Bifrost has no provider %q", i, deployment.Alias, deployment.Provider)
+		}
+	}
+	keyProviders := make([]string, 0, len(c.Keys))
+	for provider := range c.Keys {
+		keyProviders = append(keyProviders, provider)
+	}
+	sort.Strings(keyProviders)
+	for _, provider := range keyProviders {
+		if !IsKnownProvider(provider) {
+			return fmt.Errorf("keys: Bifrost has no provider %q", provider)
+		}
+	}
+
 	for _, required := range RequiredAliases {
 		if len(c.DeploymentsFor(required)) == 0 {
 			return fmt.Errorf("required alias %q has no deployments", required)
@@ -119,6 +140,25 @@ func (c *Catalog) Validate() error {
 		return fmt.Errorf("%w: %s", ErrUnsafeFree, strings.Join(unsafe, ", "))
 	}
 	return nil
+}
+
+// knownProviders is the set of adapters Bifrost actually ships. Custom
+// providers are a separate Bifrost feature that needs extra configuration our
+// catalog does not express, so they are deliberately not accepted here.
+var knownProviders = func() map[string]struct{} {
+	out := make(map[string]struct{}, len(schemas.StandardProviders))
+	for _, provider := range schemas.StandardProviders {
+		out[string(provider)] = struct{}{}
+	}
+	return out
+}()
+
+// IsKnownProvider reports whether Bifrost ships an adapter for name. Both CP
+// and the runtime use it so they reject the same catalog, not just their own
+// slice of it.
+func IsKnownProvider(name string) bool {
+	_, ok := knownProviders[name]
+	return ok
 }
 
 // unsafeFree reports every non-free path reachable from the free alias: a

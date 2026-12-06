@@ -37,6 +37,22 @@ const aiSafeCatalog = `{
   }
 }`
 
+// CP and the runtime must agree on which provider names are valid. Otherwise
+// CP reports a healthy plane that the runtime refuses to start.
+func TestUnsupportedProviderIsRejected(t *testing.T) {
+	raw := strings.Replace(aiSafeCatalog, `"provider": "gemini"`, `"provider": "not-a-bifrost-provider"`, 1)
+	if _, err := loadAICatalog(writeAICatalog(t, raw)); err == nil {
+		t.Fatal("expected an unsupported deployment provider to be rejected")
+	} else if !strings.Contains(err.Error(), "not-a-bifrost-provider") {
+		t.Fatalf("error should name the provider, got %v", err)
+	}
+
+	raw = strings.Replace(aiSafeCatalog, `"keys": {`, `"keys": {"imaginary": "AI_TEST_KEY",`, 1)
+	if _, err := loadAICatalog(writeAICatalog(t, raw)); err == nil {
+		t.Fatal("expected an unsupported key provider to be rejected")
+	}
+}
+
 func TestParseAICatalogExtractsAliasesAndProviders(t *testing.T) {
 	catalog, err := loadAICatalog(writeAICatalog(t, aiSafeCatalog))
 	if err != nil {

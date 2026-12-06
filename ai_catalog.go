@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"moonwitness-control-plane/airuntime"
 )
 
 // The AI catalog is the MW AI runtime configuration. MW CP reads it to know
@@ -138,6 +140,11 @@ func parseAICatalog(raw []byte, path string) (*aiCatalog, error) {
 		if provider == "" {
 			return nil, &aiCatalogError{msg: fmt.Sprintf("deployments[%d] (%s) has no provider", i, alias)}
 		}
+		// CP and the runtime must reject the same catalog. Without this,
+		// CP would report a healthy AI plane that the runtime refuses to start.
+		if !airuntime.IsKnownProvider(provider) {
+			return nil, &aiCatalogError{msg: fmt.Sprintf("deployments[%d] (%s): Bifrost has no provider %q", i, alias, provider)}
+		}
 		if model == "" {
 			return nil, &aiCatalogError{msg: fmt.Sprintf("deployments[%d] (%s) has no model", i, alias)}
 		}
@@ -156,6 +163,16 @@ func parseAICatalog(raw []byte, path string) (*aiCatalog, error) {
 	}
 	for alias, targets := range doc.Fallbacks {
 		catalog.Fallbacks[strings.TrimSpace(alias)] = append([]string{}, targets...)
+	}
+	keyProviders := make([]string, 0, len(doc.Keys))
+	for provider := range doc.Keys {
+		keyProviders = append(keyProviders, provider)
+	}
+	sort.Strings(keyProviders)
+	for _, provider := range keyProviders {
+		if !airuntime.IsKnownProvider(provider) {
+			return nil, &aiCatalogError{msg: fmt.Sprintf("keys: Bifrost has no provider %q", provider)}
+		}
 	}
 
 	if err := catalog.validate(); err != nil {
