@@ -122,6 +122,15 @@ var controlPlaneRouteMatrix = []controlPlaneRoute{
 	{pattern: "/isp/operations/plan", family: "isp-control", access: accessAuthenticated, methods: []string{http.MethodPost}},
 	{pattern: "/isp/admin/reload", family: "isp-control", access: accessPrivileged, methods: []string{http.MethodPost}},
 	{pattern: "/a2a/delegate", family: "a2a-federation", access: accessA2APeer, methods: []string{http.MethodPost}},
+	// AI plane: MW CP is the only authorized entry point for AI requests.
+	// Machine clients use the service bearer token; the browser console uses
+	// its session cookie on /api/ai/console/* (see NewPaasUIHandler).
+	{pattern: "/api/ai/v1/chat/completions", family: "ai-plane", access: accessAuthenticated, methods: []string{http.MethodPost}},
+	{pattern: "/api/ai/v1/embeddings", family: "ai-plane", access: accessAuthenticated, methods: []string{http.MethodPost}},
+	{pattern: "/api/ai/models", family: "ai-plane", access: accessAuthenticated, methods: []string{http.MethodGet}},
+	{pattern: "/api/ai/status", family: "ai-plane", access: accessAuthenticated, methods: []string{http.MethodGet}},
+	{pattern: "/api/ai/providers", family: "ai-plane", access: accessAuthenticated, methods: []string{http.MethodGet}},
+	{pattern: "/api/ai/usage", family: "ai-plane", access: accessAuthenticated, methods: []string{http.MethodGet}},
 }
 
 func controlPlaneAccessForPattern(pattern string) (controlPlaneAccess, bool) {
@@ -276,7 +285,7 @@ func Serve() {
 	if uiAddr := strings.TrimSpace(os.Getenv("MW_PAAS_UI_ADDR")); uiAddr != "" {
 		uiSrv = &http.Server{
 			Addr:    uiAddr,
-			Handler: NewPaasUIHandler(paasMgr, adminToken),
+			Handler: NewPaasUIHandler(paasMgr, adminToken, newAIPlaneFromEnv()),
 		}
 		go func() {
 			log.Printf("paas web console listening on %s", uiAddr)
@@ -377,58 +386,67 @@ func buildMux(db *sql.DB, dockerBin, adminToken string) http.Handler {
 	baseDomain := env("MW_PAAS_BASE_DOMAIN", "moonwitness.app")
 	domains := newCustomDomainRegistry(baseDomain, nil)
 	commercial := newPaasCommercialHandler("", "", newCLIDockerDriver(dockerBin, os.Getenv("DOCKER_HOST")), domains)
+	// The AI plane owns the public aliases and the MW Free policy, and proxies
+	// authorized requests to the internal LiteLLM runtime.
+	aiRuntime := newAIPlaneFromEnv()
 
 	raw := map[string]http.HandlerFunc{
-		"/health":                   handleHealth(db, dockerBin),
-		"/mesh/status":              handleMeshStatus(NewMeshManagerFromEnv(dockerBin)),
-		"/services":                 handleServices(dockerBin),
-		"/services/":                handleService(dockerBin),
-		"/deploy":                   handleDeploy(db, dockerBin),
-		"/api/services":             handleApiServices(db),
-		"/api/services/":            handleApiService(db),
-		"/api/deploy":               handleApiDeploy(db, dockerBin),
-		"/api/deployments":          handleApiDeployments(db),
-		"/api/deployments/":         handleApiDeployment(db),
-		"/api/containers/":          handleContainerSubroutes(dockerBin),
-		"/paas/node/metrics":        paasMgr.handleNodeMetrics(),
-		"/paas/metrics":             paasMgr.handleNodeMetrics(),
-		"/paas/host/services":       paasMgr.handleHostServices(),
-		"/paas/system/update":       updater.handleStatus(),
-		"/paas/system/update/apply": updater.handleApply(),
-		"/paas/templates":           paasMgr.handleTemplates(),
-		"/paas/templates/deploy":    commercial.handleTemplateDeploy(),
-		"/paas/quotas/apply":        commercial.handleApplyQuotas(),
-		"/paas/quotas/":             commercial.handleTenantQuotas(),
-		"/paas/usage/":              commercial.handleTenantUsage(),
-		"/paas/caddy/ask":           commercial.domains.HandleCaddyAsk(),
-		"/paas/caddy/ask/":          commercial.domains.HandleCaddyAskPathToken(env("MW_CADDY_ASK_TOKEN", ""), env("MW_CONTROL_SUBNET", "172.18.0.0/16")),
-		"/paas/apps":                paasMgr.handleApps(),
-		"/paas/apps/deploy":         paasMgr.handleDeploy(),
-		"/paas/apps/deploy-compose": paasMgr.handleComposeDeploy(),
-		"/paas/apps/":               paasMgr.handleAppSubroutes(),
-		"/paas/backups/postgres":    paasMgr.handleBackupPostgres(),
-		"/paas/backups":             paasMgr.handleListBackups(),
-		"/paas/backups/restore":     paasMgr.handleRestoreBackup(),
-		"/paas/cluster/nodes":       paasMgr.handleClusterNodes(),
-		"/paas/cluster/nodes/join":  paasMgr.handleClusterJoin(),
-		"/paas/cluster/ha/status":   paasMgr.handleHAStatus(),
-		"/paas/apps/deploy-git":     paasMgr.handleGitDeploy(),
-		"/paas/apps/preview":        paasMgr.handlePreviewDeploy(),
-		"/paas/webhooks/github/":    paasMgr.handleGitHubWebhook(),
-		"/agent/caddy/reconcile":    paasMgr.handleAgentCaddyReconcile(),
-		"/agent/metrics":            paasMgr.handleAgentMetrics(),
-		"/agent/containers":         paasMgr.handleAgentContainers(),
-		"/agent/containers/":        paasMgr.handleAgentContainerSubroutes(),
-		"/agent/containers/run":     paasMgr.handleAgentContainerRun(),
-		"/agent/compose/up":         paasMgr.handleAgentComposeUp(),
-		"/agent/git/deploy":         paasMgr.handleAgentGitDeploy(),
-		"/agent/dns/verify":         paasMgr.handleAgentDnsVerify(),
-		"/isp/health":               ispHandler.HandleHealth,
-		"/isp/readiness":            ispHandler.HandleReadiness,
-		"/isp/operations/inspect":   ispHandler.HandleOperation,
-		"/isp/operations/plan":      ispHandler.HandleOperation,
-		"/isp/admin/reload":         ispHandler.HandleReload,
-		"/a2a/delegate":             a2aMgr.HandleDelegate(),
+		"/health":                     handleHealth(db, dockerBin),
+		"/mesh/status":                handleMeshStatus(NewMeshManagerFromEnv(dockerBin)),
+		"/services":                   handleServices(dockerBin),
+		"/services/":                  handleService(dockerBin),
+		"/deploy":                     handleDeploy(db, dockerBin),
+		"/api/services":               handleApiServices(db),
+		"/api/services/":              handleApiService(db),
+		"/api/deploy":                 handleApiDeploy(db, dockerBin),
+		"/api/deployments":            handleApiDeployments(db),
+		"/api/deployments/":           handleApiDeployment(db),
+		"/api/containers/":            handleContainerSubroutes(dockerBin),
+		"/paas/node/metrics":          paasMgr.handleNodeMetrics(),
+		"/paas/metrics":               paasMgr.handleNodeMetrics(),
+		"/paas/host/services":         paasMgr.handleHostServices(),
+		"/paas/system/update":         updater.handleStatus(),
+		"/paas/system/update/apply":   updater.handleApply(),
+		"/paas/templates":             paasMgr.handleTemplates(),
+		"/paas/templates/deploy":      commercial.handleTemplateDeploy(),
+		"/paas/quotas/apply":          commercial.handleApplyQuotas(),
+		"/paas/quotas/":               commercial.handleTenantQuotas(),
+		"/paas/usage/":                commercial.handleTenantUsage(),
+		"/paas/caddy/ask":             commercial.domains.HandleCaddyAsk(),
+		"/paas/caddy/ask/":            commercial.domains.HandleCaddyAskPathToken(env("MW_CADDY_ASK_TOKEN", ""), env("MW_CONTROL_SUBNET", "172.18.0.0/16")),
+		"/paas/apps":                  paasMgr.handleApps(),
+		"/paas/apps/deploy":           paasMgr.handleDeploy(),
+		"/paas/apps/deploy-compose":   paasMgr.handleComposeDeploy(),
+		"/paas/apps/":                 paasMgr.handleAppSubroutes(),
+		"/paas/backups/postgres":      paasMgr.handleBackupPostgres(),
+		"/paas/backups":               paasMgr.handleListBackups(),
+		"/paas/backups/restore":       paasMgr.handleRestoreBackup(),
+		"/paas/cluster/nodes":         paasMgr.handleClusterNodes(),
+		"/paas/cluster/nodes/join":    paasMgr.handleClusterJoin(),
+		"/paas/cluster/ha/status":     paasMgr.handleHAStatus(),
+		"/paas/apps/deploy-git":       paasMgr.handleGitDeploy(),
+		"/paas/apps/preview":          paasMgr.handlePreviewDeploy(),
+		"/paas/webhooks/github/":      paasMgr.handleGitHubWebhook(),
+		"/agent/caddy/reconcile":      paasMgr.handleAgentCaddyReconcile(),
+		"/agent/metrics":              paasMgr.handleAgentMetrics(),
+		"/agent/containers":           paasMgr.handleAgentContainers(),
+		"/agent/containers/":          paasMgr.handleAgentContainerSubroutes(),
+		"/agent/containers/run":       paasMgr.handleAgentContainerRun(),
+		"/agent/compose/up":           paasMgr.handleAgentComposeUp(),
+		"/agent/git/deploy":           paasMgr.handleAgentGitDeploy(),
+		"/agent/dns/verify":           paasMgr.handleAgentDnsVerify(),
+		"/isp/health":                 ispHandler.HandleHealth,
+		"/isp/readiness":              ispHandler.HandleReadiness,
+		"/isp/operations/inspect":     ispHandler.HandleOperation,
+		"/isp/operations/plan":        ispHandler.HandleOperation,
+		"/isp/admin/reload":           ispHandler.HandleReload,
+		"/a2a/delegate":               a2aMgr.HandleDelegate(),
+		"/api/ai/v1/chat/completions": aiRuntime.HandleChat,
+		"/api/ai/v1/embeddings":       aiRuntime.HandleEmbeddings,
+		"/api/ai/models":              aiRuntime.HandleModels,
+		"/api/ai/status":              aiRuntime.HandleStatus,
+		"/api/ai/providers":           aiRuntime.HandleProviders,
+		"/api/ai/usage":               aiRuntime.HandleUsage,
 	}
 
 	for _, route := range controlPlaneRouteMatrix {
@@ -465,7 +483,7 @@ func buildMux(db *sql.DB, dockerBin, adminToken string) http.Handler {
 	// Matrix routes above are more specific and take precedence; the UI mux
 	// owns /, /healthz, /api/auth/* and /api/paas/* and returns a bounded
 	// JSON 404 for anything else.
-	mux.Handle("/", NewPaasUIHandler(paasMgr, adminToken))
+	mux.Handle("/", NewPaasUIHandler(paasMgr, adminToken, aiRuntime))
 	return mux
 }
 

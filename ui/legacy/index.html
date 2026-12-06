@@ -705,6 +705,7 @@
         <button class="nav-btn" data-tab="services">Platform Services</button>
         <button class="nav-btn" data-tab="backups">Backups</button>
         <button class="nav-btn" data-tab="cluster">Mesh &amp; Servers</button>
+        <button class="nav-btn" data-tab="ai">AI Runtime</button>
       </nav>
     </div>
     <div class="sb-footer">
@@ -879,6 +880,31 @@
         </table>
       </section>
 
+      <section id="tab-ai" class="card hidden">
+        <div class="between" style="margin-bottom:12px;">
+          <strong>AI Runtime</strong>
+          <button id="aiRefreshBtn" class="sm">Refresh</button>
+        </div>
+        <p class="muted" style="margin:0 0 12px;">
+          Requests are served by the internal LiteLLM runtime. This control plane owns the
+          public aliases, the MW Free policy and usage visibility; provider credentials never
+          leave the server.
+        </p>
+        <div id="aiStatus" class="muted">Loading…</div>
+        <h3 style="margin:16px 0 8px;">Public aliases</h3>
+        <table>
+          <thead><tr><th>Alias</th><th>Strategy</th><th>Free only</th><th>Models</th><th>Fallbacks</th></tr></thead>
+          <tbody id="aiAliasesBody"></tbody>
+        </table>
+        <h3 style="margin:16px 0 8px;">Providers</h3>
+        <table>
+          <thead><tr><th>Provider</th><th>Deployments</th><th>Free eligible</th><th>Credential</th></tr></thead>
+          <tbody id="aiProvidersBody"></tbody>
+        </table>
+        <h3 style="margin:16px 0 8px;">Usage (24h)</h3>
+        <div id="aiUsage" class="muted">—</div>
+      </section>
+
       <section id="tab-cluster" class="card hidden">
         <div class="between" style="margin-bottom:12px;">
           <strong>EasyTier Mesh Cluster</strong>
@@ -917,7 +943,8 @@ const PAGE_TITLES = {
   templates: "Templates Catalog",
   services: "Platform Services",
   backups: "PostgreSQL Backups",
-  cluster: "Mesh & Servers"
+  cluster: "Mesh & Servers",
+  ai: "AI Runtime"
 };
 
 let authSetupRequired = false;
@@ -1067,19 +1094,76 @@ document.getElementById("signOutBtn").addEventListener("click", async () => {
   await initAuth();
 });
 
+function aiText(value) {
+  const div = document.createElement("div");
+  div.textContent = value == null ? "" : String(value);
+  return div.innerHTML;
+}
+
+async function loadAI() {
+  const statusEl = document.getElementById("aiStatus");
+  const aliasesBody = document.getElementById("aiAliasesBody");
+  const providersBody = document.getElementById("aiProvidersBody");
+  const usageEl = document.getElementById("aiUsage");
+  statusEl.textContent = "Loading…";
+  try {
+    const status = await authFetch("/api/ai/console/status");
+    if (!status.configured) {
+      statusEl.textContent = "AI is not configured: " + (status.error || "unknown reason");
+      aliasesBody.innerHTML = "";
+      providersBody.innerHTML = "";
+      usageEl.textContent = "—";
+      return;
+    }
+    const engine = status.engine_reachable ? "reachable" : "unreachable";
+    const free = status.free_capacity_available ? "available" : "unavailable";
+    statusEl.innerHTML = "Engine: " + aiText(engine) +
+      " · Aliases: " + aiText(status.aliases_total) +
+      " · Deployments: " + aiText(status.deployments_total) +
+      " · Free capacity: " + aiText(free) +
+      (status.warnings && status.warnings.length
+        ? "<br><span class=\"muted\">" + status.warnings.map(aiText).join("<br>") + "</span>"
+        : "");
+
+    const models = await authFetch("/api/ai/console/models");
+    aliasesBody.innerHTML = (models.aliases || []).map(a =>
+      "<tr><td>" + aiText(a.name) + "</td><td>" + aiText(a.strategy) + "</td><td>" +
+      (a.free_only ? "yes" : "no") + "</td><td>" + aiText((a.models || []).join(", ")) +
+      "</td><td>" + aiText((a.fallbacks || []).join(", ") || "—") + "</td></tr>"
+    ).join("");
+
+    const providers = await authFetch("/api/ai/console/providers");
+    providersBody.innerHTML = (providers.providers || []).map(p =>
+      "<tr><td>" + aiText(p.name) + "</td><td>" + aiText(p.deployments) + "</td><td>" +
+      (p.free_eligible ? "yes" : "no") + "</td><td>" +
+      (p.credential_configured ? "configured" : "missing") + "</td></tr>"
+    ).join("");
+
+    const usage = await authFetch("/api/ai/console/usage?hours=24");
+    usageEl.textContent = usage.available
+      ? usage.requests + " requests · " + usage.failed + " failed · " +
+        usage.prompt_tokens + " prompt tokens · " + usage.completion_tokens + " completion tokens · $" + usage.spend_usd
+      : "Usage history unavailable: " + (usage.reason || "unknown");
+  } catch (err) {
+    statusEl.textContent = "Failed to load AI status: " + err.message;
+  }
+}
+
 function switchTab(name) {
   document.getElementById("pageTitle").textContent = PAGE_TITLES[name] || "Console";
   document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
-  ["overview", "apps", "deploy", "templates", "services", "backups", "cluster"].forEach(t => {
+  ["overview", "apps", "deploy", "templates", "services", "backups", "cluster", "ai"].forEach(t => {
     document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
   });
   if (name === "templates") loadTemplates();
   if (name === "services") loadHostServices();
   if (name === "backups") loadBackups();
   if (name === "cluster") loadCluster();
+  if (name === "ai") loadAI();
 }
 
 document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+document.getElementById("aiRefreshBtn").addEventListener("click", loadAI);
 document.querySelectorAll(".tabs button[data-dtab]").forEach(b => {
   b.addEventListener("click", () => {
     document.querySelectorAll(".tabs button[data-dtab]").forEach(x => x.classList.toggle("active", x === b));
