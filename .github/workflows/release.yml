@@ -1,69 +1,51 @@
-name: Release (Go)
+name: Release
 
 on:
-  push:
+  pull_request:
+    types: [closed]
     branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: write
+  issues: write
   pull-requests: write
-  packages: write
-  id-token: write
 
 jobs:
-  release-please:
-    runs-on: ubuntu-latest
-    outputs:
-      release_created: ${{ steps.release.outputs.release_created }}
-      tag_name: ${{ steps.release.outputs.tag_name }}
-    steps:
-      - uses: googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071 # v4
-        id: release
-        with:
-          config-file: release-please-config.json
-          manifest-file: .release-please-manifest.json
-
-  goreleaser:
-    needs: release-please
-    if: ${{ needs.release-please.outputs.release_created }}
+  release:
+    name: Release
+    if: github.event.pull_request.merged == true && github.event.pull_request.base.ref == 'main'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
-          ref: ${{ needs.release-please.outputs.tag_name }}
-      # ui/dist is gitignored and go:embed'd into the binary; build it from the
-      # tagged commit before GoReleaser compiles.
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
         with:
-          node-version: 26
-          cache: npm
-          cache-dependency-path: ui/package-lock.json
-      - name: Build UI
-        working-directory: ui
-        run: |
-          npm ci
-          npm run typecheck
-          npm run build
-          test -s dist/index.html
-          test -d dist/assets
-      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+          go-version: '1.27'
+          cache-dependency-path: go.sum
+
+      - name: Run tests
+        run: go test -race -p 2 ./...
+
+      - name: Build
+        run: go build ./cmd/mw-cp
+
+      - name: Create Release
+        uses: google-github-actions/release-please-action@v4
         with:
-          go-version-file: go.mod
-      - name: Install syft
-        uses: anchore/sbom-action/download-syft@8e94d75ddd33f69f691467e42275782e4bfefe84 # v0.20.9
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3.11.1
-      - name: Log in to GHCR
-        uses: docker/login-action@74a5d142397b4f367a81961eba4e8cd7edddf772 # v3.4.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: goreleaser/goreleaser-action@e435ccd777264be153ace6237001ef4d979d3a7a # v6
-        with:
-          version: latest
-          args: release --clean
+          release-type: go
+          package-name: mw-cp
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build Docker Image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/a-l-l-a-h/mw-cp:${{ github.event.pull_request.head.ref == 'main' && 'latest' || 'dev' }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
