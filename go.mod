@@ -138,4 +138,4 @@ require (
 	modernc.org/token v1.1.0 // indirect
 )
 
-replace github.com/moonwitness/rid-sdk-go => ../mw-rid-go
+replace github.com/moonwitness/rid-sdk-go => github.com/A-L-L-A-H/mw-rid-go v0.1.0

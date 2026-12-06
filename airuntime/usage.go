@@ -48,7 +48,7 @@ type usageSummary struct {
 	SpendUSD         float64 `json:"spend_usd"`
 	// CostKnown is false when no provider in the window reported a price.
 	// A zero spend then means "unknown", not "free".
-	CostKnown bool `json:"cost_known"`
+	CostKnown  bool `json:"cost_known"`
 	Persistent bool `json:"persistent"`
 }
 
