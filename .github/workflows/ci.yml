@@ -18,11 +18,20 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Checkout mw-rid-go for replace directive
+        uses: actions/checkout@v4
+        with:
+          repository: A-L-L-A-H/mw-rid-go
+          path: mw-rid-go
+
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
           go-version: '1.23'
           cache-dependency-path: go.sum
+
+      - name: Fix replace directive for CI
+        run: go mod edit -replace github.com/moonwitness/rid-sdk-go=../mw-rid-go
 
       - name: Download dependencies
         run: go mod download
