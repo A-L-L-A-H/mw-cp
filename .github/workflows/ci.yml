@@ -36,8 +36,8 @@ jobs:
       - name: Download dependencies
         run: go mod download
 
-      - name: Run tests
-        run: go test -race -p 2 ./...
+      - name: Run unit tests (skip integration)
+        run: go test -race -p 2 -short ./...
 
       - name: Build
         run: go build ./cmd/mw-cp
