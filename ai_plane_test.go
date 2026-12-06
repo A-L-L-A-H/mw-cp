@@ -17,6 +17,7 @@ type fakeRuntime struct {
 	requests   []recordedRequest
 	statusCode int
 	body       string
+	usageBody  string
 	stream     []string
 }
 
@@ -43,11 +44,18 @@ func newFakeRuntime(t *testing.T) *fakeRuntime {
 			w.WriteHeader(http.StatusOK)
 			_, _ = w.Write([]byte("I'm alive!"))
 			return
-		case r.URL.Path == "/spend/logs":
-			// The runtime keeps no spend log: usage history is not available,
-			// which is the honest answer rather than a fabricated zero.
-			w.WriteHeader(http.StatusNotFound)
-			_, _ = w.Write([]byte(`{"error":{"message":"not found"}}`))
+		case r.URL.Path == "/v1/usage":
+			w.Header().Set("Content-Type", "application/json")
+			if fake.statusCode >= 400 {
+				w.WriteHeader(fake.statusCode)
+				_, _ = w.Write([]byte(fake.body))
+				return
+			}
+			if fake.usageBody != "" {
+				_, _ = w.Write([]byte(fake.usageBody))
+			} else {
+				_, _ = w.Write([]byte(`{"available":true,"window_hours":24,"requests":2,"successful":1,"failed":1,"prompt_tokens":30,"completion_tokens":12,"spend_usd":0.004,"cost_known":true,"persistent":false}`))
+			}
 			return
 		}
 
@@ -284,10 +292,59 @@ func TestHandleModelsReportsFreePolicy(t *testing.T) {
 	}
 }
 
-// The runtime keeps no spend log, so usage history must report itself as
-// unavailable rather than presenting an aggregate of nothing as real data.
-func TestHandleUsageReportsUnavailableWithoutSpendLog(t *testing.T) {
+// CP forwards the runtime's summary rather than re-aggregating it. The panel
+// used to say "unavailable" because CP asked a spend-log endpoint Bifrost
+// never had.
+func TestHandleUsageForwardsRuntimeSummary(t *testing.T) {
 	fake := newFakeRuntime(t)
+	plane := newTestPlane(t, fake.server.URL, aiSafeCatalog)
+
+	req := httptest.NewRequest(http.MethodGet, "/api/ai/usage?hours=24", nil)
+	rec := httptest.NewRecorder()
+	plane.HandleUsage(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d", rec.Code)
+	}
+	var payload struct {
+		Available        bool    `json:"available"`
+		WindowHours      int     `json:"window_hours"`
+		Requests         int     `json:"requests"`
+		Successful       int     `json:"successful"`
+		Failed           int     `json:"failed"`
+		PromptTokens     int     `json:"prompt_tokens"`
+		CompletionTokens int     `json:"completion_tokens"`
+		SpendUSD         float64 `json:"spend_usd"`
+		CostKnown        bool    `json:"cost_known"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &payload); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if !payload.Available || !payload.CostKnown {
+		t.Fatalf("expected an available summary with known cost: %+v", payload)
+	}
+	if payload.Requests != 2 || payload.Successful != 1 || payload.Failed != 1 {
+		t.Fatalf("unexpected counts: %+v", payload)
+	}
+	if payload.PromptTokens != 30 || payload.CompletionTokens != 12 {
+		t.Fatalf("unexpected tokens: %+v", payload)
+	}
+	if payload.SpendUSD != 0.004 || payload.WindowHours != 24 {
+		t.Fatalf("unexpected spend/window: %+v", payload)
+	}
+	if len(fake.requests) == 0 || fake.requests[len(fake.requests)-1].Path != "/v1/usage" {
+		t.Fatalf("CP did not call the runtime usage endpoint: %+v", fake.requests)
+	}
+	if got := fake.requests[len(fake.requests)-1].Authorization; !strings.HasPrefix(got, "Bearer ") {
+		t.Fatalf("usage request is not authenticated: %q", got)
+	}
+}
+
+// An unavailable or broken runtime must never produce a fabricated zero.
+func TestHandleUsageReportsUnavailableWhenRuntimeFails(t *testing.T) {
+	fake := newFakeRuntime(t)
+	fake.statusCode = http.StatusServiceUnavailable
+	fake.body = `{"error":{"message":"down"}}`
 	plane := newTestPlane(t, fake.server.URL, aiSafeCatalog)
 
 	req := httptest.NewRequest(http.MethodGet, "/api/ai/usage?hours=24", nil)
@@ -305,14 +362,8 @@ func TestHandleUsageReportsUnavailableWithoutSpendLog(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &payload); err != nil {
 		t.Fatalf("decode: %v", err)
 	}
-	if payload.Available {
-		t.Fatalf("usage must not claim to be available: %+v", payload)
-	}
-	if payload.WindowHours != 24 {
-		t.Fatalf("window_hours = %d, want 24", payload.WindowHours)
-	}
-	if payload.Reason == "" {
-		t.Fatal("an unavailable usage report must explain itself")
+	if payload.Available || payload.Reason == "" || payload.WindowHours != 24 {
+		t.Fatalf("expected a explained unavailability: %+v", payload)
 	}
 }
 

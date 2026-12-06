@@ -488,7 +488,13 @@ func (p *aiPlane) HandleStatus(w http.ResponseWriter, r *http.Request) {
 	writeAIJSON(w, http.StatusOK, status)
 }
 
-// HandleUsage aggregates runtime spend logs for the requested window.
+// HandleUsage forwards the runtime's in-process accounting summary.
+//
+// The runtime owns the numbers because it is the component that actually
+// calls the providers and receives their usage/cost fields. CP used to ask a
+// spend-log endpoint that Bifrost does not expose, so the panel could only
+// report "unavailable". There is deliberately no aggregation here: summing
+// in two places would let the two layers disagree about the same window.
 func (p *aiPlane) HandleUsage(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		writeAIError(w, http.StatusMethodNotAllowed, "method_not_allowed", "GET required")
@@ -504,12 +510,8 @@ func (p *aiPlane) HandleUsage(w http.ResponseWriter, r *http.Request) {
 			hours = parsed
 		}
 	}
-	end := time.Now().UTC()
-	start := end.Add(-time.Duration(hours) * time.Hour)
-	path := fmt.Sprintf("/spend/logs?start_date=%s&end_date=%s",
-		url.QueryEscape(start.Format(time.RFC3339)), url.QueryEscape(end.Format(time.RFC3339)))
 
-	req, err := p.upstreamGet(r, path)
+	req, err := p.upstreamGet(r, fmt.Sprintf("/v1/usage?hours=%d", hours))
 	if err != nil {
 		writeAIError(w, http.StatusInternalServerError, "internal_error", "cannot build upstream request")
 		return
@@ -524,68 +526,27 @@ func (p *aiPlane) HandleUsage(w http.ResponseWriter, r *http.Request) {
 	defer resp.Body.Close()
 
 	if resp.StatusCode >= 400 {
-		// The runtime keeps no spend log of its own.
 		writeAIJSON(w, http.StatusOK, map[string]any{
-			"available": false, "reason": "usage history is not enabled on the AI engine", "window_hours": hours,
+			"available": false, "reason": "usage accounting is unavailable on the AI engine", "window_hours": hours,
 		})
 		return
 	}
 
-	var logs []map[string]any
-	if err := json.NewDecoder(io.LimitReader(resp.Body, 16<<20)).Decode(&logs); err != nil {
+	var summary map[string]any
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&summary); err != nil {
 		writeAIJSON(w, http.StatusOK, map[string]any{
-			"available": false, "reason": "usage history could not be decoded", "window_hours": hours,
+			"available": false, "reason": "usage summary could not be decoded", "window_hours": hours,
 		})
 		return
 	}
-
-	requests, failed, promptTokens, completionTokens := 0, 0, 0, 0
-	spend := 0.0
-	for _, entry := range logs {
-		requests++
-		if status, _ := entry["status"].(string); status != "" && status != "success" {
-			failed++
-		}
-		promptTokens += intFromAny(entry["prompt_tokens"])
-		completionTokens += intFromAny(entry["completion_tokens"])
-		spend += floatFromAny(entry["spend"])
+	if available, _ := summary["available"].(bool); !available {
+		writeAIJSON(w, http.StatusOK, summary)
+		return
 	}
-	writeAIJSON(w, http.StatusOK, map[string]any{
-		"available":         true,
-		"window_hours":      hours,
-		"requests":          requests,
-		"successful":        requests - failed,
-		"failed":            failed,
-		"prompt_tokens":     promptTokens,
-		"completion_tokens": completionTokens,
-		"spend_usd":         spend,
-	})
-}
-
-func intFromAny(v any) int {
-	switch typed := v.(type) {
-	case float64:
-		return int(typed)
-	case int:
-		return typed
-	case json.Number:
-		if parsed, err := typed.Int64(); err == nil {
-			return int(parsed)
-		}
+	// The runtime clamps to its retention window; reflect that back to the UI
+	// rather than showing the requested hours when a wider window was asked for.
+	if _, ok := summary["window_hours"]; !ok {
+		summary["window_hours"] = hours
 	}
-	return 0
-}
-
-func floatFromAny(v any) float64 {
-	switch typed := v.(type) {
-	case float64:
-		return typed
-	case int:
-		return float64(typed)
-	case json.Number:
-		if parsed, err := typed.Float64(); err == nil {
-			return parsed
-		}
-	}
-	return 0
+	writeAIJSON(w, http.StatusOK, summary)
 }

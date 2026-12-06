@@ -1140,9 +1140,15 @@ async function loadAI() {
     ).join("");
 
     const usage = await authFetch("/api/ai/console/usage?hours=24");
+    // cost_known false means the providers in this window did not report a
+    // price. Showing "$0" there would claim they were free.
+    const spend = usage.cost_known
+      ? "$" + Number(usage.spend_usd).toFixed(4)
+      : "cost n/a";
     usageEl.textContent = usage.available
       ? usage.requests + " requests · " + usage.failed + " failed · " +
-        usage.prompt_tokens + " prompt tokens · " + usage.completion_tokens + " completion tokens · $" + usage.spend_usd
+        usage.prompt_tokens + " prompt tokens · " + usage.completion_tokens + " completion tokens · " +
+        spend + " · since restart"
       : "Usage history unavailable: " + (usage.reason || "unknown");
   } catch (err) {
     statusEl.textContent = "Failed to load AI status: " + err.message;

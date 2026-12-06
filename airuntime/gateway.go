@@ -127,6 +127,7 @@ type Gateway struct {
 	client  *bifrost.Bifrost
 	account *account
 	catalog *Catalog
+	usage   *usageStore
 }
 
 // NewGateway initializes Bifrost from a catalog.
@@ -139,15 +140,17 @@ func NewGateway(ctx context.Context, catalog *Catalog) (*Gateway, error) {
 		return nil, fmt.Errorf("no AI provider has credentials configured")
 	}
 
+	store := newUsageStore()
 	client, err := bifrost.Init(ctx, schemas.BifrostConfig{
-		Account: acc,
-		Logger:  bifrost.NewNoOpLogger(),
+		Account:    acc,
+		Logger:     bifrost.NewNoOpLogger(),
+		LLMPlugins: []schemas.LLMPlugin{&usagePlugin{store: store}},
 	})
 	if err != nil {
 		return nil, fmt.Errorf("cannot initialize AI runtime: %w", err)
 	}
 
-	return &Gateway{client: client, account: acc, catalog: catalog}, nil
+	return &Gateway{client: client, account: acc, catalog: catalog, usage: store}, nil
 }
 
 // Catalog returns the catalog the gateway was built from.
@@ -155,6 +158,9 @@ func (g *Gateway) Catalog() *Catalog { return g.catalog }
 
 // ActiveProviders lists the providers that have credentials.
 func (g *Gateway) ActiveProviders() []string { return g.account.ActiveProviders() }
+
+// Usage returns in-process request, token and cost totals for the window.
+func (g *Gateway) Usage(hours int) usageSummary { return g.usage.summary(hours) }
 
 // Shutdown releases Bifrost resources.
 func (g *Gateway) Shutdown() {

@@ -17,7 +17,7 @@ func newTestServer(t *testing.T, catalogJSON string) *Server {
 	if err != nil {
 		t.Fatalf("ParseCatalog: %v", err)
 	}
-	server, err := NewServer(&Gateway{catalog: catalog}, "test-token", nil)
+	server, err := NewServer(&Gateway{catalog: catalog, usage: newUsageStore()}, "test-token", nil)
 	if err != nil {
 		t.Fatalf("NewServer: %v", err)
 	}
@@ -63,6 +63,47 @@ func TestLivenessNeedsNoToken(t *testing.T) {
 	server.Handler().ServeHTTP(rec, req)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200", rec.Code)
+	}
+}
+
+func TestUsageRequiresTokenAndReportsSummary(t *testing.T) {
+	server := newTestServer(t, validCatalogJSON)
+	server.gateway.usage.recordRequest(false)
+	server.gateway.usage.recordAttempt(usageRecord{promptTokens: 5, completionTokens: 2, costKnown: true, spendUSD: 0.01})
+
+	unauth := httptest.NewRecorder()
+	server.Handler().ServeHTTP(unauth, httptest.NewRequest(http.MethodGet, "/v1/usage", nil))
+	if unauth.Code != http.StatusUnauthorized {
+		t.Fatalf("unauthenticated status = %d, want 401", unauth.Code)
+	}
+
+	req := httptest.NewRequest(http.MethodGet, "/v1/usage?hours=12", nil)
+	req.Header.Set("Authorization", "Bearer test-token")
+	rec := httptest.NewRecorder()
+	server.Handler().ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200: %s", rec.Code, rec.Body.String())
+	}
+	var payload usageSummary
+	if err := json.Unmarshal(rec.Body.Bytes(), &payload); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if !payload.Available || payload.WindowHours != 12 || payload.Requests != 1 {
+		t.Fatalf("unexpected summary: %+v", payload)
+	}
+	if payload.PromptTokens != 5 || payload.CompletionTokens != 2 || payload.SpendUSD != 0.01 {
+		t.Fatalf("unexpected accounting: %+v", payload)
+	}
+}
+
+func TestUsageRejectsPost(t *testing.T) {
+	server := newTestServer(t, validCatalogJSON)
+	req := httptest.NewRequest(http.MethodPost, "/v1/usage", nil)
+	req.Header.Set("Authorization", "Bearer test-token")
+	rec := httptest.NewRecorder()
+	server.Handler().ServeHTTP(rec, req)
+	if rec.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("status = %d, want 405", rec.Code)
 	}
 }
 

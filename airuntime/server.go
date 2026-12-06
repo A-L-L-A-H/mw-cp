@@ -10,6 +10,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -54,6 +55,7 @@ func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/health/liveliness", s.handleLiveness)
 	mux.HandleFunc("/v1/models", s.authorized(s.handleModels))
+	mux.HandleFunc("/v1/usage", s.authorized(s.handleUsage))
 	mux.HandleFunc("/v1/chat/completions", s.authorized(s.handleChat))
 	mux.HandleFunc("/v1/embeddings", s.authorized(s.handleEmbeddings))
 	return mux
@@ -166,6 +168,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	}
 
 	response, berr := s.gateway.client.ChatCompletionRequest(bctx, request)
+	s.gateway.usage.recordRequest(berr != nil)
 	if berr != nil {
 		writeBifrostError(w, berr)
 		return
@@ -177,6 +180,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 // as it is produced so CP can pass it to the client without buffering.
 func (s *Server) streamChat(w http.ResponseWriter, bctx *schemas.BifrostContext, request *schemas.BifrostChatRequest) {
 	chunks, berr := s.gateway.client.ChatCompletionStreamRequest(bctx, request)
+	s.gateway.usage.recordRequest(berr != nil)
 	if berr != nil {
 		writeBifrostError(w, berr)
 		return
@@ -267,11 +271,29 @@ func (s *Server) handleEmbeddings(w http.ResponseWriter, r *http.Request) {
 	defer bctx.Cancel()
 
 	response, berr := s.gateway.client.EmbeddingRequest(bctx, request)
+	s.gateway.usage.recordRequest(berr != nil)
 	if berr != nil {
 		writeBifrostError(w, berr)
 		return
 	}
 	writeJSON(w, http.StatusOK, response)
+}
+
+// handleUsage reports in-process accounting for the requested window. It is
+// internal: CP is the only caller, and the token is the same one it uses for
+// chat and embeddings.
+func (s *Server) handleUsage(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		writeError(w, http.StatusMethodNotAllowed, "method_not_allowed", "GET required")
+		return
+	}
+	hours := 24
+	if raw := strings.TrimSpace(r.URL.Query().Get("hours")); raw != "" {
+		if parsed, err := strconv.Atoi(raw); err == nil && parsed > 0 {
+			hours = parsed
+		}
+	}
+	writeJSON(w, http.StatusOK, s.gateway.Usage(hours))
 }
 
 // handleModels lists the public aliases the catalog promises.
