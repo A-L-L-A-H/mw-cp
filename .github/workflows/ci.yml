@@ -36,7 +36,7 @@ jobs:
   gitleaks:
     name: Secret Scan
     runs-on: ubuntu-latest
-    if: env.GITLEAKS_LICENSE != ''
+    if: ${{ env.GITLEAKS_LICENSE != '' }}
     steps:
       - uses: actions/checkout@v6
         with:
