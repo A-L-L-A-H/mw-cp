@@ -212,7 +212,7 @@ func authenticateUIRequest(r *http.Request, adminToken string) (paasUIUser, bool
 // NewPaasUIHandler serves the embedded Coolify-style Web Console on `/`,
 // manages first-run owner setup and session auth on `/api/auth/*`, and
 // proxies `/api/paas/*` requests to PaasManager behind privileged auth.
-func NewPaasUIHandler(paasMgr *PaasManager, adminToken string) http.Handler {
+func NewPaasUIHandler(paasMgr *PaasManager, adminToken string, ai *aiPlane) http.Handler {
 	mux := http.NewServeMux()
 
 	var db *sql.DB
@@ -412,6 +412,35 @@ func NewPaasUIHandler(paasMgr *PaasManager, adminToken string) http.Handler {
 		}
 		rewritten.URL = &urlCopy
 		paasAPI.ServeHTTP(w, rewritten)
+	})
+
+	// AI console API: session-authenticated browser surface. The machine
+	// surface lives on /api/ai/* behind the service bearer token. Both call the
+	// same aiPlane handlers, so policy is enforced once.
+	aiConsole := http.NewServeMux()
+	if ai != nil {
+		aiConsole.HandleFunc("/ai/console/status", ai.HandleStatus)
+		aiConsole.HandleFunc("/ai/console/models", ai.HandleModels)
+		aiConsole.HandleFunc("/ai/console/providers", ai.HandleProviders)
+		aiConsole.HandleFunc("/ai/console/usage", ai.HandleUsage)
+		aiConsole.HandleFunc("/ai/console/chat/completions", ai.HandleChat)
+	}
+	mux.HandleFunc("/api/ai/console/", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		if _, ok := authenticateUIRequest(r, adminToken); !ok {
+			writePaasJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+			return
+		}
+		if ai == nil {
+			writePaasJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "AI is not configured"})
+			return
+		}
+		rewritten := r.Clone(r.Context())
+		urlCopy := *r.URL
+		urlCopy.Path = "/ai/console/" + strings.TrimPrefix(r.URL.Path, "/api/ai/console/")
+		urlCopy.RawPath = ""
+		rewritten.URL = &urlCopy
+		aiConsole.ServeHTTP(w, rewritten)
 	})
 
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {

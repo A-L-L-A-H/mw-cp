@@ -31,5 +31,7 @@ func main() {
 		legacy.Serve()
 		return
 	}
+	// ai-runtime is a separate process by design and must not depend on the
+	// v2.1 activation flag: the deployment starts it explicitly.
 	os.Exit(cli.Execute("mw-cp", os.Args[1:]))
 }

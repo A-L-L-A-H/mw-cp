@@ -513,7 +513,7 @@ func TestPaasUIAuthGateAndHeaders(t *testing.T) {
 	}
 	mgr := NewPaasManager(db, "docker", NewMeshManagerFromEnv("docker"), NewCaddyManager("", "caddy", false, runner), runner)
 	const adminToken = "ui-privileged-admin-token"
-	ui := NewPaasUIHandler(mgr, adminToken)
+	ui := NewPaasUIHandler(mgr, adminToken, nil)
 
 	// /healthz -> 200
 	hReq := httptest.NewRequest(http.MethodGet, "/healthz", nil)
@@ -662,7 +662,7 @@ func TestPaasUIFirstRunSetupLoginCookieAndHostServices(t *testing.T) {
 	}
 	mgr := NewPaasManager(db, "docker", NewMeshManagerFromEnv("docker"), cm, runner)
 	const adminToken = "ui-session-test-admin-token"
-	ui := NewPaasUIHandler(mgr, adminToken)
+	ui := NewPaasUIHandler(mgr, adminToken, nil)
 
 	// 1. Initial auth status requires setup.
 	stReq := httptest.NewRequest(http.MethodGet, "/api/auth/status", nil)
