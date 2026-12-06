@@ -16,21 +16,22 @@ import (
 )
 
 // MW CP is the authorized entry point for AI. It owns the public aliases, the
-// MW Free policy, authorization and usage visibility; LiteLLM owns provider
-// execution. CP never exposes the LiteLLM master key, the provider credentials
-// or LiteLLM's administrative API to a browser.
+// MW Free policy, authorization and usage visibility; the MW AI runtime
+// (mw-cp ai-runtime, Bifrost inside) owns provider execution. CP never exposes
+// the runtime token, the provider credentials or any provider API to a browser.
 
 const (
-	aiMaxBodyBytes      = 8 << 20 // 8 MiB: generous for chat, bounded on purpose
-	aiUpstreamTimeout   = 180 * time.Second
-	aiDefaultLiteLLMURL = "http://litellm:4000"
+	aiMaxBodyBytes    = 8 << 20 // 8 MiB: generous for chat, bounded on purpose
+	aiUpstreamTimeout = 180 * time.Second
+	// The runtime runs as a sibling process on loopback, never on the network.
+	aiDefaultRuntimeURL = "http://127.0.0.1:4401"
 	aiTenantHeader      = "X-MW-Tenant-Id"
 )
 
-// aiPlane is the CP-side LiteLLM control and proxy layer.
+// aiPlane is the CP-side AI control and proxy layer.
 type aiPlane struct {
 	baseURL    string
-	masterKey  string
+	runtimeKey string
 	configPath string
 
 	streamClient *http.Client
@@ -45,11 +46,11 @@ type aiPlane struct {
 // A missing or unsafe configuration is recorded, not fatal: CP keeps serving
 // the rest of the platform and the AI endpoints fail closed with a clear error.
 func newAIPlaneFromEnv() *aiPlane {
-	baseURL := strings.TrimRight(env("MW_AI_URL", aiDefaultLiteLLMURL), "/")
+	baseURL := strings.TrimRight(env("MW_AI_URL", aiDefaultRuntimeURL), "/")
 	plane := &aiPlane{
 		baseURL:    baseURL,
-		masterKey:  strings.TrimSpace(os.Getenv("MW_LITELLM_MASTER_KEY")),
-		configPath: env("MW_AI_CONFIG_PATH", "/etc/mw-ai/litellm.config.yaml"),
+		runtimeKey: strings.TrimSpace(os.Getenv("MW_AI_RUNTIME_TOKEN")),
+		configPath: env("MW_AI_CATALOG", "/etc/mw-ai/catalog.json"),
 		apiClient:  &http.Client{Timeout: aiUpstreamTimeout},
 		// Streaming must not be bounded by an overall client timeout: the
 		// response is as long as the model keeps generating.
@@ -59,7 +60,7 @@ func newAIPlaneFromEnv() *aiPlane {
 	return plane
 }
 
-// Reload re-reads and re-validates the LiteLLM configuration.
+// Reload re-reads and re-validates the AI catalog.
 func (p *aiPlane) Reload() {
 	catalog, err := loadAICatalog(p.configPath)
 	p.mu.Lock()
@@ -139,8 +140,8 @@ func (p *aiPlane) upstreamRequest(r *http.Request, path string, body []byte) (*h
 		return nil, err
 	}
 	req.Header.Set("Content-Type", "application/json")
-	if p.masterKey != "" {
-		req.Header.Set("Authorization", "Bearer "+p.masterKey)
+	if p.runtimeKey != "" {
+		req.Header.Set("Authorization", "Bearer "+p.runtimeKey)
 	}
 	req.Header.Set(aiTenantHeader, aiTenantFromRequest(r))
 	return req, nil
@@ -155,13 +156,13 @@ func (p *aiPlane) upstreamGet(r *http.Request, path string) (*http.Request, erro
 	if err != nil {
 		return nil, err
 	}
-	if p.masterKey != "" {
-		req.Header.Set("Authorization", "Bearer "+p.masterKey)
+	if p.runtimeKey != "" {
+		req.Header.Set("Authorization", "Bearer "+p.runtimeKey)
 	}
 	return req, nil
 }
 
-// upstreamErrorBody extracts a safe message from a LiteLLM error response.
+// upstreamErrorBody extracts a safe message from a runtime error response.
 func upstreamErrorBody(body []byte, status int) (string, string) {
 	var payload struct {
 		Error struct {
@@ -193,7 +194,7 @@ func truncate(s string, max int) string {
 	return s[:max]
 }
 
-// HandleChat proxies an OpenAI-compatible chat completion to LiteLLM.
+// HandleChat proxies an OpenAI-compatible chat completion to the AI runtime.
 //
 // Policy checks happen here, before the request leaves the control plane:
 //   - unknown aliases are rejected (no accidental provider reach-through),
@@ -239,7 +240,7 @@ func (p *aiPlane) HandleChat(w http.ResponseWriter, r *http.Request) {
 
 	if resolution.FreeOnly {
 		// Free requests must have a usable free deployment. Returning a clear
-		// error here is what prevents LiteLLM from ever considering a paid
+		// error here is what prevents the runtime from ever considering a paid
 		// fallback under load.
 		if !catalog.freeCapacityAvailable() {
 			writeAIError(w, http.StatusServiceUnavailable, "free_capacity_exhausted",
@@ -451,7 +452,7 @@ func (p *aiPlane) HandleStatus(w http.ResponseWriter, r *http.Request) {
 
 	status := map[string]any{
 		"service":  "mw-ai",
-		"engine":   "litellm",
+		"engine":   "bifrost",
 		"upstream": p.baseURL,
 	}
 	catalog, err := p.snapshot()
@@ -487,7 +488,7 @@ func (p *aiPlane) HandleStatus(w http.ResponseWriter, r *http.Request) {
 	writeAIJSON(w, http.StatusOK, status)
 }
 
-// HandleUsage aggregates LiteLLM spend logs for the requested window.
+// HandleUsage aggregates runtime spend logs for the requested window.
 func (p *aiPlane) HandleUsage(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		writeAIError(w, http.StatusMethodNotAllowed, "method_not_allowed", "GET required")
@@ -523,7 +524,7 @@ func (p *aiPlane) HandleUsage(w http.ResponseWriter, r *http.Request) {
 	defer resp.Body.Close()
 
 	if resp.StatusCode >= 400 {
-		// LiteLLM without a database does not keep spend logs.
+		// The runtime keeps no spend log of its own.
 		writeAIJSON(w, http.StatusOK, map[string]any{
 			"available": false, "reason": "usage history is not enabled on the AI engine", "window_hours": hours,
 		})

@@ -1,24 +1,24 @@
 package legacy
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
-
-	"gopkg.in/yaml.v3"
 )
 
-// The AI catalog is the LiteLLM configuration file: MW CP reads it to know
-// which public aliases exist, which upstream models back them, and which are
-// explicitly free-eligible. LiteLLM remains the only execution engine.
+// The AI catalog is the MW AI runtime configuration. MW CP reads it to know
+// which public aliases exist, which provider/model backs each one, and which
+// deployments are explicitly free-eligible.
 //
-// MW CP enforces the MW Free policy here, before a request is forwarded:
-// an alias that is free-only can never resolve to a non-free deployment, even
-// if the config file says otherwise. An unsafe config disables the free alias
-// rather than silently serving paid traffic.
+// The same file is read by the runtime (mw-cp ai-runtime), which executes
+// through Bifrost. CP is the only authorized entry point and enforces the MW
+// Free policy here, before a request is forwarded: an alias that is free-only
+// can never resolve to a non-free deployment, even if the file says otherwise.
+// An unsafe catalog disables the free alias rather than serving paid traffic.
 
 const (
 	aiFreeAlias = "mw-free"
@@ -45,18 +45,20 @@ var aiAliasStrategies = map[string]string{
 	"mw-reason":  aiStrategyReason,
 }
 
-// aiDeployment is one provider/model pair from the LiteLLM config.
+// aiDeployment is one provider/model pair from the catalog.
 type aiDeployment struct {
 	Alias        string   `json:"alias"`
 	Model        string   `json:"model"`
 	Provider     string   `json:"provider"`
-	APIKeyEnv    string   `json:"-"`
 	FreeEligible bool     `json:"free_eligible"`
 	Tags         []string `json:"tags,omitempty"`
+	// APIKeyEnv is the environment variable holding this provider's key,
+	// resolved from the catalog's keys map.
+	APIKeyEnv string `json:"-"`
 }
 
-// CredentialConfigured reports whether the referenced environment variable is
-// set. The value itself is never read into a response.
+// CredentialConfigured reports whether the provider key is set. The value
+// itself is never read into a response.
 func (d aiDeployment) CredentialConfigured() bool {
 	if d.APIKeyEnv == "" {
 		return false
@@ -64,29 +66,28 @@ func (d aiDeployment) CredentialConfigured() bool {
 	return strings.TrimSpace(os.Getenv(d.APIKeyEnv)) != ""
 }
 
-// aiCatalog is the validated, in-memory view of the LiteLLM config.
+// aiCatalog is the validated, in-memory view of the catalog.
 type aiCatalog struct {
 	Deployments []aiDeployment
 	Fallbacks   map[string][]string
+	Keys        map[string]string
+	BaseURLs    map[string]string
 	Warnings    []string
 	SourcePath  string
 }
 
-type aiConfigDocument struct {
-	ModelList []struct {
-		ModelName     string `yaml:"model_name"`
-		LiteLLMParams struct {
-			Model  string `yaml:"model"`
-			APIKey string `yaml:"api_key"`
-		} `yaml:"litellm_params"`
-		ModelInfo struct {
-			FreeEligible bool     `yaml:"mw_free_eligible"`
-			Tags         []string `yaml:"tags"`
-		} `yaml:"model_info"`
-	} `yaml:"model_list"`
-	RouterSettings struct {
-		Fallbacks []map[string][]string `yaml:"fallbacks"`
-	} `yaml:"router_settings"`
+// aiCatalogDocument mirrors the runtime's on-disk format.
+type aiCatalogDocument struct {
+	Deployments []struct {
+		Alias        string   `json:"alias"`
+		Provider     string   `json:"provider"`
+		Model        string   `json:"model"`
+		FreeEligible bool     `json:"free_eligible"`
+		Tags         []string `json:"tags"`
+	} `json:"deployments"`
+	Fallbacks map[string][]string `json:"fallbacks"`
+	Keys      map[string]string   `json:"keys"`
+	BaseURLs  map[string]string   `json:"base_urls"`
 }
 
 // aiCatalogError marks a configuration problem that must not be ignored.
@@ -99,71 +100,62 @@ type aiUnsafeFreeError struct{ msg string }
 
 func (e *aiUnsafeFreeError) Error() string { return e.msg }
 
-func aiProviderOf(model string) string {
-	if idx := strings.IndexByte(model, '/'); idx > 0 {
-		return model[:idx]
-	}
-	return "unknown"
-}
-
-func aiAPIKeyEnv(raw string) string {
-	raw = strings.TrimSpace(raw)
-	const prefix = "os.environ/"
-	if strings.HasPrefix(raw, prefix) {
-		return strings.TrimSpace(strings.TrimPrefix(raw, prefix))
-	}
-	return ""
-}
-
-// loadAICatalog reads and validates the LiteLLM config file.
+// loadAICatalog reads and validates the catalog file.
 func loadAICatalog(path string) (*aiCatalog, error) {
 	path = strings.TrimSpace(path)
 	if path == "" {
-		return nil, &aiCatalogError{msg: "AI config path is not configured"}
+		return nil, &aiCatalogError{msg: "AI catalog path is not configured"}
 	}
 	raw, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
-		return nil, &aiCatalogError{msg: fmt.Sprintf("cannot read AI config: %v", err)}
+		return nil, &aiCatalogError{msg: fmt.Sprintf("cannot read AI catalog: %v", err)}
 	}
 	return parseAICatalog(raw, path)
 }
 
 func parseAICatalog(raw []byte, path string) (*aiCatalog, error) {
-	var doc aiConfigDocument
-	if err := yaml.Unmarshal(raw, &doc); err != nil {
-		return nil, &aiCatalogError{msg: fmt.Sprintf("AI config is not valid YAML: %v", err)}
+	var doc aiCatalogDocument
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		return nil, &aiCatalogError{msg: fmt.Sprintf("AI catalog is not valid JSON: %v", err)}
 	}
-	if len(doc.ModelList) == 0 {
-		return nil, &aiCatalogError{msg: "AI config has no model_list entries"}
+	if len(doc.Deployments) == 0 {
+		return nil, &aiCatalogError{msg: "AI catalog has no deployments"}
 	}
 
-	catalog := &aiCatalog{Fallbacks: map[string][]string{}, SourcePath: path}
-	for i, entry := range doc.ModelList {
-		alias := strings.TrimSpace(entry.ModelName)
-		model := strings.TrimSpace(entry.LiteLLMParams.Model)
+	catalog := &aiCatalog{
+		Fallbacks:  map[string][]string{},
+		Keys:       doc.Keys,
+		BaseURLs:   doc.BaseURLs,
+		SourcePath: path,
+	}
+	for i, entry := range doc.Deployments {
+		alias := strings.TrimSpace(entry.Alias)
+		provider := strings.TrimSpace(entry.Provider)
+		model := strings.TrimSpace(entry.Model)
 		if alias == "" {
-			return nil, &aiCatalogError{msg: fmt.Sprintf("model_list[%d] has no model_name", i)}
+			return nil, &aiCatalogError{msg: fmt.Sprintf("deployments[%d] has no alias", i)}
+		}
+		if provider == "" {
+			return nil, &aiCatalogError{msg: fmt.Sprintf("deployments[%d] (%s) has no provider", i, alias)}
 		}
 		if model == "" {
-			return nil, &aiCatalogError{msg: fmt.Sprintf("model_list[%d] (%s) has no litellm_params.model", i, alias)}
+			return nil, &aiCatalogError{msg: fmt.Sprintf("deployments[%d] (%s) has no model", i, alias)}
 		}
-		tags := make([]string, 0, len(entry.ModelInfo.Tags))
-		for _, tag := range entry.ModelInfo.Tags {
+		tags := make([]string, 0, len(entry.Tags))
+		for _, tag := range entry.Tags {
 			tags = append(tags, strings.TrimSpace(tag))
 		}
 		catalog.Deployments = append(catalog.Deployments, aiDeployment{
 			Alias:        alias,
 			Model:        model,
-			Provider:     aiProviderOf(model),
-			APIKeyEnv:    aiAPIKeyEnv(entry.LiteLLMParams.APIKey),
-			FreeEligible: entry.ModelInfo.FreeEligible,
+			Provider:     provider,
+			FreeEligible: entry.FreeEligible,
 			Tags:         tags,
+			APIKeyEnv:    strings.TrimSpace(doc.Keys[provider]),
 		})
 	}
-	for _, mapping := range doc.RouterSettings.Fallbacks {
-		for alias, targets := range mapping {
-			catalog.Fallbacks[alias] = append(catalog.Fallbacks[alias], targets...)
-		}
+	for alias, targets := range doc.Fallbacks {
+		catalog.Fallbacks[strings.TrimSpace(alias)] = append([]string{}, targets...)
 	}
 
 	if err := catalog.validate(); err != nil {
@@ -190,7 +182,13 @@ func (c *aiCatalog) validate() error {
 
 	c.Warnings = c.Warnings[:0]
 	for _, deployment := range c.Deployments {
-		if deployment.APIKeyEnv != "" && !deployment.CredentialConfigured() {
+		if deployment.APIKeyEnv == "" {
+			c.Warnings = append(c.Warnings, fmt.Sprintf(
+				"%s/%s: no credential is mapped for provider %q",
+				deployment.Alias, deployment.Model, deployment.Provider))
+			continue
+		}
+		if !deployment.CredentialConfigured() {
 			c.Warnings = append(c.Warnings, fmt.Sprintf(
 				"%s/%s: %s is not set", deployment.Alias, deployment.Model, deployment.APIKeyEnv))
 		}
@@ -245,7 +243,7 @@ func (c *aiCatalog) unsafeFreeFallbacks() []string {
 	return unsafe
 }
 
-// aliases returns the public aliases in config order.
+// aliases returns the public aliases in catalog order.
 func (c *aiCatalog) aliases() []string {
 	seen := map[string]bool{}
 	var out []string

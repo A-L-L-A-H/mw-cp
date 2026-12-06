@@ -10,9 +10,9 @@ import (
 	"time"
 )
 
-// fakeLiteLLM records what CP forwards, so the tests can assert on the wire
-// contract (master key, tenant header, body) without a real provider.
-type fakeLiteLLM struct {
+// fakeRuntime records what CP forwards, so the tests can assert on the wire
+// contract (runtime token, tenant header, body) without a real provider.
+type fakeRuntime struct {
 	server     *httptest.Server
 	requests   []recordedRequest
 	statusCode int
@@ -27,9 +27,9 @@ type recordedRequest struct {
 	Body          map[string]any
 }
 
-func newFakeLiteLLM(t *testing.T) *fakeLiteLLM {
+func newFakeRuntime(t *testing.T) *fakeRuntime {
 	t.Helper()
-	fake := &fakeLiteLLM{statusCode: http.StatusOK, body: `{"id":"cmpl-1","choices":[]}`}
+	fake := &fakeRuntime{statusCode: http.StatusOK, body: `{"id":"cmpl-1","choices":[]}`}
 	fake.server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		record := recordedRequest{Path: r.URL.Path, Authorization: r.Header.Get("Authorization"), Tenant: r.Header.Get(aiTenantHeader)}
 		if r.Body != nil {
@@ -44,8 +44,10 @@ func newFakeLiteLLM(t *testing.T) *fakeLiteLLM {
 			_, _ = w.Write([]byte("I'm alive!"))
 			return
 		case r.URL.Path == "/spend/logs":
-			w.Header().Set("Content-Type", "application/json")
-			_, _ = w.Write([]byte(`[{"model":"mw-free","spend":0.0,"prompt_tokens":10,"completion_tokens":5,"status":"success"},{"model":"mw-auto","spend":0.002,"prompt_tokens":3,"completion_tokens":2,"status":"failure"}]`))
+			// The runtime keeps no spend log: usage history is not available,
+			// which is the honest answer rather than a fabricated zero.
+			w.WriteHeader(http.StatusNotFound)
+			_, _ = w.Write([]byte(`{"error":{"message":"not found"}}`))
 			return
 		}
 
@@ -76,10 +78,10 @@ func newFakeLiteLLM(t *testing.T) *fakeLiteLLM {
 
 func newTestPlane(t *testing.T, upstream string, configBody string) *aiPlane {
 	t.Helper()
-	path := writeAIConfig(t, configBody)
+	path := writeAICatalog(t, configBody)
 	return &aiPlane{
 		baseURL:      upstream,
-		masterKey:    "sk-master-secret",
+		runtimeKey:   "runtime-secret",
 		configPath:   path,
 		apiClient:    &http.Client{Timeout: 5 * time.Second},
 		streamClient: &http.Client{Timeout: 5 * time.Second},
@@ -107,8 +109,8 @@ func postJSON(t *testing.T, handler http.HandlerFunc, body string) *httptest.Res
 
 func TestHandleChatForwardsWithMasterKeyAndTenant(t *testing.T) {
 	t.Setenv("AI_TEST_FREE_KEY", "free-key")
-	fake := newFakeLiteLLM(t)
-	plane := newTestPlane(t, fake.server.URL, aiSafeConfig)
+	fake := newFakeRuntime(t)
+	plane := newTestPlane(t, fake.server.URL, aiSafeCatalog)
 
 	rec := postJSON(t, plane.HandleChat, `{"model":"mw-auto","messages":[{"role":"user","content":"hi"}]}`)
 	if rec.Code != http.StatusOK {
@@ -118,8 +120,8 @@ func TestHandleChatForwardsWithMasterKeyAndTenant(t *testing.T) {
 		t.Fatalf("upstream calls = %d, want 1", len(fake.requests))
 	}
 	upstream := fake.requests[0]
-	if upstream.Authorization != "Bearer sk-master-secret" {
-		t.Fatalf("master key not forwarded correctly: %q", upstream.Authorization)
+	if upstream.Authorization != "Bearer runtime-secret" {
+		t.Fatalf("runtime token not forwarded correctly: %q", upstream.Authorization)
 	}
 	if upstream.Tenant != "platform" {
 		t.Fatalf("tenant header = %q", upstream.Tenant)
@@ -130,14 +132,14 @@ func TestHandleChatForwardsWithMasterKeyAndTenant(t *testing.T) {
 	if rec.Header().Get("x-mw-alias") != "mw-auto" {
 		t.Fatalf("alias header missing: %v", rec.Header())
 	}
-	if strings.Contains(rec.Body.String(), "sk-master-secret") {
-		t.Fatal("master key leaked into the response")
+	if strings.Contains(rec.Body.String(), "runtime-secret") {
+		t.Fatal("runtime token leaked into the response")
 	}
 }
 
 func TestHandleChatRejectsUnknownAliasBeforeForwarding(t *testing.T) {
-	fake := newFakeLiteLLM(t)
-	plane := newTestPlane(t, fake.server.URL, aiSafeConfig)
+	fake := newFakeRuntime(t)
+	plane := newTestPlane(t, fake.server.URL, aiSafeCatalog)
 
 	rec := postJSON(t, plane.HandleChat, `{"model":"mw-nope","messages":[]}`)
 	if rec.Code != http.StatusNotFound {
@@ -150,18 +152,18 @@ func TestHandleChatRejectsUnknownAliasBeforeForwarding(t *testing.T) {
 
 func TestHandleChatRejectsUnsafeFreeConfig(t *testing.T) {
 	t.Setenv("AI_TEST_FREE_KEY", "free-key")
-	fake := newFakeLiteLLM(t)
-	unsafeConfig := strings.Replace(aiSafeConfig,
-		"    model_info: {mw_free_eligible: true}\n  - model_name: mw-auto",
-		"    model_info: {mw_free_eligible: false}\n  - model_name: mw-auto", 1)
+	fake := newFakeRuntime(t)
+	unsafeConfig := strings.Replace(aiSafeCatalog,
+		`"model": "free-model",       "free_eligible": true`,
+		`"model": "free-model",       "free_eligible": false`, 1)
 
 	plane := &aiPlane{
 		baseURL:      fake.server.URL,
-		masterKey:    "sk-master-secret",
+		runtimeKey:   "runtime-secret",
 		apiClient:    &http.Client{Timeout: 5 * time.Second},
 		streamClient: &http.Client{Timeout: 5 * time.Second},
 	}
-	plane.configPath = writeAIConfig(t, unsafeConfig)
+	plane.configPath = writeAICatalog(t, unsafeConfig)
 	plane.Reload()
 
 	rec := postJSON(t, plane.HandleChat, `{"model":"mw-free","messages":[]}`)
@@ -178,8 +180,8 @@ func TestHandleChatRejectsUnsafeFreeConfig(t *testing.T) {
 
 func TestHandleChatFreeAliasWithoutCapacityNeverCallsUpstream(t *testing.T) {
 	t.Setenv("AI_TEST_FREE_KEY", "")
-	fake := newFakeLiteLLM(t)
-	plane := newTestPlane(t, fake.server.URL, aiSafeConfig)
+	fake := newFakeRuntime(t)
+	plane := newTestPlane(t, fake.server.URL, aiSafeCatalog)
 
 	rec := postJSON(t, plane.HandleChat, `{"model":"mw-free","messages":[]}`)
 	if rec.Code != http.StatusServiceUnavailable {
@@ -195,13 +197,13 @@ func TestHandleChatFreeAliasWithoutCapacityNeverCallsUpstream(t *testing.T) {
 
 func TestHandleChatStreamingIsFlushedThrough(t *testing.T) {
 	t.Setenv("AI_TEST_FREE_KEY", "free-key")
-	fake := newFakeLiteLLM(t)
+	fake := newFakeRuntime(t)
 	fake.stream = []string{
 		"data: {\"choices\":[{\"delta\":{\"content\":\"he\"}}]}\n\n",
 		"data: {\"choices\":[{\"delta\":{\"content\":\"llo\"}}]}\n\n",
 		"data: [DONE]\n\n",
 	}
-	plane := newTestPlane(t, fake.server.URL, aiSafeConfig)
+	plane := newTestPlane(t, fake.server.URL, aiSafeCatalog)
 
 	rec := postJSON(t, plane.HandleChat, `{"model":"mw-free","stream":true,"messages":[]}`)
 	if rec.Code != http.StatusOK {
@@ -221,10 +223,10 @@ func TestHandleChatStreamingIsFlushedThrough(t *testing.T) {
 
 func TestHandleChatMapsUpstreamErrorsWithoutLeakingSecrets(t *testing.T) {
 	t.Setenv("AI_TEST_FREE_KEY", "free-key")
-	fake := newFakeLiteLLM(t)
+	fake := newFakeRuntime(t)
 	fake.statusCode = http.StatusTooManyRequests
 	fake.body = `{"error":{"message":"rate limited by provider","code":"rate_limit"}}`
-	plane := newTestPlane(t, fake.server.URL, aiSafeConfig)
+	plane := newTestPlane(t, fake.server.URL, aiSafeCatalog)
 
 	rec := postJSON(t, plane.HandleChat, `{"model":"mw-free","messages":[]}`)
 	if rec.Code != http.StatusTooManyRequests {
@@ -233,15 +235,15 @@ func TestHandleChatMapsUpstreamErrorsWithoutLeakingSecrets(t *testing.T) {
 	if !strings.Contains(rec.Body.String(), "rate limited by provider") {
 		t.Fatalf("upstream message lost: %s", rec.Body.String())
 	}
-	if strings.Contains(rec.Body.String(), "sk-master-secret") {
+	if strings.Contains(rec.Body.String(), "runtime-secret") {
 		t.Fatal("master key leaked")
 	}
 }
 
 func TestHandleModelsReportsFreePolicy(t *testing.T) {
 	t.Setenv("AI_TEST_FREE_KEY", "free-key")
-	fake := newFakeLiteLLM(t)
-	plane := newTestPlane(t, fake.server.URL, aiSafeConfig)
+	fake := newFakeRuntime(t)
+	plane := newTestPlane(t, fake.server.URL, aiSafeCatalog)
 
 	req := httptest.NewRequest(http.MethodGet, "/api/ai/models", nil)
 	rec := httptest.NewRecorder()
@@ -282,9 +284,11 @@ func TestHandleModelsReportsFreePolicy(t *testing.T) {
 	}
 }
 
-func TestHandleUsageAggregatesSpendLogs(t *testing.T) {
-	fake := newFakeLiteLLM(t)
-	plane := newTestPlane(t, fake.server.URL, aiSafeConfig)
+// The runtime keeps no spend log, so usage history must report itself as
+// unavailable rather than presenting an aggregate of nothing as real data.
+func TestHandleUsageReportsUnavailableWithoutSpendLog(t *testing.T) {
+	fake := newFakeRuntime(t)
+	plane := newTestPlane(t, fake.server.URL, aiSafeCatalog)
 
 	req := httptest.NewRequest(http.MethodGet, "/api/ai/usage?hours=24", nil)
 	rec := httptest.NewRecorder()
@@ -294,26 +298,27 @@ func TestHandleUsageAggregatesSpendLogs(t *testing.T) {
 		t.Fatalf("status = %d", rec.Code)
 	}
 	var payload struct {
-		Available        bool `json:"available"`
-		Requests         int  `json:"requests"`
-		Failed           int  `json:"failed"`
-		PromptTokens     int  `json:"prompt_tokens"`
-		CompletionTokens int  `json:"completion_tokens"`
+		Available   bool   `json:"available"`
+		Reason      string `json:"reason"`
+		WindowHours int    `json:"window_hours"`
 	}
 	if err := json.Unmarshal(rec.Body.Bytes(), &payload); err != nil {
 		t.Fatalf("decode: %v", err)
 	}
-	if !payload.Available || payload.Requests != 2 || payload.Failed != 1 {
-		t.Fatalf("unexpected usage payload: %+v", payload)
+	if payload.Available {
+		t.Fatalf("usage must not claim to be available: %+v", payload)
 	}
-	if payload.PromptTokens != 13 || payload.CompletionTokens != 7 {
-		t.Fatalf("token aggregation wrong: %+v", payload)
+	if payload.WindowHours != 24 {
+		t.Fatalf("window_hours = %d, want 24", payload.WindowHours)
+	}
+	if payload.Reason == "" {
+		t.Fatal("an unavailable usage report must explain itself")
 	}
 }
 
 func TestHandleStatusReportsEngineReachability(t *testing.T) {
-	fake := newFakeLiteLLM(t)
-	plane := newTestPlane(t, fake.server.URL, aiSafeConfig)
+	fake := newFakeRuntime(t)
+	plane := newTestPlane(t, fake.server.URL, aiSafeCatalog)
 
 	req := httptest.NewRequest(http.MethodGet, "/api/ai/status", nil)
 	rec := httptest.NewRecorder()
@@ -333,8 +338,8 @@ func TestHandleStatusReportsEngineReachability(t *testing.T) {
 
 func TestHandleProvidersNeverExposeCredentialValues(t *testing.T) {
 	t.Setenv("AI_TEST_FREE_KEY", "sk-secret-value")
-	fake := newFakeLiteLLM(t)
-	plane := newTestPlane(t, fake.server.URL, aiSafeConfig)
+	fake := newFakeRuntime(t)
+	plane := newTestPlane(t, fake.server.URL, aiSafeCatalog)
 
 	req := httptest.NewRequest(http.MethodGet, "/api/ai/providers", nil)
 	rec := httptest.NewRecorder()

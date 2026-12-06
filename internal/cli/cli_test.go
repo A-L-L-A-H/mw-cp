@@ -15,7 +15,7 @@ import (
 )
 
 func TestSubcommandsList(t *testing.T) {
-	expected := []string{"serve", "install", "setup", "addon", "preview", "node", "backup"}
+	expected := []string{"serve", "install", "setup", "addon", "preview", "node", "backup", "ai-runtime"}
 	if len(cli.Subcommands) != len(expected) {
 		t.Fatalf("expected %d subcommands, got %d", len(expected), len(cli.Subcommands))
 	}

@@ -16,6 +16,7 @@ var Subcommands = []string{
 	"preview",
 	"node",
 	"backup",
+	"ai-runtime",
 }
 
 // NewRootCmd constructs the primary cobra command tree configured for the given binary name.
@@ -41,6 +42,7 @@ and command-line interface for MoonWitness PaaS.`, binaryName),
 	rootCmd.AddCommand(newPreviewCmd())
 	rootCmd.AddCommand(newNodeCmd())
 	rootCmd.AddCommand(newBackupCmd())
+	rootCmd.AddCommand(newAIRuntimeCmd())
 
 	return rootCmd
 }
